@@ -1819,7 +1819,7 @@ export default function Landing() {
                         <ClockIcon /> {POSADA_EVENT.shortDate}
                       </span>
                       <span className="event-detail-location" style={{ fontSize: "0.85rem", color: "var(--text-light)" }}>
-                        <MapPinIcon /> Parroquia de la Sagrada Familia, Qro.
+                        <MapPinIcon /> {POSADA_EVENT.shortLocation}
                       </span>
                     </div>
                     <button className="talk-details-btn" style={{ width: '100%', justifyContent: 'center', marginTop: '1rem', padding: '0.5rem' }}>
