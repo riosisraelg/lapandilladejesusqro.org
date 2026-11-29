@@ -1402,8 +1402,8 @@ export const PRAYERS_CANONICAL = {
 /**
  * Mazo 1: Oraciones Iniciales (Opening Prayers Deck)
  */
-export function getRosarioOpeningDeck(variant: RosaryVariant = 'mexicana'): PrayerCard[] {
-  const mysteryType = getMysteryTypeForDay();
+export function getRosarioOpeningDeck(variant: RosaryVariant = 'mexicana', manualType?: MysteryType): PrayerCard[] {
+  const mysteryType = manualType || getMysteryTypeForDay();
   const info = MISTERIOS_DATA[mysteryType];
 
   if (variant === 'misionera') {
@@ -2409,7 +2409,7 @@ export function getSantoRosarioDeck(
   const mysteryType = manualType || getMysteryTypeForDay();
 
   if (subDeck === 'opening') {
-    return getRosarioOpeningDeck(variant);
+    return getRosarioOpeningDeck(variant, mysteryType);
   }
   if (subDeck === 'mysteries') {
     return getRosarioMysteriesDeck(mysteryType, variant);
@@ -2420,7 +2420,7 @@ export function getSantoRosarioDeck(
 
   // 'all' combines opening + mysteries + concluding
   return [
-    ...getRosarioOpeningDeck(variant),
+    ...getRosarioOpeningDeck(variant, mysteryType),
     ...getRosarioMysteriesDeck(mysteryType, variant),
     ...getRosarioConcludingDeck(variant)
   ];

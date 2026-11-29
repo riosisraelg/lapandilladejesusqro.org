@@ -784,12 +784,13 @@ export default function Landing() {
     }
     setActiveOracionIdx(targetIdx);
 
+    const mysteryForToday = getMysteryTypeForDay();
     if (deck === 'rosario') {
-      setSelectedMysteryType(getMysteryTypeForDay());
+      setSelectedMysteryType(mysteryForToday);
     }
     setModalUrl('oraciones', { 
       deck,
-      misterio: deck === 'rosario' ? selectedMysteryType : undefined,
+      misterio: deck === 'rosario' ? mysteryForToday : undefined,
       variante: deck === 'rosario' ? selectedRosaryVariant : undefined,
       etapa: targetIdx + 1,
       lang: activeLang
@@ -945,6 +946,9 @@ export default function Landing() {
       }
       if (misterio && ['gozosos', 'dolorosos', 'gloriosos', 'luminosos'].includes(misterio)) {
         setSelectedMysteryType(misterio as any);
+      } else if (deck === 'rosario') {
+        // Sin misterio elegido: recalcular con la fecha actual (la pestaña pudo quedar abierta desde otro día)
+        setSelectedMysteryType(getMysteryTypeForDay());
       }
       if (variante && ['mexicana', 'misionera', 'universal', 'latin'].includes(variante)) {
         setSelectedRosaryVariant(variante as any);
