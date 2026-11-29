@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { fetchICalFeed, cleanDescription } from "../../utils/icalParser";
 import { ICAL_FEED_URL } from "../../config";
 import { getMisasDePrecepto, PreceptoEvent } from "../../data/preceptoData";
+import { POSADA_EVENT } from "../../data/featuredEvents";
 import {
   generateGoogleCalendarUrl,
   generateOutlookWebUrl,
@@ -346,6 +347,8 @@ export default function Calendario() {
           isPrecepto: false,
           types: ["Plática"],
         });
+      } else if (targetId === POSADA_EVENT.id) {
+        setSelectedEvent({ ...POSADA_EVENT });
       }
     }
   }, [searchParams, events]);
@@ -709,6 +712,63 @@ export default function Calendario() {
 
             {/* Event Sidebar */}
             <div className="event-sidebar">
+              {/* EVENTO DESTACADO: POSADA */}
+              {new Date() < new Date(POSADA_EVENT.hideAfter) && (
+                <div className="event-detail-card talk-highlight-card" style={{ border: "1px solid var(--border)", boxShadow: "0 2px 8px rgba(0,0,0,0.05)", marginBottom: "1.5rem" }}>
+                  <div className="event-detail-top">
+                    <div className="event-type-badges-container">
+                      <span className="event-type-badge posada">
+                        Posada
+                      </span>
+                    </div>
+                    <span className="event-detail-time">
+                      <ClockSmIcon />
+                      {POSADA_EVENT.displayDate} · {POSADA_EVENT.time}
+                    </span>
+                  </div>
+                  <h4 style={{ margin: "0.5rem 0" }}>{POSADA_EVENT.title}</h4>
+                  <div className="event-detail-location">
+                    <MapPinSmIcon />
+                    {POSADA_EVENT.location}
+                  </div>
+                  <div className="event-detail-actions" style={{ marginTop: "1rem" }}>
+                    <button
+                      onClick={() => setSelectedEvent({ ...POSADA_EVENT })}
+                      className="btn-agendar"
+                      style={{ background: "transparent" }}
+                      data-tooltip="Ver detalles del evento y sincronizar con tu calendario"
+                    >
+                      <CalendarSmIcon /> Ver detalles
+                    </button>
+                    <button
+                      onClick={() => handleCopyEventLink({ id: POSADA_EVENT.id } as any)}
+                      className="btn-agendar"
+                      style={{ 
+                        background: copiedEventId === POSADA_EVENT.id ? "#20ba5a" : "transparent",
+                        color: copiedEventId === POSADA_EVENT.id ? "#fff" : "inherit",
+                        maxWidth: copiedEventId === POSADA_EVENT.id ? "120px" : "44px",
+                        padding: "0.5rem",
+                        transition: "all 0.3s ease",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        gap: "6px"
+                      }}
+                      title="Copiar enlace directo"
+                    >
+                      {copiedEventId === POSADA_EVENT.id ? (
+                        <>
+                          <CopyIcon />
+                          <span style={{ fontSize: '0.8rem', fontWeight: 'bold' }}>Copiado</span>
+                        </>
+                      ) : (
+                        <ShareIcon />
+                      )}
+                    </button>
+                  </div>
+                </div>
+              )}
+
               {/* EVENTO FIJO DESTACADO */}
               {new Date() < new Date('2026-11-04') && (
                 <div className="event-detail-card talk-highlight-card" style={{ border: "1px solid var(--border)", boxShadow: "0 2px 8px rgba(0,0,0,0.05)", marginBottom: "1.5rem" }}>

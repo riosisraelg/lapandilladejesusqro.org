@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import CalendarioClient from './CalendarioClient';
 import { getMisasDePrecepto } from '../../data/preceptoData';
+import { POSADA_EVENT } from '../../data/featuredEvents';
 
 interface PageProps {
   searchParams: Promise<{ evento?: string }>;
@@ -79,6 +80,10 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
       isPrecepto: false,
       type: "Plática"
     };
+  }
+
+  if (!found && eventId === POSADA_EVENT.id) {
+    found = POSADA_EVENT;
   }
 
   const eventTitle = found ? found.title : 'Evento de la Comunidad';

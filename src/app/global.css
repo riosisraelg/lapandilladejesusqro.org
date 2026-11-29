@@ -5334,6 +5334,17 @@ body.modal-open [data-tooltip]::after {
   font-weight: 600;
 }
 
+.talk-highlight-card .event-type-badge.posada,
+.event-type-badge.posada {
+  background: rgba(178, 34, 52, 0.1);
+  color: #9b1c2c;
+  border: 1px solid rgba(178, 34, 52, 0.28);
+  font-size: 0.7rem;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-weight: 600;
+}
+
 .talk-details-btn {
   display: inline-flex;
   align-items: center;
