@@ -12,6 +12,8 @@ export const POSADA_EVENT = {
   shortDate: "5 Dic 2026 · 6:00 PM",
   location: "Salón Costa Brava, Av. Candiles 28-A, Col. San José de los Olvera, Corregidora, Qro.",
   shortLocation: "Salón Costa Brava, San José de los Olvera",
+  // Street View del salón (20.5549603, -100.4116974)
+  mapsUrl: "https://maps.app.goo.gl/aHcsftDbfDyGePUu9",
   description: "¡Celebremos juntos la Navidad como comunidad!\n\nConfirma tu asistencia por WhatsApp al +52 1 442 249 7485:\nhttps://wa.me/5214422497485",
   isPrecepto: false,
   type: "Posada",

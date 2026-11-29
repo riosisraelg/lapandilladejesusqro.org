@@ -1155,7 +1155,7 @@ export default function Calendario() {
                   </div>
                   <div className="gcal-content-col">
                     <a
-                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(selectedEvent.location)}`}
+                      href={selectedEvent.mapsUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(selectedEvent.location)}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="gcal-location-link"
