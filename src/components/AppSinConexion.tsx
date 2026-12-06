@@ -9,8 +9,9 @@
  *     (Compartir → "Agregar a inicio" o Archivo → "Agregar al Dock").
  *   - Sin internet se ve solo un puntito discreto en la esquina (con su texto para lectores de
  *     pantalla). No hay avisos de "guardando" ni "listo": todo pasa en silencio.
- *   - Lo pesado (lecturas de la semana, imágenes del Rosario, Biblia) solo se descarga en WiFi
- *     (o en una computadora); con datos móviles o "Ahorro de datos", no se descarga nada.
+ *   - Lo pesado (lecturas de la semana, imágenes del Rosario, Biblia) se descarga solo:
+ *     en Android únicamente con WiFi (Chrome dice el tipo de red); en iPhone, iPad y computadoras
+ *     siempre (Safari no dice el tipo de red). Con "Ahorro de datos" no se descarga nada.
  */
 import { useEffect, useState } from 'react';
 
@@ -23,16 +24,16 @@ type Conexion = EventTarget & { type?: string; saveData?: boolean };
 const conexion = () => (navigator as Navigator & { connection?: Conexion }).connection;
 
 /**
- * ¿Se puede descargar el paquete sin gastar datos móviles?
- *   - Chrome en Android dice el tipo de red: solo "wifi" o "ethernet".
- *   - Safari y Chrome de escritorio no lo dicen: en una computadora sí (no usa datos móviles);
- *     en un teléfono o tableta no se arriesga.
+ * ¿Se descarga el paquete ahora?
+ *   - Chrome en Android dice el tipo de red: solo con "wifi" o "ethernet" (no con datos móviles).
+ *   - Safari (iPhone, iPad, Mac) y Chrome de escritorio no lo dicen: se descarga siempre.
+ *   - Con "Ahorro de datos" activado, nunca.
  */
 function enWifi(): boolean {
   const c = conexion();
   if (c?.saveData) return false;
   if (c?.type) return c.type === 'wifi' || c.type === 'ethernet';
-  return !window.matchMedia('(pointer: coarse)').matches;
+  return true;
 }
 const CLAVE_NO_INSTALAR = 'instalar_descartado'; // fecha en que se cerró el aviso de instalar
 const DIAS_SIN_INSISTIR = 30;

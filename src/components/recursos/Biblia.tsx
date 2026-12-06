@@ -48,8 +48,8 @@ export default function Biblia({
   // (el español ya se guarda al abrir la app; ver src/components/AppSinConexion.tsx)
   useEffect(() => {
     const c = (navigator as Navigator & { connection?: { type?: string; saveData?: boolean } }).connection;
-    // Solo en WiFi (o computadora): con datos móviles no se descarga la Biblia completa
-    const wifi = c?.type ? c.type === 'wifi' || c.type === 'ethernet' : !window.matchMedia('(pointer: coarse)').matches;
+    // Android: solo en WiFi; iPhone, iPad y computadoras (sin dato del tipo de red): siempre
+    const wifi = c?.type ? c.type === 'wifi' || c.type === 'ethernet' : true;
     if (navigator.serviceWorker?.controller && navigator.onLine && wifi && !c?.saveData) {
       navigator.serviceWorker.controller.postMessage({ tipo: 'biblia', idioma });
     }
