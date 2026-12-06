@@ -5491,3 +5491,79 @@ body.modal-open [data-tooltip]::after {
 .modal-pantalla .recursos-modal-card.apple-music-mode { max-width: none !important; }
 /* El encabezado propio de las letras queda debajo de la barra, sin su degradado encima */
 .modal-pantalla .lyric-header { position: relative; background: none; }
+
+/* ══ App sin conexión (src/components/AppSinConexion.tsx) ═══════════════════
+   Avisos pequeños abajo: instalar la app, guardando para usar sin internet, sin conexión. */
+.app-sin-conexion {
+  position: fixed;
+  left: 50%;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 900; /* debajo de los modales (1000) */
+  width: min(560px, calc(100vw - 24px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+  font-family: var(--fuente-display), system-ui, sans-serif;
+}
+body.modal-open .app-sin-conexion .asc-instalar { display: none; }
+.asc-pastilla {
+  margin: 0;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: #2d1d13;
+  color: #f1efea;
+  font-size: 0.88rem;
+  font-weight: 600;
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.55);
+  pointer-events: auto;
+  text-align: center;
+}
+.asc-pastilla.asc-listo { background: #1f7a4d; }
+.asc-pastilla.asc-sin-red { background: #724629; }
+.asc-instalar {
+  pointer-events: auto;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 12px 12px 14px;
+  border-radius: 18px;
+  background: #fbf8f1;
+  color: #161412;
+  border: 1px solid #d5c3a8;
+  box-shadow: 0 18px 40px -18px rgba(45, 29, 19, 0.6);
+}
+.asc-instalar img { border-radius: 10px; flex: none; }
+.asc-textos { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; line-height: 1.3; }
+.asc-textos strong { font-size: 1rem; }
+.asc-textos span { font-family: var(--fuente-lectura), Georgia, serif; font-size: 0.9rem; color: #5c4a3d; }
+.asc-boton {
+  flex: none;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: #724629;
+  color: #fff;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+.asc-cerrar {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #5c4a3d;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.asc-boton:focus-visible, .asc-cerrar:focus-visible { outline: 3px solid #d2a86a; outline-offset: 2px; }
+@media (display-mode: standalone) { .asc-instalar { display: none; } }

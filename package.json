@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "dev:debug": "NODE_OPTIONS='--inspect' next dev",
+    "prebuild": "node scripts/datos/preparar-offline.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",

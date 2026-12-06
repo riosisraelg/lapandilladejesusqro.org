@@ -44,6 +44,14 @@ export default function Biblia({
   const [busqueda, setBusqueda] = useState('');
   const [aviso, setAviso] = useState('');
 
+  // Sin conexión: al leer la Biblia en un idioma, el service worker guarda ese idioma completo
+  // (el español ya se guarda al abrir la app; ver src/components/AppSinConexion.tsx)
+  useEffect(() => {
+    if (typeof navigator !== 'undefined' && navigator.serviceWorker?.controller && navigator.onLine) {
+      navigator.serviceWorker.controller.postMessage({ tipo: 'biblia', idioma });
+    }
+  }, [idioma]);
+
   useEffect(() => {
     if (!libro) return;
     let vivo = true;

@@ -1,6 +1,7 @@
 import './global.css';
 import '../components/recursos/recursos.css';
 import { Analytics } from "@vercel/analytics/next";
+import AppSinConexion from '../components/AppSinConexion';
 import { Josefin_Sans, Literata } from 'next/font/google';
 
 // Tipografías del diseño "La barca" (portada y modales)
@@ -13,10 +14,21 @@ export const metadata = {
   keywords: 'grupo juvenil catolico queretaro, grupo de jovenes catolicos, pastoral juvenil queretaro, la pandilla de jesus, parroquia de la sagrada familia queretaro, diocesis de queretaro, retiro espiritual jovenes queretaro, retiros catolicos queretaro, misiones catolicas queretaro',
   metadataBase: new URL('https://lapandilladejesusqro.org'),
   icons: {
-    icon: '/favicon.png',
-    shortcut: '/favicon.png',
-    apple: '/favicon.png',
+    icon: [
+      { url: '/icons/favicon-32.png', sizes: '32x32', type: 'image/png' },
+      { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+    ],
+    shortcut: '/icons/favicon-32.png',
+    apple: '/icons/apple-touch-icon.png',
   },
+  // Safari (iPhone, iPad, Mac): abrir como app al agregarla a inicio o al Dock
+  appleWebApp: {
+    capable: true,
+    title: 'La Pandilla',
+    statusBarStyle: 'black-translucent',
+  },
+  // iOS anterior a 17 todavía lee esta meta para abrir en pantalla completa
+  other: { 'apple-mobile-web-app-capable': 'yes' },
   openGraph: {
     title: 'La Pandilla de Jesús - Grupo Juvenil Católico',
     description: 'Comunidad juvenil católica de la Parroquia de La Sagrada Familia en Jardines de la Hacienda, Diócesis de Querétaro. Misiones, retiros y asambleas.',
@@ -99,6 +111,7 @@ export default function RootLayout({
       <body className="landing-body">
         {children}
         <Analytics />
+        <AppSinConexion />
       </body>
     </html>
   );

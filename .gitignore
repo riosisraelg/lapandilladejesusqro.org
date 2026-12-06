@@ -43,3 +43,7 @@ dist-ssr/
 
 # Subproject Standalone Git Repositories
 /subprojects/spanish-mass-readings/.git
+
+# Generados en el build (scripts/datos/preparar-offline.mjs)
+/public/biblia/
+/public/offline.json
