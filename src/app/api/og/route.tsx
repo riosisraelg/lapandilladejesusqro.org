@@ -1,238 +1,287 @@
+/**
+ * Imagen para compartir (Open Graph) de los eventos: el "boleto" de la ventana de cada evento
+ * (src/app/calendario/EventoCalendario.tsx) en 1200×630.
+ *
+ *   /api/og?title=&date=YYYY-MM-DD&time=&location=&category=Oración|Solemnidad
+ *
+ * - Misma tipografía que el sitio (Josefin Sans y Literata, licencia OFL; archivos en ./fuentes).
+ * - El título se acomoda solo: se prueba de mayor a menor tamaño hasta que quepa,
+ *   y si aun así no cabe se corta por palabras con "…".
+ * - Sin fecha (p. ej. el calendario completo) se muestra el logo en lugar del día.
+ */
 import { ImageResponse } from 'next/og';
 import { NextRequest } from 'next/server';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 
-export const runtime = 'edge';
+// Colores de src/components/recursos/recursos.css
+const C = {
+  papel: '#f1efea',
+  casco: '#724629',
+  cascoHondo: '#2d1d13',
+  cascoClaro: '#8d613c',
+  triplay: '#e8dfd1',
+  oro: '#d2a86a',
+  oroClaro: '#e2c08a',
+  etiquetaFondo: '#f1e2c2',
+  etiquetaTexto: '#6d4a10',
+};
 
-function getDynamicTitleSize(len: number): string {
-  if (len < 30) return '85px';
-  if (len < 55) return '65px';
-  if (len < 85) return '55px';
-  if (len < 115) return '45px';
-  return '38px';
+const ANCHO = 1200;
+const ALTO = 630;
+const MARGEN = 36; // papel alrededor del boleto
+const RELLENO_X = 60;
+const COLUMNA_FECHA = 230;
+const SEPARACION = 52;
+const ANCHO_TITULO = ANCHO - 2 * MARGEN - 2 * RELLENO_X - COLUMNA_FECHA - SEPARACION; // ≈ 726 px
+
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const mayuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+// ── Fuentes e ícono (se leen una vez por instancia) ─────────────────────────
+const RAIZ = process.cwd();
+let recursos: Promise<{ fuentes: { name: string; data: Buffer; weight: 400 | 600 | 700 }[]; icono: string }> | null = null;
+function cargarRecursos() {
+  recursos ??= (async () => {
+    const leer = (f: string) => readFile(join(RAIZ, 'src/app/api/og/fuentes', f));
+    const [j600, j700, l400, png] = await Promise.all([
+      leer('josefin-sans-latin-600-normal.woff'),
+      leer('josefin-sans-latin-700-normal.woff'),
+      leer('literata-latin-400-normal.woff'),
+      readFile(join(RAIZ, 'public/icons/icon-192.png')),
+    ]);
+    return {
+      fuentes: [
+        { name: 'Josefin Sans', data: j600, weight: 600 },
+        { name: 'Josefin Sans', data: j700, weight: 700 },
+        { name: 'Literata', data: l400, weight: 400 },
+      ],
+      icono: `data:image/png;base64,${png.toString('base64')}`,
+    };
+  })();
+  return recursos;
 }
 
-function getDynamicLocationSize(len: number): string {
-  if (len < 50) return '28px';
-  if (len < 90) return '24px';
-  return '20px';
-}
-
-function hashStringToHue(str: string): number {
-  let hash = 0;
-  for (let i = 0; i < str.length; i++) {
-    hash = str.charCodeAt(i) + ((hash << 5) - hash);
+// ── Que el título quepa ─────────────────────────────────────────────────────
+/** Ancho aproximado de una palabra en Josefin Sans Bold, en "em". */
+function anchoPalabra(p: string): number {
+  let w = 0;
+  for (const ch of p) {
+    if (/[iljíïI.,:;'!|]/.test(ch)) w += 0.27;
+    else if (/[mwMW]/.test(ch)) w += 0.82;
+    else if (/[A-ZÁÉÍÓÚÑÜ]/.test(ch)) w += 0.66;
+    else if (/[0-9]/.test(ch)) w += 0.56;
+    else w += 0.53;
   }
-  return Math.abs(hash % 360);
+  return w;
+}
+
+/** Reparte las palabras en renglones de `ancho` px a `tam` px; devuelve los renglones. */
+function renglones(palabras: string[], tam: number, ancho: number): string[][] {
+  const espacio = 0.26 * tam;
+  const lineas: string[][] = [];
+  let actual: string[] = [];
+  let usado = 0;
+  for (const p of palabras) {
+    const w = anchoPalabra(p) * tam;
+    if (actual.length && usado + espacio + w > ancho) {
+      lineas.push(actual);
+      actual = [p];
+      usado = w;
+    } else {
+      usado += (actual.length ? espacio : 0) + w;
+      actual.push(p);
+    }
+  }
+  if (actual.length) lineas.push(actual);
+  return lineas;
+}
+
+const INTERLINEA = 1.08;
+/** El tamaño más grande con el que el título cabe en `alto` px (máx. 4 renglones); si no cabe ni con el más chico, se corta. */
+function acomodarTitulo(titulo: string, alto: number): { texto: string; tam: number } {
+  const palabras = titulo.trim().split(/\s+/);
+  for (const tam of [92, 84, 76, 68, 62, 56, 50, 46, 42]) {
+    const n = renglones(palabras, tam, ANCHO_TITULO).length;
+    if (n <= 4 && n * tam * INTERLINEA <= alto) return { texto: titulo, tam };
+  }
+  const tam = 40;
+  const max = Math.max(1, Math.floor(alto / (tam * INTERLINEA)));
+  const lineas = renglones(palabras, tam, ANCHO_TITULO);
+  if (lineas.length <= max) return { texto: titulo, tam };
+  const visibles = lineas.slice(0, max).flat();
+  // deja lugar para "…" quitando la última palabra si hace falta
+  while (visibles.length > 1 && renglones([...visibles.slice(0, -1), visibles[visibles.length - 1] + '…'], tam, ANCHO_TITULO).length > max) {
+    visibles.pop();
+  }
+  return { texto: visibles.join(' ').replace(/[\s,.;:–-]+$/, '') + '…', tam };
+}
+
+/** "Parroquia de la Sagrada Familia, Blvd …, Querétaro, Qro." → los dos primeros tramos, sin pasarse. */
+function lugarCorto(lugar: string): string {
+  const partes = lugar.split(',').map((s) => s.trim()).filter(Boolean);
+  let texto = partes[0] || '';
+  if (partes[1] && (texto + ', ' + partes[1]).length <= 52) texto += ', ' + partes[1];
+  return texto.length > 60 ? texto.slice(0, 58).trimEnd() + '…' : texto;
 }
 
 export async function GET(req: NextRequest) {
   try {
-    const { searchParams } = new URL(req.url);
-    const origin = req.nextUrl.origin;
-    const logoUrl = `${origin}/logo-pandilla.png`;
+    const q = new URL(req.url).searchParams;
+    const titulo = (q.get('title') || 'La Pandilla de Jesús').slice(0, 220);
+    const fecha = q.get('date') || '';
+    const hora = q.get('time') || '';
+    const lugar = lugarCorto(q.get('location') || 'Parroquia de la Sagrada Familia, Querétaro');
+    const etiquetas = (q.get('category') || '')
+      .split('|')
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .slice(0, 3);
 
-    const title = searchParams.get('title') || 'La Pandilla de Jesús • Querétaro';
-    const category = searchParams.get('category') || 'Evento Parroquial';
-    const date = searchParams.get('date') || '';
-    const time = searchParams.get('time') || '';
-    const location = searchParams.get('location') || 'Parroquia de la Sagrada Familia, Querétaro';
+    // Fecha en UTC para que el día de la semana no se recorra por la zona horaria del servidor
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(fecha);
+    const dia = m ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])) : null;
+    const detalle = dia
+      ? `${mayuscula(DIAS[dia.getUTCDay()])}, ${dia.getUTCDate()} de ${MESES[dia.getUTCMonth()]}` +
+        (hora && !/todo el d[ií]a/i.test(hora) ? ` · ${hora}` : '')
+      : 'Parroquia de la Sagrada Familia · Querétaro';
 
-    // Truly unique random colors based on event title/date
-    const seed = title + date;
-    const hue1 = hashStringToHue(seed);
-    const hue2 = (hue1 + 140) % 360;
-    const hue3 = (hue1 + 220) % 360;
+    // Alto libre para el título: el boleto menos franja, antetítulo, detalle, lugar y etiquetas
+    const altoTitulo = 258 + (etiquetas.length ? 0 : 56) + (dia ? 0 : 40);
+    const { texto, tam } = acomodarTitulo(titulo, altoTitulo);
 
-    // Format display date if YYYY-MM-DD
-    let displayDate = date;
-    if (date && date.includes('-') && date.length === 10) {
-      try {
-        const [y, m, d] = date.split('-');
-        const months = [
-          'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-          'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
-        ];
-        const monthName = months[parseInt(m, 10) - 1] || m;
-        displayDate = `${parseInt(d, 10)} de ${monthName}, ${y}`;
-      } catch {
-        displayDate = date;
-      }
-    }
+    const { fuentes, icono } = await cargarRecursos();
+
+    // Franja de tablones (como "Próximo encuentro"): claro 44 · hondo 28
+    const tablones = Array.from({ length: Math.ceil((ANCHO - 2 * MARGEN) / 72) });
 
     return new ImageResponse(
       (
-        <div
-          style={{
-            height: '100%',
-            width: '100%',
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'space-between',
-            padding: '60px 70px',
-            backgroundColor: '#0a0f18',
-            backgroundImage: `radial-gradient(circle at 10% 20%, hsla(${hue1}, 80%, 45%, 0.6) 0%, transparent 50%), radial-gradient(circle at 90% 80%, hsla(${hue2}, 75%, 40%, 0.6) 0%, transparent 50%), radial-gradient(circle at 50% 50%, hsla(${hue3}, 70%, 30%, 0.3) 0%, transparent 60%)`,
-            fontFamily: 'system-ui, -apple-system, sans-serif',
-            color: '#FFFFFF',
-            position: 'relative',
-          }}
-        >
-          {/* Background pattern overlay to make it look even more unique */}
+        <div style={{ width: '100%', height: '100%', display: 'flex', background: C.papel, padding: MARGEN }}>
           <div
             style={{
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              right: 0,
-              bottom: 0,
-              opacity: 0.15,
-              backgroundImage: 'radial-gradient(#ffffff 1px, transparent 1px)',
-              backgroundSize: '30px 30px',
-            }}
-          />
-          {/* Top Bar / Header */}
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              width: '100%',
-              zIndex: 1,
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
-              <img
-                src={logoUrl}
-                alt="La Pandilla de Jesús"
-                style={{
-                  width: '80px',
-                  height: '80px',
-                  borderRadius: '16px',
-                  objectFit: 'cover',
-                  boxShadow: '0 4px 15px rgba(0, 0, 0, 0.4)',
-                }}
-              />
-              <div style={{ display: 'flex', flexDirection: 'column' }}>
-                <span
-                  style={{
-                    fontSize: '30px',
-                    fontWeight: 800,
-                    letterSpacing: '1px',
-                    color: '#FFFFFF',
-                    textTransform: 'uppercase',
-                  }}
-                >
-                  La Pandilla de Jesús
-                </span>
-                <span
-                  style={{
-                    fontSize: '20px',
-                    fontWeight: 500,
-                    color: '#f3d99f',
-                    letterSpacing: '0.5px',
-                  }}
-                >
-                  Comunidad Juvenil Católica · Querétaro
-                </span>
-              </div>
-            </div>
-
-            {/* Category Tag */}
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                padding: '12px 28px',
-                borderRadius: '999px',
-                backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                border: '2px solid rgba(255, 255, 255, 0.25)',
-                color: '#FFFFFF',
-                fontSize: '24px',
-                fontWeight: 700,
-                letterSpacing: '1px',
-                textTransform: 'uppercase',
-                backdropFilter: 'blur(10px)',
-              }}
-            >
-              {category}
-            </div>
-          </div>
-
-          {/* Center Content: Title */}
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'center',
               flex: 1,
-              gap: '16px',
-              maxWidth: '1000px',
-              marginTop: '40px',
-              marginBottom: '40px',
-              zIndex: 1,
-            }}
-          >
-            <h1
-              style={{
-                fontSize: getDynamicTitleSize(title.length),
-                fontWeight: 900,
-                lineHeight: 1.25, // increased line height prevents bottom cropping
-                color: '#FFFFFF',
-                margin: 0,
-                textShadow: '0 4px 20px rgba(0,0,0,0.7)',
-                // Removed overflow: hidden and line-clamp so Satori never clips letters
-              }}
-            >
-              {title}
-            </h1>
-          </div>
-
-          {/* Bottom Bar: Date, Time, Location */}
-          <div
-            style={{
               display: 'flex',
               flexDirection: 'column',
-              gap: '20px',
-              width: '100%',
-              paddingTop: '35px',
-              borderTop: '2px solid rgba(255, 255, 255, 0.2)',
-              zIndex: 1,
+              background: C.casco,
+              borderRadius: 40,
+              overflow: 'hidden',
+              boxShadow: '0 30px 50px -30px rgba(45,29,19,0.8)',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '30px' }}>
-              {displayDate && (
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', color: '#FFFFFF', fontSize: '36px', fontWeight: 700 }}>
-                  <span style={{ color: '#d4a359' }}>📅</span>
-                  <span>{displayDate}</span>
+            <div style={{ display: 'flex', height: 14, flexShrink: 0 }}>
+              {tablones.map((_, i) => (
+                <div key={i} style={{ display: 'flex' }}>
+                  <div style={{ width: 44, height: 14, background: C.cascoClaro }} />
+                  <div style={{ width: 28, height: 14, background: C.cascoHondo }} />
                 </div>
-              )}
-              {time && time !== 'Todo el día' && (
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', color: '#FFFFFF', fontSize: '36px', fontWeight: 700 }}>
-                  <span style={{ color: '#d4a359' }}>⏰</span>
-                  <span>{time}</span>
-                </div>
-              )}
+              ))}
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', color: '#e2e8f0', fontSize: getDynamicLocationSize(location.length), fontWeight: 500 }}>
-              <span style={{ color: '#d4a359', flexShrink: 0 }}>📍</span>
-              <span style={{
-                display: '-webkit-box',
-                WebkitLineClamp: 2,
-                WebkitBoxOrient: 'vertical',
-                overflow: 'hidden',
-                lineHeight: 1.3,
-              }}>{location}</span>
+
+            <div style={{ flex: 1, display: 'flex', padding: `40px ${RELLENO_X}px 44px` }}>
+              {/* Columna izquierda: el día (o el logo) */}
+              <div
+                style={{
+                  width: COLUMNA_FECHA,
+                  flexShrink: 0,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between',
+                  marginRight: SEPARACION,
+                }}
+              >
+                {dia ? (
+                  <div style={{ display: 'flex', flexDirection: 'column', fontFamily: 'Josefin Sans' }}>
+                    <span style={{ fontSize: 190, fontWeight: 700, lineHeight: 0.85, color: C.oro, marginLeft: -6 }}>
+                      {dia.getUTCDate()}
+                    </span>
+                    <span style={{ fontSize: 40, fontWeight: 600, color: C.papel, marginTop: 18 }}>
+                      {mayuscula(MESES[dia.getUTCMonth()])}
+                    </span>
+                    <span style={{ fontSize: 34, fontWeight: 600, color: C.oroClaro, marginTop: 4 }}>
+                      {mayuscula(DIAS[dia.getUTCDay()])}
+                    </span>
+                  </div>
+                ) : (
+                  <div style={{ display: 'flex' }} />
+                )}
+                <img
+                  src={icono}
+                  width={dia ? 92 : 200}
+                  height={dia ? 92 : 200}
+                  style={{ borderRadius: dia ? 20 : 40, alignSelf: dia ? 'flex-start' : 'center', marginBottom: dia ? 0 : 60 }}
+                />
+              </div>
+
+              {/* Columna derecha: título, detalle, lugar, etiquetas */}
+              <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+                <span
+                  style={{
+                    fontFamily: 'Josefin Sans',
+                    fontWeight: 700,
+                    fontSize: 22,
+                    letterSpacing: 4,
+                    textTransform: 'uppercase',
+                    color: C.oroClaro,
+                  }}
+                >
+                  La Pandilla de Jesús · Querétaro
+                </span>
+                <div style={{ flex: 1, display: 'flex', alignItems: 'center', minHeight: 0 }}>
+                  <span
+                    style={{
+                      fontFamily: 'Josefin Sans',
+                      fontWeight: 700,
+                      fontSize: tam,
+                      lineHeight: INTERLINEA,
+                      color: C.papel,
+                      maxHeight: altoTitulo,
+                      overflow: 'hidden',
+                    }}
+                  >
+                    {texto}
+                  </span>
+                </div>
+                <span style={{ fontFamily: 'Literata', fontSize: 32, color: C.triplay }}>{detalle}</span>
+                {dia && (
+                  <div style={{ display: 'flex', alignItems: 'center', marginTop: 10, fontFamily: 'Literata', fontSize: 26, color: C.triplay, opacity: 0.85 }}>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={C.oro} strokeWidth="2.2" style={{ marginRight: 12, flexShrink: 0 }}>
+                      <path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z" />
+                      <circle cx="12" cy="9.5" r="2.6" />
+                    </svg>
+                    {lugar}
+                  </div>
+                )}
+                {etiquetas.length > 0 && (
+                  <div style={{ display: 'flex', marginTop: 22 }}>
+                    {etiquetas.map((e) => (
+                      <span
+                        key={e}
+                        style={{
+                          fontFamily: 'Josefin Sans',
+                          fontWeight: 600,
+                          fontSize: 26,
+                          padding: '10px 24px 6px',
+                          marginRight: 14,
+                          borderRadius: 999,
+                          background: C.etiquetaFondo,
+                          color: C.etiquetaTexto,
+                        }}
+                      >
+                        {e}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>
       ),
-      {
-        width: 1200,
-        height: 630,
-      }
+      { width: ANCHO, height: ALTO, fonts: fuentes }
     );
-  } catch (e: any) {
-    return new Response(`Failed to generate the image: ${e.message}`, {
-      status: 500,
-    });
+  } catch (e) {
+    return new Response(`No se pudo generar la imagen: ${(e as Error).message}`, { status: 500 });
   }
 }

@@ -31,7 +31,7 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
         url: 'https://lapandilladejesusqro.org/calendario',
         images: [
           {
-            url: '/api/og?title=Calendario+de+Eventos&category=Comunidad+Católica',
+            url: '/api/og?title=Calendario+de+eventos&v=2',
             width: 1200,
             height: 630,
             alt: 'Calendario de La Pandilla de Jesús',
@@ -42,7 +42,7 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
         card: 'summary_large_image',
         title: baseTitle,
         description: baseDescription,
-        images: ['/api/og?title=Calendario+de+Eventos&category=Comunidad+Católica'],
+        images: ['/api/og?title=Calendario+de+eventos&v=2'],
       },
     };
   }
@@ -94,16 +94,18 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
     eventDesc = found.description ? `${found.description}` : '';
     eventDesc += ` (${found.date} en ${found.location || 'Parroquia de la Sagrada Familia'})`;
   }
-  const eventCategory = found && found.isPrecepto ? 'Misa de Precepto' : (found && found.type ? found.type : 'Evento Parroquial');
+  // Etiquetas del boleto (las mismas que la ventana del evento), separadas por "|"
+  const eventTypes: string[] = found ? found.types || (found.type ? [found.type] : []) : [];
   const eventDate = found ? found.date : '';
   const eventTime = found && found.time ? found.time : '';
   const eventLocation = found && found.location ? found.location : 'Parroquia de la Sagrada Familia, Querétaro';
 
+  // v=2: diseño del boleto (cambia la URL para que WhatsApp y compañía no usen la imagen vieja)
   const ogImageUrl = `/api/og?title=${encodeURIComponent(eventTitle)}&category=${encodeURIComponent(
-    eventCategory
+    eventTypes.join('|')
   )}&date=${encodeURIComponent(eventDate)}&time=${encodeURIComponent(eventTime)}&location=${encodeURIComponent(
     eventLocation
-  )}`;
+  )}&v=2`;
 
   const pageTitle = `${eventTitle} • La Pandilla de Jesús`;
 
