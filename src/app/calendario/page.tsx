@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 import PortadaBarca, { type EventoExtra } from '../../components/PortadaBarca';
+import EventoCalendario from './EventoCalendario';
 import { CALENDARIO_HTML } from '../../components/paginasHtml';
 import { getMisasDePrecepto } from '../../data/preceptoData';
 import { POSADA_EVENT } from '../../data/featuredEvents';
@@ -145,5 +147,13 @@ export default function Page() {
     lugar: p.location,
     nota: p.isPrecepto ? 'Misa de precepto: los católicos participamos en la Misa este día.' : undefined,
   }));
-  return <PortadaBarca html={CALENDARIO_HTML} eventosExtra={preceptos} />;
+  return (
+    <>
+      <PortadaBarca html={CALENDARIO_HTML} eventosExtra={preceptos} />
+      {/* Ventana de cada evento (Google, Apple, Outlook, Yahoo, copiar enlace) y enlaces ?evento= */}
+      <Suspense fallback={null}>
+        <EventoCalendario />
+      </Suspense>
+    </>
+  );
 }
