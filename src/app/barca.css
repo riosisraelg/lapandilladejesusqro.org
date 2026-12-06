@@ -994,11 +994,81 @@
 .sitio-barca .proximo-banda { position: relative; z-index: 4; background: var(--triplay); padding-top: clamp(8px, 2vw, 24px); }
 .sitio-barca .proximo-despues li b { min-width: 0; }
 .sitio-barca .proximo-despues li span { flex: none; white-space: nowrap; }
-.sitio-barca .proximo-ancla { display: flex; justify-content: flex-end; }
-.sitio-barca .proximo-ancla .proximo { width: min(100%, 440px); }
+.sitio-barca .proximo-ancla {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
+  gap: clamp(20px, 3vw, 40px);
+  align-items: start;
+}
+.sitio-barca .proximo-ancla .proximo { grid-column: 2; grid-row: 1; }
+.sitio-barca .proximo-ancla .dia-widgets { grid-column: 1; grid-row: 1; }
 @media (max-width: 860px) {
-.sitio-barca .proximo-ancla { justify-content: stretch; }
-.sitio-barca .proximo-ancla .proximo { width: 100%; }
+.sitio-barca .proximo-ancla { grid-template-columns: 1fr; }
+.sitio-barca .proximo-ancla .proximo, .sitio-barca .proximo-ancla .dia-widgets { grid-column: 1; grid-row: auto; }
+.sitio-barca .proximo-ancla .proximo { order: -1; }
+}
+.sitio-barca .dia-widgets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-content: start;
+}
+.sitio-barca .dia-titulo { grid-column: 1 / -1; font-size: clamp(1.5rem, 2.6vw, 2rem); margin: 0 0 2px; }
+.sitio-barca .widget-dia {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 20px;
+  border-radius: var(--radio-grande);
+  background: var(--papel);
+  border: 1px solid var(--triplay-borde);
+  box-shadow: 0 14px 30px -24px rgba(45, 29, 19, 0.55);
+  min-width: 0;
+}
+.sitio-barca .widget-tema { grid-column: 1 / -1; }
+.sitio-barca .widget-etiqueta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--oro-texto);
+}
+.sitio-barca .widget-titulo { margin: 0; font-family: var(--display); font-weight: 700; font-size: 1.22rem; line-height: 1.2; color: var(--tinta); }
+.sitio-barca .widget-texto { margin: 0; color: var(--tinta-suave); font-size: 0.98rem; }
+.sitio-barca .widget-lista, .sitio-barca .widget-misterios { margin: 0; padding: 0; display: grid; gap: 6px; }
+.sitio-barca .widget-lista { list-style: none; }
+.sitio-barca .widget-lista li { display: grid; gap: 1px; }
+.sitio-barca .widget-lista span { font-family: var(--display); font-weight: 600; font-size: 0.8rem; color: var(--tinta-suave); }
+.sitio-barca .widget-lista b { font-weight: 600; color: var(--tinta); font-size: 0.98rem; }
+.sitio-barca .widget-misterios { padding-left: 1.3em; color: var(--tinta); font-size: 0.95rem; gap: 3px; }
+.sitio-barca .widget-misterios li::marker { font-family: var(--display); font-weight: 700; color: var(--oro-fuerte); }
+.sitio-barca .widget-enlace {
+  margin-top: auto;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--display);
+  font-weight: 700;
+  color: var(--casco);
+  text-decoration: none;
+}
+.sitio-barca .widget-enlace:hover { text-decoration: underline; text-underline-offset: 4px; }
+.sitio-barca .widget-enlace span { margin-left: 6px; transition: transform 0.15s ease; }
+.sitio-barca .widget-enlace:hover span { transform: translateX(3px); }
+.sitio-barca .tema-punto { width: 12px; height: 12px; border-radius: 50%; background: var(--tema, #4f7a3a); border: 1px solid rgba(22, 20, 18, 0.25); }
+.sitio-barca .widget-tema[data-tono="morado"] { --tema: #6b4c8a; }
+.sitio-barca .widget-tema[data-tono="verde"] { --tema: #4f7a3a; }
+.sitio-barca .widget-tema[data-tono="rojo"] { --tema: #a33a2c; }
+.sitio-barca .widget-tema[data-tono="blanco"] { --tema: #fbf8f1; }
+.sitio-barca .widget-tema { border-left: 6px solid var(--tema, var(--triplay-borde)); }
+.sitio-barca .widget-dia.sin-datos .widget-lista, .sitio-barca .widget-tema.sin-datos .widget-texto { opacity: 0.6; }
+@media (max-width: 560px) {
+.sitio-barca .dia-widgets { grid-template-columns: 1fr; }
 }
 /* Fuentes del sitio (next/font): */
 .sitio-barca { --display: var(--fuente-display), "Avenir Next", system-ui, sans-serif; --lectura: var(--fuente-lectura), Georgia, serif; font-family: var(--lectura); }

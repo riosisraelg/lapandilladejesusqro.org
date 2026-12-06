@@ -2,6 +2,7 @@
  * Base de Datos y Generador de Mazos de Oraciones para La Pandilla de Jesús
  * Soporte Bilingüe Canónico Completo (Español / English / Latine)
  */
+import PASAJES_ROSARIO from './biblia/rosario.json';
 
 export interface RepeatedPrayer {
   title: string;
@@ -30,10 +31,13 @@ export interface PrayerCard {
   mysteryMeditation?: string;
   mysteryMeditationEn?: string;
   biblicalRef?: string;
+  biblicalRefEn?: string;
   scriptureText?: string;
   scriptureTextEn?: string;
   reflectionQuestion?: string;
   reflectionQuestionEn?: string;
+  fruto?: string;
+  frutoEn?: string;
   image?: string;
   repeatedPrayers?: RepeatedPrayer[];
   subDeck?: 'opening' | 'mysteries' | 'concluding';
@@ -71,9 +75,14 @@ export interface MysteryItem {
   number: number;
   title: string;
   titleEn: string;
+  /** Cita en formato español ("Lc 1, 26-38"); el texto sale de la Biblia católica abierta */
   biblicalRef: string;
-  scriptureText: string;
-  scriptureTextEn: string;
+  biblicalRefEn?: string;
+  scriptureText?: string;
+  scriptureTextEn?: string;
+  /** Fruto del misterio (USCCB, "How to Pray the Rosary") */
+  fruto: string;
+  frutoEn: string;
   meditation: string;
   meditationEn: string;
   reflectionQuestion: string;
@@ -970,11 +979,11 @@ export const MISTERIOS_DATA: Record<MysteryType, MysteryInfo> = {
         title: 'La Encarnación del Hijo de Dios',
         titleEn: 'The Annunciation of the Lord',
         image: 'icon-annunciation',
-        biblicalRef: "Luke 1:26-27",
-        scriptureText: 'Al sexto mes fue enviado por Dios el ángel Gabriel a una ciudad de Galilea llamada Nazaret, a una virgen desposada con un hombre llamado José, de la casa de David; el nombre de la virgen era María.',
-        scriptureTextEn: `In the sixth month, the angel Gabriel was sent from God to a town of Galilee called Nazareth, to a virgin betrothed to a man named Joseph, of the house of David, and the virgin’s name was Mary.`,
+        biblicalRef: "Lc 1, 26-38",
         meditation: 'El Ángel Gabriel anuncia a la Santísima Virgen María que concebirá por obra del Espíritu Santo al Salvador del mundo.',
         meditationEn: 'The Angel Gabriel announces to Mary that she will conceive the Savior of the world through the Holy Spirit.',
+        fruto: 'Humildad',
+        frutoEn: 'Humility',
         reflectionQuestion: 'Fruto del misterio: Humildad',
         reflectionQuestionEn: 'Fruit of the mystery: Humility'
       },
@@ -983,11 +992,11 @@ export const MISTERIOS_DATA: Record<MysteryType, MysteryInfo> = {
         title: 'La Visitación de María a su prima Santa Isabel',
         titleEn: 'The Visitation of Mary to Elizabeth',
         image: 'icon-visitation',
-        biblicalRef: "Luke 1:39-42",
-        scriptureText: 'En aquellos días, María se puso en camino y fue aprisa a la montaña, a un pueblo de Judá; entró en casa de Zacarías y saludó a Isabel. En cuanto Isabel oyó el saludo de María, saltó la criatura en su vientre. Se llenó Isabel del Espíritu Santo y dijo a voz en grito: «¡Bendita tú entre las mujeres y bendito el fruto de tu vientre!»',
-        scriptureTextEn: `During those days Mary set out and traveled to the hill country in haste to a town of Judah, where she entered the house of Zechariah and greeted Elizabeth. When Elizabeth heard Mary’s greeting, the infant leaped in her womb, and Elizabeth, filled with the holy Spirit, cried out in a loud voice and said, 'Most blessed are you among women, and blessed is the fruit of your womb.'`,
+        biblicalRef: "Lc 1, 39-45",
         meditation: 'María viaja con prontitud a la montaña de Judea para servir a su prima Isabel.',
         meditationEn: 'Mary travels with haste to visit and serve her cousin Elizabeth.',
+        fruto: 'Amor al prójimo',
+        frutoEn: 'Love of Neighbor',
         reflectionQuestion: 'Fruto del misterio: Amor al prójimo',
         reflectionQuestionEn: 'Fruit of the mystery: Love of Neighbor'
       },
@@ -996,11 +1005,11 @@ export const MISTERIOS_DATA: Record<MysteryType, MysteryInfo> = {
         title: 'El Nacimiento de Jesús en el Portal de Belén',
         titleEn: 'The Nativity of the Lord',
         image: 'icon-nativity',
-        biblicalRef: "Luke 2:1-7",
-        scriptureText: 'Aconteció en aquellos días que salió un edicto de parte de Augusto César, que todo el mundo fuese empadronado... Y dio a luz a su hijo primogénito, y lo envolvió en pañales, y lo acostó en un pesebre, porque no había lugar para ellos en el mesón.',
-        scriptureTextEn: `In those days a decree went out from Caesar Augustus that the whole world should be enrolled. This was the first enrollment, when Quirinius was governor of Syria. So all went to be enrolled, each to his own town. And Joseph too went up from Galilee from the town of Nazareth to Judea, to the city of David that is called Bethlehem, because he was of the house and family of David, to be enrolled with Mary, his betrothed, who was with child. While they were there, the time came for her to have her child, and she gave birth to her firstborn son. She wrapped him in swaddling clothes and laid him in a manger, because there was no room for them in the inn.`,
+        biblicalRef: "Lc 2, 1-7",
         meditation: 'En la pobreza de un pesebre nace el Salvador del mundo, luz de las naciones.',
         meditationEn: 'The Savior of the world is born in the poverty of a stable, light of the nations.',
+        fruto: 'Pobreza de espíritu',
+        frutoEn: 'Poverty',
         reflectionQuestion: 'Fruto del misterio: Pobreza de espíritu',
         reflectionQuestionEn: 'Fruit of the mystery: Poverty'
       },
@@ -1009,13 +1018,11 @@ export const MISTERIOS_DATA: Record<MysteryType, MysteryInfo> = {
         title: 'La Presentación del Niño Jesús en el Templo',
         titleEn: 'The Presentation of Jesus in the Temple',
         image: 'icon-presentation',
-        biblicalRef: "Luke 2:21-24",
-        scriptureText: 'Cumplidos los ocho días para circuncidar al niño, le pusieron por nombre Jesús, como lo había llamado el ángel antes de su concepción. Y cuando se cumplieron los días de la purificación de ellos, conforme a la ley de Moisés, le trajeron a Jerusalén para presentarle al Señor... y para ofrecer conforme a lo que se dice en la ley del Señor: un par de tórtolas o dos palominos.',
-        scriptureTextEn: `When eight days were completed for his circumcision, he was named Jesus, the name given him by the angel before he was conceived in the womb.
-
-When the days were completed for their purification according to the law of Moses, they took him up to Jerusalem to present him to the Lord, just as it is written in the law of the Lord, 'Every male that opens the womb shall be consecrated to the Lord,' and to offer the sacrifice of 'a pair of turtledoves or two young pigeons,' in accordance with the dictate in the law of the Lord.`,
+        biblicalRef: "Lc 2, 22-32",
         meditation: 'María y José presentan al Niño Jesús en el Templo de Jerusalén cumpliendo la Ley.',
         meditationEn: 'Mary and Joseph present the Infant Jesus in the Temple of Jerusalem according to the Law.',
+        fruto: 'Pureza de corazón y de cuerpo',
+        frutoEn: 'Purity of Heart and Body',
         reflectionQuestion: 'Fruto del misterio: Pureza de corazón y de cuerpo',
         reflectionQuestionEn: 'Fruit of the mystery: Purity of Heart and Body'
       },
@@ -1024,11 +1031,11 @@ When the days were completed for their purification according to the law of Mose
         title: 'El Niño Jesús perdido y hallado en el Templo',
         titleEn: 'The Finding of Jesus in the Temple',
         image: 'icon-finding',
-        biblicalRef: "Luke 2:41-47",
-        scriptureText: 'Iban sus padres todos los años a Jerusalén en la fiesta de la pascua; y cuando tuvo doce años, subieron a Jerusalén conforme a la costumbre de la fiesta. Al regresar ellos, acabada la fiesta, se quedó el niño Jesús en Jerusalén, sin que lo supiesen sus padres... Y aconteció que tres días después le hallaron en el templo, sentado en medio de los doctores de la ley, oyéndoles y preguntándoles. Y todos los que le oían se maravillaban de su inteligencia y de sus respuestas.',
-        scriptureTextEn: `Each year his parents went to Jerusalem for the feast of Passover, and when he was twelve years old, they went up according to festival custom. After they had completed its days, as they were returning, the boy Jesus remained behind in Jerusalem, but his parents did not know it. Thinking that he was in the caravan, they journeyed for a day and looked for him among their relatives and acquaintances, but not finding him, they returned to Jerusalem to look for him. After three days they found him in the temple, sitting in the midst of the teachers, listening to them and asking them questions, and all who heard him were astounded at his understanding and his answers.`,
+        biblicalRef: "Lc 2, 41-52",
         meditation: 'Tras tres días de búsqueda angustiada, María y José hallan a Jesús en el Templo entre los doctores.',
         meditationEn: 'After three days of anxious searching, Mary and Joseph find Jesus in the Temple among the teachers.',
+        fruto: 'Devoción a Jesús',
+        frutoEn: 'Devotion to Jesus',
         reflectionQuestion: 'Fruto del misterio: Devoción a Jesús',
         reflectionQuestionEn: 'Fruit of the mystery: Devotion to Jesus'
       }
@@ -1046,11 +1053,11 @@ When the days were completed for their purification according to the law of Mose
         title: 'La Oración de Jesús en el Huerto de Getsemaní',
         titleEn: 'The Agony in the Garden of Gethsemane',
         image: 'icon-agony',
-        biblicalRef: "Matthew 26:36-39",
-        scriptureText: 'Entonces llegó Jesús con ellos a un lugar que se llama Getsemaní, y dijo a sus discípulos: «Sentaos aquí, entre tanto que voy allí y oro». Y tomando a Pedro y a los dos hijos de Zebedeo, comenzó a entristecerse y a angustiarse en gran manera. Entonces Jesús les dijo: «Mi alma está muy triste, hasta la muerte; quedaos aquí y velad conmigo». Yendo un poco adelante, se postró sobre su rostro, orando y diciendo: «Padre mío, si es posible, pase de mí esta copa; pero no sea como yo quiero, sino como tú».',
-        scriptureTextEn: `Then Jesus came with them to a place called Gethsemane, and he said to his disciples, 'Sit here while I go over there and pray.' He took along Peter and the two sons of Zebedee, and began to feel sorrow and distress. Then he said to them, 'My soul is sorrowful even to death. Remain here and keep watch with me.' He advanced a little and fell prostrate in prayer, saying, 'My Father, if it is possible, let this cup pass from me; yet, not as I will, but as you will.'`,
+        biblicalRef: "Mt 26, 36-46",
         meditation: 'En la agonía del huerto, Jesús ora angustiado y se somete enteramente a la voluntad del Padre.',
         meditationEn: 'In the agony of the garden, Jesus prays and surrenders completely to the Father\'s will.',
+        fruto: 'Obediencia a la voluntad de Dios',
+        frutoEn: 'Obedience to God’s Will',
         reflectionQuestion: 'Fruto del misterio: Obediencia a la voluntad de Dios',
         reflectionQuestionEn: 'Fruit of the mystery: Obedience to God’s Will'
       },
@@ -1059,11 +1066,11 @@ When the days were completed for their purification according to the law of Mose
         title: 'La Flagelación de Nuestro Señor atado a la Columna',
         titleEn: 'The Scourging at the Pillar',
         image: 'icon-scourging',
-        biblicalRef: "Matthew 27:26",
-        scriptureText: 'Entonces les soltó a Barrabás; y habiendo azotado a Jesús, le entregó para ser crucificado.',
-        scriptureTextEn: `Then he released Barabbas to them, but after he had Jesus scourged, he handed him over to be crucified.`,
+        biblicalRef: "Mt 27, 24-26",
         meditation: 'Jesús sufre con paciencia indecible los crueles azotes atado a la columna.',
         meditationEn: 'Jesus patiently endures the brutal scourging at the pillar for our redemption.',
+        fruto: 'Mortificación',
+        frutoEn: 'Mortification',
         reflectionQuestion: 'Fruto del misterio: Mortificación',
         reflectionQuestionEn: 'Fruit of the mystery: Mortification'
       },
@@ -1072,11 +1079,11 @@ When the days were completed for their purification according to the law of Mose
         title: 'La Coronación de Espinas',
         titleEn: 'The Crowning with Thorns',
         image: 'icon-crowning',
-        biblicalRef: "Matthew 27:27-29",
-        scriptureText: 'Entonces los soldados del gobernador llevaron a Jesús al pretorio, y reunieron alrededor de él a toda la compañía; y desnudándole, le echaron encima un manto de escarlata, y pusieron sobre su cabeza una corona tejida de espinas, y una caña en su mano derecha; e hincando la rodilla delante de él, le escarnecían, diciendo: «¡Salve, Rey de los judíos!»',
-        scriptureTextEn: `Then the soldiers of the governor took Jesus inside the praetorium and gathered the whole cohort around him. They stripped off his clothes and threw a scarlet military cloak about him. Weaving a crown out of thorns, they placed it on his head, and a reed in his right hand. And kneeling before him, they mocked him, saying, 'Hail, King of the Jews!'`,
+        biblicalRef: "Mt 27, 27-31",
         meditation: 'Los soldados coronan de espinas a Jesús y se burlan del Rey de Reyes.',
         meditationEn: 'Soldiers crown Jesus with thorns and mock the King of Kings.',
+        fruto: 'Valentía moral y fortaleza',
+        frutoEn: 'Courage',
         reflectionQuestion: 'Fruto del misterio: Valentía moral y fortaleza',
         reflectionQuestionEn: 'Fruit of the mystery: Courage'
       },
@@ -1085,11 +1092,11 @@ When the days were completed for their purification according to the law of Mose
         title: 'Jesús con la Cruz a cuestas camino al Calvario',
         titleEn: 'The Carrying of the Cross to Calvary',
         image: 'icon-carrying-cross',
-        biblicalRef: "Mark 15:21-22",
-        scriptureText: 'Y obligaron a uno que pasaba, Simón de Cirene, padre de Alejandro y de Rufo, que venía del campo, a que le llevase la cruz. Y le llevaron a un lugar llamado Gólgota, que traducido es: Lugar de la Calavera.',
-        scriptureTextEn: `They pressed into service a passer-by, Simon, a Cyrenian, who was coming in from the country, the father of Alexander and Rufus, to carry his cross. They brought him to the place of Golgotha (which is translated Place of the Skull).`,
+        biblicalRef: "Lc 23, 26-32",
         meditation: 'Jesús carga la pesada cruz hacia el Calvario, ayudado por Simón de Cirene.',
         meditationEn: 'Jesus carries the heavy cross to Calvary, assisted by Simon of Cyrene.',
+        fruto: 'Paciencia',
+        frutoEn: 'Patience',
         reflectionQuestion: 'Fruto del misterio: Paciencia',
         reflectionQuestionEn: 'Fruit of the mystery: Patience'
       },
@@ -1098,13 +1105,11 @@ When the days were completed for their purification according to the law of Mose
         title: 'La Crucifixión y Muerte de Nuestro Señor',
         titleEn: 'The Crucifixion and Death of Our Lord',
         image: 'icon-crucifixion',
-        biblicalRef: "Luke 23:33-46",
-        scriptureText: 'Y cuando llegaron al lugar llamado de la Calavera, le crucificaron allí, y a los malhechores, uno a la derecha y otro a la izquierda. Y Jesús decía: «Padre, perdónalos, porque no saben lo que hacen»... Era ya como la hora sexta, y hubo tinieblas sobre toda la tierra hasta la hora novena. Y el sol se oscureció, y el velo del templo se rasgó por en medio. Entonces Jesús, clamando a gran voz, dijo: «Padre, en tus manos encomiendo mi espíritu». Y habiendo dicho esto, expiró.',
-        scriptureTextEn: `When they came to the place called the Skull, they crucified him and the criminals there, one on his right, the other on his left. [Then Jesus said, 'Father, forgive them, they know not what they do.'] They divided his garments by casting lots. The people stood by and watched; the rulers, meanwhile, sneered at him and said, 'He saved others, let him save himself if he is the chosen one, the Messiah of God.' Even the soldiers jeered at him. As they approached to offer him wine they called out, 'If you are King of the Jews, save yourself.' Above him there was an inscription that read, 'This is the King of the Jews.' Now one of the criminals hanging there reviled Jesus, saying, 'Are you not the Messiah? Save yourself and us.' The other, however, rebuking him, said in reply, 'Have you no fear of God, for you are subject to the same condemnation? And indeed, we have been condemned justly, for the sentence we received corresponds to our crimes, but this man has done nothing criminal.' Then he said, 'Jesus, remember me when you come into your kingdom.' He replied to him, 'Amen, I say to you, today you will be with me in Paradise.'
-
-It was now about noon and darkness came over the whole land until three in the afternoon because of an eclipse of the sun. Then the veil of the temple was torn down the middle. Jesus cried out in a loud voice, 'Father, into your hands I commend my spirit'; and when he had said this he breathed his last.`,
+        biblicalRef: "Lc 23, 33-46",
         meditation: 'Jesús entrega su vida en la cruz por la salvación de toda la humanidad.',
         meditationEn: 'Jesus surrenders His life on the cross for the salvation of all mankind.',
+        fruto: 'Dolor por nuestros pecados',
+        frutoEn: 'Sorrow for our Sins',
         reflectionQuestion: 'Fruto del misterio: Dolor por nuestros pecados',
         reflectionQuestionEn: 'Fruit of the mystery: Sorrow for our Sins'
       }
@@ -1122,11 +1127,11 @@ It was now about noon and darkness came over the whole land until three in the a
         title: 'La Resurrección del Señor',
         titleEn: 'The Resurrection of the Lord',
         image: 'icon-resurrection',
-        biblicalRef: "Luke 24:1-5",
-        scriptureText: 'El primer día de la semana, muy de mañana, vinieron al sepulcro trayendo las especias aromáticas que habían preparado... Y hallaron removida la piedra del sepulcro; y entrando, no hallaron el cuerpo del Señor Jesús. Aconteció que estando ellas perplejas por esto, he aquí se pararon junto a ellas dos varones con vestiduras resplandecientes; y como tuvieron temor, y bajaron el rostro a tierra, les dijeron: «¿Por qué buscáis entre los muertos al que vive? No está aquí, sino que ha resucitado».',
-        scriptureTextEn: `But at daybreak on the first day of the week they took the spices they had prepared and went to the tomb. They found the stone rolled away from the tomb; but when they entered, they did not find the body of the Lord Jesus. While they were puzzling over this, behold, two men in dazzling garments appeared to them. They were terrified and bowed their faces to the ground. They said to them, 'Why do you seek the living one among the dead? He is not here, but he has been raised.'`,
+        biblicalRef: "Lc 24, 1-8",
         meditation: 'Cristo triunfa sobre la muerte y el pecado resucitando glorioso al tercer día.',
         meditationEn: 'Christ triumphs over death and sin, rising gloriously on the third day.',
+        fruto: 'Fe',
+        frutoEn: 'Faith',
         reflectionQuestion: 'Fruto del misterio: Fe',
         reflectionQuestionEn: 'Fruit of the mystery: Faith'
       },
@@ -1135,11 +1140,11 @@ It was now about noon and darkness came over the whole land until three in the a
         title: 'La Ascensión del Señor a los Cielos',
         titleEn: 'The Ascension of the Lord into Heaven',
         image: 'icon-ascension',
-        biblicalRef: "Mark 16:19",
-        scriptureText: 'Y el Señor, después que les habló, fue recibido arriba en el cielo, y se sentó a la diestra de Dios.',
-        scriptureTextEn: `So then the Lord Jesus, after he spoke to them, was taken up into heaven and took his seat at the right hand of God.`,
+        biblicalRef: "Hch 1, 6-11",
         meditation: 'Jesús asciende a los cielos en presencia de sus apóstoles y se sienta a la diestra del Padre.',
         meditationEn: 'Jesus ascends into heaven before the eyes of His apostles, sitting at the right hand of the Father.',
+        fruto: 'Esperanza',
+        frutoEn: 'Hope',
         reflectionQuestion: 'Fruto del misterio: Esperanza',
         reflectionQuestionEn: 'Fruit of the mystery: Hope'
       },
@@ -1148,11 +1153,11 @@ It was now about noon and darkness came over the whole land until three in the a
         title: 'La Venida del Espíritu Santo en Pentecostés',
         titleEn: 'The Descent of the Holy Spirit at Pentecost',
         image: 'icon-pentecost',
-        biblicalRef: "Acts 2:1-4",
-        scriptureText: 'Cuando llegó el día de Pentecostés, estaban todos unánimes juntos. Y de repente vino del cielo un estruendo como de un viento recio que soplaba, el cual llenó toda la casa donde estaban sentados; y se les aparecieron lenguas repartidas, como de fuego, asentándose sobre cada uno de ellos. Y fueron todos llenos del Espíritu Santo, y comenzaron a hablar en otras lenguas, según el Espíritu les daba que hablasen.',
-        scriptureTextEn: `When the time for Pentecost was fulfilled, they were all in one place together. And suddenly there came from the sky a noise like a strong driving wind, and it filled the entire house in which they were. Then there appeared to them tongues as of fire, which parted and came to rest on each one of them. And they were all filled with the holy Spirit and began to speak in different tongues, as the Spirit enabled them to proclaim.`,
+        biblicalRef: "Hch 2, 1-4",
         meditation: 'El Espíritu Santo desciende en forma de lenguas de fuego sobre María y los apóstoles.',
         meditationEn: 'The Holy Spirit descends in tongues of fire upon Mary and the Apostles in the Cenacle.',
+        fruto: 'Sabiduría',
+        frutoEn: 'Wisdom',
         reflectionQuestion: 'Fruto del misterio: Sabiduría',
         reflectionQuestionEn: 'Fruit of the mystery: Wisdom'
       },
@@ -1161,13 +1166,11 @@ It was now about noon and darkness came over the whole land until three in the a
         title: 'La Asunción de la Santísima Virgen al Cielo',
         titleEn: 'The Assumption of the Blessed Virgin Mary into Heaven',
         image: 'icon-assumption',
-        biblicalRef: "Luke 1:48-49",
-        scriptureText: 'Porque ha mirado la bajeza de su sierva; pues he aquí, desde ahora me dirán bienaventurada todas las generaciones. Porque me ha hecho grandes cosas el Poderoso; Santo es su nombre.',
-        scriptureTextEn: `Behold, from now on will all ages call me blessed.
-The Mighty One has done great things for me,
-and holy is his name.`,
+        biblicalRef: "Lc 1, 46-49",
         meditation: 'La Santísima Virgen María es llevada en cuerpo y alma a la gloria del Cielo.',
         meditationEn: 'The Blessed Virgin Mary is taken up body and soul into heavenly glory.',
+        fruto: 'Devoción a María',
+        frutoEn: 'Devotion to Mary',
         reflectionQuestion: 'Fruto del misterio: Devoción a María',
         reflectionQuestionEn: 'Fruit of the mystery: Devotion to Mary'
       },
@@ -1176,11 +1179,11 @@ and holy is his name.`,
         title: 'La Coronación de María como Reina de Cielos y Tierra',
         titleEn: 'The Coronation of Mary as Queen of Heaven and Earth',
         image: 'icon-coronation',
-        biblicalRef: "Revelation 12:1",
-        scriptureText: 'Apareció en el cielo una gran señal: una mujer vestida del sol, con la luna debajo de sus pies, y sobre su cabeza una corona de doce estrellas.',
-        scriptureTextEn: `A great sign appeared in the sky, a woman clothed with the sun, with the moon under her feet, and on her head a crown of twelve stars.`,
+        biblicalRef: "Ap 12, 1",
         meditation: 'María es coronada por la Santísima Trinidad como Reina del Cielo y de la Tierra.',
         meditationEn: 'Mary is crowned by the Most Holy Trinity as Queen of Heaven and Earth.',
+        fruto: 'Gracia de una feliz muerte',
+        frutoEn: 'Grace of a happy death',
         reflectionQuestion: 'Fruto del misterio: Gracia de una feliz muerte',
         reflectionQuestionEn: 'Fruit of the mystery: Grace of a happy death'
       }
@@ -1198,11 +1201,11 @@ and holy is his name.`,
         title: 'El Bautismo de Jesús en el Río Jordán',
         titleEn: 'The Baptism of Jesus in the Jordan',
         image: 'icon-baptism',
-        biblicalRef: "Matthew 3:16-17",
-        scriptureText: 'Y Jesús, después que fue bautizado, subió luego del agua; y he aquí los cielos le fueron abiertos, y vio al Espíritu de Dios que descendía como paloma, y venía sobre él. Y hubo una voz de los cielos, que decía: «Este es mi Hijo amado, en quien tengo complacencia».',
-        scriptureTextEn: `After Jesus was baptized, he came up from the water and behold, the heavens were opened [for him], and he saw the Spirit of God descending like a dove [and] coming upon him. And a voice came from the heavens, saying, 'This is my beloved Son, with whom I am well pleased.'`,
+        biblicalRef: "Mt 3, 13-17",
         meditation: 'Jesús es bautizado por Juan en el Jordán y la voz del Padre lo proclama su Hijo amado.',
         meditationEn: 'Jesus is baptized by John in the Jordan, and the Father\'s voice proclaims Him His beloved Son.',
+        fruto: 'Apertura al Espíritu Santo',
+        frutoEn: 'Openness to the Holy Spirit',
         reflectionQuestion: 'Fruto del misterio: Apertura al Espíritu Santo',
         reflectionQuestionEn: 'Fruit of the mystery: Openness to the Holy Spirit'
       },
@@ -1211,11 +1214,11 @@ and holy is his name.`,
         title: 'La Autorrevelación en las Bodas de Caná',
         titleEn: 'The Self-Revelation at the Wedding at Cana',
         image: 'icon-wedding-cana',
-        biblicalRef: "John 2:1-5",
-        scriptureText: 'Al tercer día se hicieron unas bodas en Caná de Galilea; y estaba allí la madre de Jesús. Y fueron también invitados a las bodas Jesús y sus discípulos. Y faltando el vino, la madre de Jesús le dijo: «No tienen vino». Jesús le dijo: «¿Qué tienes conmigo, mujer? Aún no ha llegado mi hora». Su madre dijo a los que servían: «Haced todo lo que os dijere».',
-        scriptureTextEn: `On the third day there was a wedding in Cana in Galilee, and the mother of Jesus was there. Jesus and his disciples were also invited to the wedding. When the wine ran short, the mother of Jesus said to him, 'They have no wine.' [And] Jesus said to her, 'Woman, how does your concern affect me? My hour has not yet come.' His mother said to the servers, 'Do whatever he tells you.'`,
+        biblicalRef: "Jn 2, 1-11",
         meditation: 'Por intercesión de María, Jesús transforma el agua en vino manifestando su gloria.',
         meditationEn: 'At Mary\'s intercession, Jesus turns water into wine, revealing His divine glory.',
+        fruto: 'A Jesús por María',
+        frutoEn: 'To Jesus through Mary',
         reflectionQuestion: 'Fruto del misterio: A Jesús por María',
         reflectionQuestionEn: 'Fruit of the mystery: To Jesus through Mary'
       },
@@ -1224,11 +1227,11 @@ and holy is his name.`,
         title: 'El Anuncio del Reino de Dios y llamado a la Conversión',
         titleEn: 'The Proclamation of the Kingdom of God and Call to Conversion',
         image: 'icon-kingdom',
-        biblicalRef: "Mark 1:15",
-        scriptureText: 'Diciendo: «El tiempo se ha cumplido, y el reino de Dios se ha acercado; arrepentíos, y creed en el evangelio».',
-        scriptureTextEn: `'This is the time of fulfillment. The kingdom of God is at hand. Repent, and believe in the gospel.'`,
+        biblicalRef: "Mc 1, 14-15",
         meditation: 'Jesús proclama la llegada del Reino de Dios e invita a todos a la conversión.',
         meditationEn: 'Jesus proclaims the coming of the Kingdom of God and invites all to conversion.',
+        fruto: 'Conversión',
+        frutoEn: 'Conversion',
         reflectionQuestion: 'Fruto del misterio: Conversión',
         reflectionQuestionEn: 'Fruit of the mystery: Conversion'
       },
@@ -1237,11 +1240,11 @@ and holy is his name.`,
         title: 'La Transfiguración del Señor en el Monte Tabor',
         titleEn: 'The Transfiguration of the Lord on Mount Tabor',
         image: 'icon-transfiguration',
-        biblicalRef: "Matthew 17:1-2",
-        scriptureText: 'Seis días después, Jesús tomó a Pedro, a Jacobo y a Juan su hermano, y los llevó aparte a un monte alto; y se transfiguró delante de ellos, y resplandeció su rostro como el sol, y sus vestidos se hicieron blancos como la luz.',
-        scriptureTextEn: `After six days Jesus took Peter, James, and John his brother, and led them up a high mountain by themselves. And he was transfigured before them; his face shone like the sun and his clothes became white as light.`,
+        biblicalRef: "Mt 17, 1-8",
         meditation: 'Jesús se transfigura en el monte Tabor manifestando su gloria divina a los apóstoles.',
         meditationEn: 'Jesus is transfigured on Mount Tabor, revealing His divine glory to the apostles.',
+        fruto: 'Deseo de santidad',
+        frutoEn: 'Desire for holiness',
         reflectionQuestion: 'Fruto del misterio: Deseo de santidad',
         reflectionQuestionEn: 'Fruit of the mystery: Desire for holiness'
       },
@@ -1250,11 +1253,11 @@ and holy is his name.`,
         title: 'La Institución de la Santísima Eucaristía',
         titleEn: 'The Institution of the Holy Eucharist',
         image: 'icon-eucharist',
-        biblicalRef: "Matthew 26:26",
-        scriptureText: 'Y mientras comían, tomó Jesús el pan, y bendijo, y lo partió, y dio a sus discípulos, y dijo: «Tomad, comed; esto es mi cuerpo».',
-        scriptureTextEn: `While they were eating, Jesus took bread, said the blessing, broke it, and giving it to his disciples said, 'Take and eat; this is my body.'`,
+        biblicalRef: "Mt 26, 26-29",
         meditation: 'En la Última Cena, Jesús instituye el sacramento de su Cuerpo y Sangre.',
         meditationEn: 'At the Last Supper, Jesus institutes the sacrament of His Body and Blood.',
+        fruto: 'Adoración',
+        frutoEn: 'Adoration',
         reflectionQuestion: 'Fruto del misterio: Adoración',
         reflectionQuestionEn: 'Fruit of the mystery: Adoration'
       }
@@ -1297,6 +1300,17 @@ export function getMysteryTypeForDay(day?: number, date?: Date): MysteryType {
     case 0: // Domingo
     default:
       return 'gloriosos';
+  }
+}
+
+// Textos bíblicos de los misterios: Biblia católica abierta (scripts/datos/rosario.mts)
+for (const info of Object.values(MISTERIOS_DATA)) {
+  for (const m of info.mysteries) {
+    const p = (PASAJES_ROSARIO as Record<string, { es: { cita: string; texto: string }; en: { cita: string; texto: string } }>)[m.biblicalRef];
+    m.scriptureText = p?.es.texto || '';
+    m.scriptureTextEn = p?.en.texto || '';
+    // biblicalRef se queda en su forma corta ("Lc 1, 26-38"): es la clave de rosario.json
+    m.biblicalRefEn = p?.en.cita || m.biblicalRef;
   }
 }
 
@@ -1801,7 +1815,7 @@ export function getRosarioMysteriesDeck(manualType?: MysteryType, variant: Rosar
     let cardTitle = `${m.number}º Misterio: ${m.title}`;
     let cardTitleEn = `${m.number}th Mystery: ${m.titleEn}`;
     let cardSubtitle = `${info.name} • ${m.biblicalRef}`;
-    let cardSubtitleEn = `${info.nameEn} • ${m.biblicalRef}`;
+    let cardSubtitleEn = `${info.nameEn} • ${m.biblicalRefEn}`;
     let cardCategory = 'Santo Rosario';
     let cardCategoryEn = 'Holy Rosary';
     let extraAspirationsEs = `— "María, Madre de gracia y Madre de misericordia, en la vida y en la muerte ampáranos, Gran Señora."\n— "Alabanzas y gracias sean dadas en todo momento al Santísimo y Divinísimo Sacramento del Altar. Y bendita sea por siempre la Santa e Inmaculada Concepción de la Bienaventurada Virgen María, Madre de Dios y Madre nuestra."\n— "${PRAYERS_CANONICAL.fatima.es}"\n— "Sagrado Corazón de Jesús, en Vos confío."`;
@@ -1820,7 +1834,7 @@ export function getRosarioMysteriesDeck(manualType?: MysteryType, variant: Rosar
       cardTitle = `${m.number}. Mysterium: ${latTitle}`;
       cardTitleEn = `${m.number}. Mystery: ${latTitle} (${m.titleEn})`;
       cardSubtitle = `${latinInfo.name} • ${m.biblicalRef}`;
-      cardSubtitleEn = `${latinInfo.name} • ${m.biblicalRef}`;
+      cardSubtitleEn = `${latinInfo.name} • ${m.biblicalRefEn}`;
       cardCategory = 'Rosarium Latine';
       cardCategoryEn = 'Latin Rosary';
       extraAspirationsEs = `— "${PRAYERS_CANONICAL.fatima.la}"`;
@@ -1885,7 +1899,7 @@ ${PRAYERS_CANONICAL.gloria.es}
 ${extraAspirationsEs}`;
 
     const fullBodyEn = `1. SCRIPTURAL CITATION:
-${m.biblicalRef}
+${m.biblicalRefEn}
 
 2. SCRIPTURE READING:
 "${m.scriptureTextEn}"
@@ -1920,10 +1934,13 @@ ${extraAspirationsEn}`;
       mysteryMeditation: m.meditation,
       mysteryMeditationEn: m.meditationEn,
       biblicalRef: m.biblicalRef,
+      biblicalRefEn: m.biblicalRefEn,
       scriptureText: m.scriptureText,
       scriptureTextEn: m.scriptureTextEn,
       reflectionQuestion: m.reflectionQuestion,
       reflectionQuestionEn: m.reflectionQuestionEn,
+      fruto: m.fruto,
+      frutoEn: m.frutoEn,
       image: m.image,
       repeatedPrayers,
       subDeck: 'mysteries',

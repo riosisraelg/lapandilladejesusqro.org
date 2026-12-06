@@ -1,0 +1,19 @@
+/**
+ * Piezas compartidas de los recursos (todo lo que se abre en ModalPantalla).
+ * Estilos en ./recursos.css (importado en app/layout.tsx), todos con prefijo `rc-`.
+ */
+export { default as Boton } from './Boton';
+export { default as BotonIdioma } from './BotonIdioma';
+export { default as Etiqueta } from './Etiqueta';
+export { default as Encabezado } from './Encabezado';
+export { default as Tarjeta } from './Tarjeta';
+export { default as Segmentado } from './Segmentado';
+export type { OpcionSegmentado } from './Segmentado';
+export { default as NavegadorPasos } from './NavegadorPasos';
+export { default as Acordeon } from './Acordeon';
+export { default as Marcable } from './Marcable';
+export { default as Pasaje } from './Pasaje';
+export { default as Biblia } from './Biblia';
+export type { VersoPasaje } from './Pasaje';
+export * from './Iconos';
+

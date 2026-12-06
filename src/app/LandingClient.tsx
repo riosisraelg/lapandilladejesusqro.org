@@ -23,8 +23,10 @@ import {
   FoodPrayerDay 
 } from '../data/oracionesData';
 import MysteryArtworkIcon from '../components/RosarioArtworkIcons';
-import { CONFESION_DATA } from '../data/confesionData';
 import { calculateDeckHSL } from '../utils/deckColors';
+import GuiaConfesion, { PASOS_CONFESION, type PasoConfesion } from '../components/recursos/GuiaConfesion';
+import { BotonIdioma, Segmentado, NavegadorPasos, Encabezado, Tarjeta, Etiqueta, Boton, Pasaje, Biblia, IconoActualizar, IconoCruz } from '../components/recursos';
+import { RosarioInicio, RosarioMisterio, ContadorDecena, nombreTradicion } from '../components/recursos/Rosario';
 
 // ── SVG Icon Components ──
 const ClockIcon = () => (
@@ -517,6 +519,12 @@ const triggerHaptic = (type: 'light' | 'medium' | 'success' = 'light') => {
   }
 };
 
+// Aviso cuando una lectura no trae texto (p. ej. una cita que la Biblia abierta no puede resolver)
+const sinTexto = (idioma: 'es' | 'en') =>
+  idioma === 'en'
+    ? 'The text of this reading is not available right now. Tap “Refresh” or check your missal.'
+    : 'El texto de esta lectura no está disponible por ahora. Toca «Actualizar» o consúltala en tu misal.';
+
 export default function Landing() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -630,6 +638,8 @@ export default function Landing() {
       variante?: string | null;
       etapa?: string | number | null;
       lang?: string | null;
+      libro?: string | null;
+      cap?: number | null;
     }
   ) => {
     const params = new URLSearchParams();
@@ -644,6 +654,8 @@ export default function Landing() {
         params.set('etapa', String(extraParams.etapa));
       }
       if (extraParams?.lang) params.set('lang', extraParams.lang);
+      if (extraParams?.libro) params.set('libro', extraParams.libro);
+      if (extraParams?.cap) params.set('cap', String(extraParams.cap));
     }
     const query = params.toString();
     const url = query ? `${pathname}?${query}` : pathname;
@@ -663,21 +675,19 @@ export default function Landing() {
   };
   const [showOraciones, setShowOraciones] = useState(false);
   const [showGuiaMisa, setShowGuiaMisa] = useState(false);
+  // Biblia católica abierta (?modal=biblia&libro=JHN&cap=1)
+  const [showBiblia, setShowBiblia] = useState(false);
+  const [bibliaLibro, setBibliaLibro] = useState<string | null>(null);
+  const [bibliaCap, setBibliaCap] = useState(1);
   const [showConfesion, setShowConfesion] = useState(false);
-  const [activeConfesionTab, setActiveConfesionTab] = useState<'pasos' | 'mandamientos' | 'iglesia' | 'capitales' | 'oraciones' | 'todos'>('pasos');
-  
-  const CONFESION_TABS = ['pasos', 'mandamientos', 'iglesia', 'capitales', 'oraciones', 'todos'] as const;
-  const handlePrevConfesion = () => {
-    const idx = CONFESION_TABS.indexOf(activeConfesionTab);
-    const newIdx = (idx - 1 + CONFESION_TABS.length) % CONFESION_TABS.length;
-    setActiveConfesionTab(CONFESION_TABS[newIdx]);
+  const [activeConfesionTab, setActiveConfesionTab] = useState<PasoConfesion>('preparar');
+
+  // Cambiar de paso en la guía de confesión (queda en la URL: ?modal=confesion&seccion=…)
+  const handleCambiarPasoConfesion = (paso: PasoConfesion) => {
+    if (paso === activeConfesionTab) return;
+    setActiveConfesionTab(paso);
     triggerHaptic('light');
-  };
-  const handleNextConfesion = () => {
-    const idx = CONFESION_TABS.indexOf(activeConfesionTab);
-    const newIdx = (idx + 1) % CONFESION_TABS.length;
-    setActiveConfesionTab(CONFESION_TABS[newIdx]);
-    triggerHaptic('light');
+    setModalUrl('confesion', { seccion: paso, lang: activeLang });
   };
 
   // Cancionero state
@@ -768,6 +778,9 @@ export default function Landing() {
     }
   }, [activeOracionDeck, selectedMysteryType, selectedRosaryVariant, activeRosarioSubDeck]);
 
+  // Parte del Rosario en la que va la tarjeta actual (Inicio · Misterios · Final)
+  const faseRosario = activeOracionDeck === 'rosario' ? currentOracionesList[activeOracionIdx]?.subDeck : undefined;
+
   const DECKS_ORDER: Array<'comunidad' | 'basicas' | 'alimentos' | 'rosario'> = ['comunidad', 'basicas', 'alimentos', 'rosario'];
   const activeDeckIndex = useMemo(() => DECKS_ORDER.indexOf(activeOracionDeck), [activeOracionDeck]);
   const activeDeckColorTone = useMemo(() => calculateDeckHSL(activeDeckIndex), [activeDeckIndex]);
@@ -851,13 +864,9 @@ export default function Landing() {
   // Guía de Misa state
   type GuiaSectionId = 'lecturas' | 'respuestas' | 'cantos' | 'misterio' | 'liturgia' | 'biblia' | 'precepto';
 
+  // "Lecturas del día" (antes "Misa para principiantes"): solo queda la pestaña de lecturas
   const GUIA_SECTIONS: Array<{ id: GuiaSectionId; title: string }> = [
     { id: 'lecturas', title: 'Lecturas del Día' },
-    { id: 'cantos', title: 'Cantos Litúrgicos' },
-    { id: 'misterio', title: 'El Misterio Pascual' },
-    { id: 'liturgia', title: 'Año Litúrgico' },
-    { id: 'biblia', title: 'Citas Bíblicas' },
-    { id: 'precepto', title: 'Misas de Precepto' },
   ];
 
   const [activeGuiaTab, setActiveGuiaTab] = useState<GuiaSectionId>('lecturas');
@@ -924,6 +933,7 @@ export default function Landing() {
     setShowGuiaMisa(false);
     setShowConfesion(false);
     setShowAppleMusicGuia(false);
+    setShowBiblia(false);
 
     if (lang && (lang === 'es' || lang === 'en')) {
       setActiveLang(lang);
@@ -978,8 +988,21 @@ export default function Landing() {
         );
         if (idx !== -1) setActiveMisaSectionIdx(idx);
       }
+    } else if (modal === 'biblia') {
+      setShowBiblia(true);
+      const libro = searchParams.get('libro');
+      const cap = parseInt(searchParams.get('cap') || '1', 10);
+      setBibliaLibro(libro && /^[0-9A-Z]{3}$/i.test(libro) ? libro.toUpperCase() : null);
+      setBibliaCap(Number.isFinite(cap) && cap > 0 ? cap : 1);
     } else if (modal === 'confesion') {
       setShowConfesion(true);
+      // Enlaces viejos con ?seccion=oraciones caen en "Prepárate"
+      const pasoUrl = seccion === 'oraciones' ? 'preparar' : seccion;
+      setActiveConfesionTab(
+        pasoUrl && (PASOS_CONFESION as readonly string[]).concat('todos').includes(pasoUrl)
+          ? (pasoUrl as PasoConfesion)
+          : 'preparar'
+      );
     }
   }, [searchParams, songs]);
   // Cancionero view states
@@ -1007,7 +1030,7 @@ export default function Landing() {
 
   // Robust mobile body scroll lock when any modal is open
   useEffect(() => {
-    const isAnyModalOpen = Boolean(showCancionero || showKerigma || showOraciones || showGuiaMisa || showConfesion || showAppleMusicGuia);
+    const isAnyModalOpen = Boolean(showCancionero || showKerigma || showOraciones || showGuiaMisa || showConfesion || showAppleMusicGuia || showBiblia);
     if (isAnyModalOpen) {
       const existingTop = document.body.style.top;
       const scrollY = existingTop ? Math.abs(parseInt(existingTop, 10)) : window.scrollY;
@@ -1027,7 +1050,7 @@ export default function Landing() {
         window.scrollTo(0, restoredY);
       };
     }
-  }, [showCancionero, showKerigma, showOraciones, showGuiaMisa, showConfesion, showAppleMusicGuia]);
+  }, [showCancionero, showKerigma, showOraciones, showGuiaMisa, showConfesion, showAppleMusicGuia, showBiblia]);
 
   const [isClosingModal, setIsClosingModal] = useState<string | null>(null);
   const [bounceBtn, setBounceBtn] = useState<string | null>(null);
@@ -1211,6 +1234,21 @@ export default function Landing() {
   };
 
 
+
+  // Flechas del teclado para avanzar entre tarjetas de oración (escritorio)
+  const oracionNavRef = useRef(handleOracionNav);
+  oracionNavRef.current = handleOracionNav;
+  useEffect(() => {
+    if (!showOraciones) return;
+    const alTeclear = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (e.altKey || e.ctrlKey || e.metaKey || el?.closest('input, textarea, select, [contenteditable="true"]')) return;
+      if (e.key === 'ArrowRight') oracionNavRef.current(activeOracionIdx + 1);
+      else if (e.key === 'ArrowLeft') oracionNavRef.current(activeOracionIdx - 1);
+    };
+    window.addEventListener('keydown', alTeclear);
+    return () => window.removeEventListener('keydown', alTeclear);
+  }, [showOraciones, activeOracionIdx]);
 
   const handleSongNav = (newIdx: number) => {
     const N = songs.length;
@@ -1444,117 +1482,78 @@ export default function Landing() {
         />
       </ModalPantalla>
 
-      {/* Oraciones Modal */}
+      {/* Oraciones Modal (mazos de oraciones y Santo Rosario) */}
       <ModalPantalla
         abierto={showOraciones}
         cerrando={isClosingModal === 'oraciones'}
         onCerrar={() => closeModalWithAnimation('oraciones')}
-        titulo={activeOracionDeck === 'rosario' ? 'Santo Rosario' : 'Oraciones'}
+        titulo={activeOracionDeck === 'rosario' ? (activeLang === 'en' ? 'Holy Rosary' : 'Santo Rosario') : (activeLang === 'en' ? 'Prayers' : 'Oraciones')}
+        subtitulo={activeOracionDeck === 'rosario'
+          ? `${activeLang === 'en' ? MISTERIOS_DATA[selectedMysteryType].nameEn : MISTERIOS_DATA[selectedMysteryType].name} · ${nombreTradicion(selectedRosaryVariant, activeLang)}`
+          : undefined}
         className="deck-modal-layout"
         acciones={
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', alignItems: 'flex-end', marginRight: '4px' }}>
-            <button 
-              type="button"
-              className="oracion-lang-toggle-btn"
-              style={{ margin: 0, padding: '2px 8px', fontSize: '0.75rem', height: '26px' }}
-              onClick={() => {
-                const nextLang = activeLang === 'es' ? 'en' : 'es';
-                setActiveLang(nextLang);
-                setGuiaLang(nextLang);
-                triggerHaptic('light');
-                setModalUrl('oraciones', {
-                  deck: activeOracionDeck,
-                  misterio: activeOracionDeck === 'rosario' ? selectedMysteryType : undefined,
-                  variante: activeOracionDeck === 'rosario' ? selectedRosaryVariant : undefined,
-                  etapa: activeOracionIdx + 1,
-                  lang: nextLang
-                });
-              }}
-              aria-label="Cambiar idioma / Switch language"
-              title={activeLang === 'es' ? "Switch to English" : "Cambiar a Español"}
-            >
-              {activeLang === 'es' ? '🇲🇽 ES' : '🇺🇸 EN'}
-            </button>
-            {activeOracionDeck === 'rosario' && (
-              <button
-                type="button"
-                className="rosario-top-counter-btn"
-                style={{ margin: 0, padding: '2px 8px', fontSize: '0.75rem', height: '26px' }}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleIncrementDecadeCounter();
+          <BotonIdioma
+            idioma={activeLang}
+            onCambiar={() => {
+              const nextLang = activeLang === 'es' ? 'en' : 'es';
+              setActiveLang(nextLang);
+              setGuiaLang(nextLang);
+              triggerHaptic('light');
+              setModalUrl('oraciones', {
+                deck: activeOracionDeck,
+                misterio: activeOracionDeck === 'rosario' ? selectedMysteryType : undefined,
+                variante: activeOracionDeck === 'rosario' ? selectedRosaryVariant : undefined,
+                etapa: activeOracionIdx + 1,
+                lang: nextLang
+              });
+            }}
+          />
+        }
+      >
+        <div className="rc-flujo rc-oraciones">
+          <div className="rc-flujo-cabeza">
+            <Segmentado
+              ariaLabel={activeLang === 'en' ? 'Prayer decks' : 'Mazos de oraciones'}
+              desplazable
+              valor={activeOracionDeck}
+              onCambiar={handleSwitchOracionDeck}
+              opciones={[
+                { id: 'comunidad', etiqueta: activeLang === 'en' ? 'Community' : 'Comunidad', ariaLabel: activeLang === 'en' ? 'Community prayers' : 'Oraciones de la comunidad' },
+                { id: 'basicas', etiqueta: activeLang === 'en' ? 'Basics' : 'Básicas', ariaLabel: activeLang === 'en' ? 'Basic prayers' : 'Oraciones básicas' },
+                { id: 'alimentos', etiqueta: activeLang === 'en' ? 'Meals' : 'Alimentos', ariaLabel: activeLang === 'en' ? 'Meal prayers' : 'Bendición de los alimentos' },
+                { id: 'rosario', etiqueta: activeLang === 'en' ? 'Rosary' : 'Rosario', ariaLabel: activeLang === 'en' ? 'Holy Rosary' : 'Santo Rosario' },
+              ]}
+            />
+            {activeOracionDeck === 'rosario' && faseRosario && !currentOracionesList[activeOracionIdx]?.isConfigCard && (
+              <Segmentado
+                className="rc-seg--fases"
+                ariaLabel={activeLang === 'en' ? 'Part of the Rosary' : 'Parte del Rosario'}
+                valor={faseRosario}
+                onCambiar={(fase) => {
+                  const destino = fase === 'opening' ? 0 : currentOracionesList.findIndex(c => c.subDeck === fase);
+                  if (destino >= 0) handleOracionNav(destino);
                 }}
-                aria-label={activeLang === 'en' ? `Decade bead counter: ${decadeBeadsCount} of 10` : `Contador de cuentas del misterio: ${decadeBeadsCount} de 10`}
-                title={activeLang === 'en' ? `Decade counter: ${decadeBeadsCount}/10 (Tap to count)` : `Contador de cuentas: ${decadeBeadsCount}/10 (Toca para contar)`}
-              >
-                📿 {decadeBeadsCount}/10
-              </button>
+                opciones={[
+                  { id: 'opening', etiqueta: activeLang === 'en' ? 'Opening' : 'Inicio' },
+                  { id: 'mysteries', etiqueta: activeLang === 'en' ? 'Mysteries' : 'Misterios' },
+                  { id: 'concluding', etiqueta: activeLang === 'en' ? 'Closing' : 'Final' },
+                ]}
+              />
             )}
           </div>
-        }
-        style={{
-          ['--deck-active-hsl' as any]: activeDeckColorTone.hslString,
-          ['--deck-active-gradient' as any]: activeDeckColorTone.gradientString,
-          ['--deck-active-border' as any]: activeDeckColorTone.accentBorder,
-          ['--deck-active-badge-bg' as any]: activeDeckColorTone.badgeBg,
-          ['--deck-active-badge-text' as any]: activeDeckColorTone.badgeText,
-          ['--deck-active-indicator' as any]: activeDeckColorTone.indicatorActive,
-          ...activeDeckColorTone.cssVariables,
-        }}
-      >
-        {/* Top Control Bar with Grouped Deck Switcher */}
-        <div className="oracion-top-bar">
-          <div className="oracion-deck-switcher-new" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <div className="deck-arrows-group">
-              <button 
-                onClick={handlePrevDeck} 
-                style={{ color: activeDeckColorTone.hslString }}
-                aria-label={activeLang === 'en' ? "Previous deck" : "Mazo anterior"}
-              >
-                ◀
-              </button>
-              <button 
-                onClick={handleNextDeck} 
-                style={{ color: activeDeckColorTone.hslString }}
-                aria-label={activeLang === 'en' ? "Next deck" : "Siguiente mazo"}
-              >
-                ▶
-              </button>
-            </div>
-            <div className="deck-title-row">
-              <span className="title">
-                {activeOracionDeck === 'comunidad' && (activeLang === 'en' ? "Community Prayers" : "Oraciones de la Comunidad")}
-                {activeOracionDeck === 'basicas' && (activeLang === 'en' ? "Basic Prayers" : "Oraciones Básicas")}
-                {activeOracionDeck === 'alimentos' && (activeLang === 'en' ? "Food & Meal Prayers" : "Bendición de Alimentos")}
-                {activeOracionDeck === 'rosario' && (activeLang === 'en' ? `Holy Rosary (${MISTERIOS_DATA[selectedMysteryType].nameEn || MISTERIOS_DATA[selectedMysteryType].name})` : `Santo Rosario (${MISTERIOS_DATA[selectedMysteryType].name})`)}
-              </span>
-              <span className="indicator" style={{ color: activeDeckColorTone.hslString }}>
-                • {activeOracionIdx + 1}/{currentOracionesList.length}
-              </span>
-            </div>
-          </div>
-        </div>
 
-        <div className="recursos-modal-body">
-          <div 
-            className="stacked-deck-container"
-            style={{
-              ['--deck-active-hsl' as any]: activeDeckColorTone.hslString,
-              ['--deck-active-gradient' as any]: activeDeckColorTone.gradientString,
-              ['--deck-active-border' as any]: activeDeckColorTone.accentBorder,
-            }}
-          >
-            {currentOracionesList.map((oracion, idx) => {
-              let cardClass = "stacked-card";
-              const { prevIdx, action, isTransitioning } = oracionTransition;
-
-              if (isTransitioning && idx === prevIdx) {
-                cardClass += action === 'next' ? ' swiped-left' : ' swiped-right';
-              } else {
+          <div className="recursos-modal-body rc-oraciones-cuerpo">
+            <div className="stacked-deck-container">
+              {currentOracionesList.map((oracion, idx) => {
+                let cardClass = "stacked-card rc-carta";
+                const { prevIdx, action, isTransitioning } = oracionTransition;
                 const N = currentOracionesList.length;
                 const diff = (idx - activeOracionIdx + N) % N;
-                
-                if (diff === 0) {
+
+                if (isTransitioning && idx === prevIdx) {
+                  cardClass += action === 'next' ? ' swiped-left' : ' swiped-right';
+                } else if (diff === 0) {
                   cardClass += " active";
                 } else if (diff === 1) {
                   cardClass += " next";
@@ -1563,222 +1562,83 @@ export default function Landing() {
                 } else {
                   cardClass += " far-behind";
                 }
-              }
-              
-              const N = currentOracionesList.length;
-              const diff = (idx - activeOracionIdx + N) % N;
-              const isActive = diff === 0 && !isTransitioning;
 
-              const activeCardStyle: React.CSSProperties = {
-                ...(isActive && (cardDragX !== 0) ? {
-                  transform: `translate3d(${cardDragX}px, 0, 0) rotate(${cardDragX * 0.04}deg) scale(1)`,
-                  boxShadow: '0 24px 48px rgba(45, 27, 14, 0.22), 0 8px 18px rgba(45, 27, 14, 0.12)',
-                  zIndex: 20,
-                  transition: 'none',
-                  cursor: 'grabbing'
-                } : (isActive && cardDragX === 0 ? {
-                  transition: 'transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.35s ease, border-color 0.3s ease',
-                  cursor: 'grab'
-                } : {})),
-                borderTop: `3px solid ${activeDeckColorTone.hslString}`,
-              };
-              
-              return (
-                <div 
-                  key={oracion.id || idx} 
-                  className={cardClass}
-                  style={activeCardStyle}
-                  onTouchStart={isActive ? handleCardTouchStart : undefined}
-                  onTouchMove={isActive ? handleCardTouchMove : undefined}
-                  onTouchEnd={isActive ? () => handleCardTouchEnd('oraciones') : undefined}
-                  onTouchCancel={isActive ? () => handleCardTouchEnd('oraciones') : undefined}
-                  onMouseDown={isActive ? handleCardMouseDown : undefined}
-                  onMouseMove={isActive ? handleCardMouseMove : undefined}
-                  onMouseUp={isActive ? () => handleCardMouseUp('oraciones') : undefined}
-                  onMouseLeave={isActive ? () => handleCardMouseUp('oraciones') : undefined}
-                >
-                  <h4>{oracion.titleEn && activeLang === 'en' ? oracion.titleEn : oracion.title}</h4>
-                  {oracion.subtitle && (
-                    <p className="song-artist">
-                      {activeLang === 'en' && oracion.subtitleEn ? oracion.subtitleEn : oracion.subtitle}
-                    </p>
-                  )}
-                  
-                  {oracion.isConfigCard ? (
-                    <div className="rosario-config-box" onClick={(e) => e.stopPropagation()}>
-                      {/* Ultra-Minimalist Rosary Config */}
-                      <div className="minimal-rosary-config">
-                        
-                        {/* Selector de Tradición (System Native) */}
-                        <div className="minimal-rosary-dropdown-wrapper" style={{ marginTop: '0.5rem', marginBottom: '1.5rem' }}>
-                          <label htmlFor="rosary-variant-select" className="minimal-rosary-label" style={{ marginBottom: '0.5rem', display: 'block' }}>
-                            {activeLang === 'en' ? 'Choose Tradition' : 'Tradición a rezar'}
-                          </label>
-                          <select 
-                            id="rosary-variant-select"
-                            value={selectedRosaryVariant} 
-                            onChange={(e) => handleSwitchRosaryVariant(e.target.value as RosaryVariant)}
-                            className="system-native-select"
-                            style={{ 
-                              width: '100%', 
-                              padding: '0.5rem', 
-                              fontSize: '1rem', 
-                              borderRadius: '8px',
-                              border: '1px solid var(--border-subtle)',
-                              background: 'var(--surface-card)',
-                              color: 'var(--text-dark)'
-                            }}
-                          >
-                            <option value="mexicana">{activeLang === 'en' ? '🇲🇽 Mexican Tradition' : '🇲🇽 Tradición Mexicana'}</option>
-                            <option value="misionera">{activeLang === 'en' ? '🌍 Missionary Rosary' : '🌍 Rosario Misionero'}</option>
-                            <option value="universal">{activeLang === 'en' ? '🇻🇦 Universal Roman' : '🇻🇦 Universal / Romano'}</option>
-                            <option value="latin">{activeLang === 'en' ? '🏛️ Traditional Latin' : '🏛️ Latín Clásico'}</option>
-                          </select>
+                const isActive = diff === 0 && !isTransitioning;
+                const dragStyle: React.CSSProperties | undefined = isActive && cardDragX !== 0
+                  ? { transform: `translate3d(${cardDragX}px, 0, 0) rotate(${cardDragX * 0.04}deg) scale(1)`, transition: 'none' }
+                  : undefined;
+                const enIngles = activeLang === 'en';
+
+                return (
+                  <div
+                    key={oracion.id || idx}
+                    className={cardClass + (isActive && cardDragX !== 0 ? ' arrastrando' : '')}
+                    style={dragStyle}
+                    aria-hidden={diff !== 0}
+                    inert={diff !== 0}
+                    onTouchStart={isActive ? handleCardTouchStart : undefined}
+                    onTouchMove={isActive ? handleCardTouchMove : undefined}
+                    onTouchEnd={isActive ? () => handleCardTouchEnd('oraciones') : undefined}
+                    onTouchCancel={isActive ? () => handleCardTouchEnd('oraciones') : undefined}
+                    onMouseDown={isActive ? handleCardMouseDown : undefined}
+                    onMouseMove={isActive ? handleCardMouseMove : undefined}
+                    onMouseUp={isActive ? () => handleCardMouseUp('oraciones') : undefined}
+                    onMouseLeave={isActive ? () => handleCardMouseUp('oraciones') : undefined}
+                  >
+                    {oracion.isConfigCard ? (
+                      <RosarioInicio
+                        idioma={activeLang}
+                        misterio={selectedMysteryType}
+                        misterioDeHoy={getMysteryTypeForDay()}
+                        variante={selectedRosaryVariant}
+                        onMisterio={handleSwitchMystery}
+                        onVariante={handleSwitchRosaryVariant}
+                        onComenzar={() => {
+                          triggerHaptic('medium');
+                          handleOracionNav(1);
+                        }}
+                      />
+                    ) : oracion.isMysteryCard ? (
+                      <RosarioMisterio
+                        oracion={oracion}
+                        idioma={activeLang}
+                        nombreMisterios={enIngles ? MISTERIOS_DATA[selectedMysteryType].nameEn : MISTERIOS_DATA[selectedMysteryType].name}
+                        abiertos={openRepeatsState}
+                        onAlternar={(clave, abierto) => setOpenRepeatsState(prev => ({ ...prev, [clave]: abierto }))}
+                      />
+                    ) : (
+                      <article className="rc-carta-oracion">
+                        <header>
+                          {oracion.subtitle && (
+                            <p className="rc-antetitulo">{enIngles && oracion.subtitleEn ? oracion.subtitleEn : oracion.subtitle}</p>
+                          )}
+                          <h3 className="rc-carta-titulo">{oracion.titleEn && enIngles ? oracion.titleEn : oracion.title}</h3>
+                        </header>
+                        {oracion.isRosaryGuide && <RosaryVisualDiagram />}
+                        <div className="rc-oracion oracion-card-body-text">
+                          {(oracion.textEn && enIngles ? oracion.textEn : oracion.text)}
                         </div>
-
-                        {/* Botón Iniciar */}
-                        <button
-                          type="button"
-                          className="rosario-start-prayer-btn minimal-start-btn" 
-                          onClick={() => {
-                            triggerHaptic('medium');
-                            handleOracionNav(1);
-                          }}
-                        >
-                          <span>{activeLang === 'en' ? 'Start Praying' : 'Comenzar a Rezar'}</span>
-                          <span style={{ fontSize: '1.1rem' }}>▶</span>
-                        </button>
-                      </div>
-                    </div>
-                  ) : (
-                    <>
-                      {/* Visual Guide Rosary Diagram Card */}
-                      {oracion.isRosaryGuide && <RosaryVisualDiagram />}
-
-                      {/* 5-Element Mystery Card Structure */}
-                      {oracion.isMysteryCard ? (
-                        <div className="rosario-mystery-5elements-container">
-                          {/* Element 1: AI Generated Artwork */}
-                          <div className="rosario-artwork-container" style={{ padding: '0 0 16px 0', border: 'none', background: 'transparent' }}>
-                            <img 
-                              src={`/rosary-art/${oracion.image}.png`} 
-                              alt="Mystery Artwork" 
-                              style={{ width: '100%', height: 'auto', maxHeight: '400px', objectFit: 'contain', borderRadius: '16px', boxShadow: '0 4px 20px rgba(0,0,0,0.25)' }} 
-                            />
-                            <span className="rosario-artwork-caption" style={{ marginTop: '12px', fontSize: '1rem' }}>
-                              {activeLang === 'en' 
-                                ? `Mystery ${oracion.mysteryNumber || ''}` 
-                                : `Misterio ${oracion.mysteryNumber || ''}`}
-                            </span>
-                          </div>
-
-                          {/* Element 2: Scriptural Citation Reference */}
-                          {oracion.biblicalRef && (
-                            <div className="rosario-element-section rosario-element-citation">
-                              <span className="rosario-element-badge">
-                                📖 {activeLang === 'en' ? 'Biblical Citation' : 'Cita Bíblica'}
-                              </span>
-                              <span className="rosario-citation-text">{oracion.biblicalRef}</span>
-                            </div>
-                          )}
-
-                          {/* Element 3: Direct Scripture Text */}
-                          {(oracion.scriptureText || oracion.scriptureTextEn) && (
-                            <div className="rosario-element-section rosario-element-scripture">
-                              <span className="rosario-element-badge">
-                                📜 {activeLang === 'en' ? 'Scripture Reading' : 'Lectura de la Palabra'}
-                              </span>
-                              <blockquote className="rosario-scripture-quote">
-                                «{activeLang === 'en' && oracion.scriptureTextEn ? oracion.scriptureTextEn : oracion.scriptureText}»
-                              </blockquote>
-                            </div>
-                          )}
-
-                          {/* Element 4: Fruit of the Mystery */}
-                          {(oracion.reflectionQuestion || oracion.reflectionQuestionEn) && (
-                            <div className="rosario-element-section rosario-element-reflection">
-                              <span className="rosario-element-badge">
-                                🍇 {activeLang === 'en' ? 'Fruit of the Mystery' : 'Fruto del Misterio'}
-                              </span>
-                              <p className="rosario-reflection-question" style={{ fontWeight: 600 }}>
-                                {activeLang === 'en' && oracion.reflectionQuestionEn ? oracion.reflectionQuestionEn : oracion.reflectionQuestion}
-                              </p>
-                            </div>
-                          )}
-
-                          {/* Element 6: Repeated Prayers Accordion (Padre Nuestro, Ave Maria, Gloria, etc.) */}
-                          {oracion.repeatedPrayers && oracion.repeatedPrayers.length > 0 && (
-                            <div className="rosario-element-section rosario-element-prayers" style={{ marginTop: '1rem', borderTop: '1px solid var(--border-subtle)', paddingTop: '1rem' }}>
-                              <span className="rosario-element-badge">
-                                🙏 {activeLang === 'en' ? 'Prayers for this Decade' : 'Oraciones de esta Decena'}
-                              </span>
-                              
-                              <div className="repeated-prayers-container" style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginTop: '0.75rem' }}>
-                                {oracion.repeatedPrayers.map((rp, rpIdx) => {
-                                  const repeatId = `${oracion.id}-rp-${rpIdx}`;
-                                  const isOpen = openRepeatsState[repeatId] || false;
-                                  
-                                  return (
-                                    <div key={rpIdx} className="repeated-prayer-accordion" style={{ border: '1px solid var(--border-subtle)', borderRadius: '8px', overflow: 'hidden' }}>
-                                      <button 
-                                        type="button"
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          setOpenRepeatsState(prev => ({ ...prev, [repeatId]: !isOpen }));
-                                        }}
-                                        style={{ width: '100%', padding: '0.75rem 1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: isOpen ? 'var(--cream)' : 'transparent', border: 'none', cursor: 'pointer', textAlign: 'left' }}
-                                      >
-                                        <span style={{ fontWeight: 600, color: 'var(--text-dark)', fontSize: '0.9rem' }}>
-                                          {activeLang === 'en' && rp.titleEn ? rp.titleEn : rp.title} 
-                                        </span>
-                                        <span style={{ color: 'var(--text-muted)', transform: isOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }}>▾</span>
-                                      </button>
-                                      
-                                      {isOpen && (
-                                        <div style={{ padding: '0 1rem 1rem 1rem', background: 'var(--cream)' }}>
-                                          <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--text-dark)', lineHeight: 1.6, whiteSpace: 'pre-wrap', fontStyle: 'italic' }}>
-                                            {activeLang === 'en' && rp.textEn ? rp.textEn : rp.text}
-                                          </p>
-                                        </div>
-                                      )}
-                                    </div>
-                                  );
-                                })}
-                              </div>
-                            </div>
-                          )}
-
-                          
-                        </div>
-                      ) : (
-                        <div className="oracion-card-body-text" style={{ whiteSpace: 'pre-wrap' }}>
-                          {(oracion.textEn && activeLang === 'en' ? oracion.textEn : oracion.text)}
-                        </div>
-                      )}
-                    </>
-                  )}
-                </div>
-              );
-            })}
+                      </article>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           </div>
 
-          <div className="deck-nav">
-            <button 
-              className="deck-nav-btn" 
-              onClick={() => handleOracionNav(activeOracionIdx - 1)}
-            >
-              ◀ {activeLang === 'en' ? 'Previous' : 'Anterior'}
-            </button>
-            <span className="deck-counter">
-              {activeOracionIdx + 1} {activeLang === 'en' ? 'of' : 'de'} {currentOracionesList.length}
-            </span>
-            <button 
-              className="deck-nav-btn" 
-              onClick={() => handleOracionNav(activeOracionIdx + 1)}
-            >
-              {activeLang === 'en' ? 'Next' : 'Siguiente'} ▶
-            </button>
-          </div>
+          {activeOracionDeck === 'rosario' && currentOracionesList[activeOracionIdx]?.isMysteryCard && (
+            <ContadorDecena cuenta={decadeBeadsCount} onContar={handleIncrementDecadeCounter} idioma={activeLang} />
+          )}
+
+          <NavegadorPasos
+            ciclico
+            indice={activeOracionIdx}
+            total={currentOracionesList.length}
+            onAnterior={() => handleOracionNav(activeOracionIdx - 1)}
+            onSiguiente={() => handleOracionNav(activeOracionIdx + 1)}
+            textos={activeLang === 'en' ? { anterior: 'Previous', siguiente: 'Next', de: 'of' } : { anterior: 'Anterior', siguiente: 'Siguiente', de: 'de' }}
+            ariaLabel={activeLang === 'en' ? 'Move through the prayers' : 'Avanzar entre las oraciones'}
+          />
         </div>
       </ModalPantalla>
 
@@ -1787,377 +1647,162 @@ export default function Landing() {
         abierto={showGuiaMisa}
         cerrando={isClosingModal === 'guia'}
         onCerrar={() => closeModalWithAnimation('guia')}
-        titulo="Misa para principiantes"
+        titulo={guiaLang === 'en' ? 'Daily readings' : 'Lecturas del día'}
+        subtitulo={dailyReadings?.liturgicalDay}
+        acciones={
+          <BotonIdioma
+            idioma={guiaLang}
+            onCambiar={() => {
+              const nextLang = guiaLang === 'es' ? 'en' : 'es';
+              setGuiaLang(nextLang);
+              triggerHaptic('light');
+              setModalUrl('guia', { lang: nextLang });
+            }}
+          />
+        }
       >
-        {/* Top Control Bar with Grouped Deck Switcher */}
-        <div className="oracion-top-bar">
-          <div className="oracion-deck-switcher-new" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <div className="deck-arrows-group">
-              <button 
-                onClick={handlePrevGuia} 
-                style={{ color: 'var(--gold-dark)' }}
-                aria-label="Sección anterior"
-              >
-                ◀
-              </button>
-              <button 
-                onClick={handleNextGuia} 
-                style={{ color: 'var(--gold-dark)' }}
-                aria-label="Siguiente sección"
-              >
-                ▶
-              </button>
-            </div>
-            <div className="deck-title-row">
-              <span className="title">
-                {GUIA_SECTIONS.find(s => s.id === activeGuiaTab)?.title}
-              </span>
-              <span className="indicator" style={{ color: 'var(--gold-dark)' }}>
-                • {GUIA_SECTIONS.findIndex(s => s.id === activeGuiaTab) + 1}/{GUIA_SECTIONS.length}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <div className="recursos-modal-body">
-
-          {/* TAB 1: Lecturas del Día (Live Scraper) */}
+        <div className="recursos-modal-body rc-lecturas">
+          {/* Lecturas del Día (en vivo) */}
           {activeGuiaTab === 'lecturas' && (
-            <div className="guia-content-panel">
-              <div className="lecturas-header-banner">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
-                  <h4 className="lecturas-day-title" style={{ margin: 0, border: 'none', padding: 0 }}>
-                    {dailyReadings?.liturgicalDay || 'Liturgia Cotidiana de la Palabra'}
-                  </h4>
-                  <button
-                    type="button"
+            <div className="rc-contenido">
+              <Encabezado
+                antetitulo={guiaLang === 'en' ? 'Liturgy of the Word' : 'Liturgia de la Palabra'}
+                titulo={dailyReadings?.liturgicalDay || (guiaLang === 'en' ? 'Today’s readings' : 'Lecturas de hoy')}
+                extra={
+                  <Boton
+                    variante="linea"
+                    chico
                     onClick={() => fetchDailyReadings(true)}
                     disabled={isLoadingReadings}
-                    style={{ background: 'var(--surface-card, #fff)', border: '1px solid var(--gold)', borderRadius: '4px', padding: '0.25rem 0.6rem', fontSize: '0.78rem', color: 'var(--text-dark)', cursor: 'pointer', fontWeight: 600 }}
-                    title="Actualizar lecturas de hoy"
+                    icono={<IconoActualizar className={isLoadingReadings ? 'rc-girando' : undefined} />}
+                    title={guiaLang === 'en' ? 'Reload today’s readings' : 'Actualizar lecturas de hoy'}
                   >
-                    {isLoadingReadings ? 'Cargando...' : '↻ Actualizar'}
-                  </button>
-                </div>
-                {dailyReadings?.saint && (
-                  <div className="lecturas-saint-badge">
-                    <span>✝</span> {dailyReadings.saint}
-                  </div>
+                    {isLoadingReadings ? (guiaLang === 'en' ? 'Loading…' : 'Cargando…') : (guiaLang === 'en' ? 'Refresh' : 'Actualizar')}
+                  </Boton>
+                }
+              >
+                {(dailyReadings?.saint || dailyReadings?.isFallback || dailyReadings?.liturgicalSeason) && (
+                  <p className="rc-fila-etiquetas">
+                    {dailyReadings?.liturgicalSeason && (
+                      <Etiqueta tono="oro">
+                        {dailyReadings.liturgicalSeason}
+                        {dailyReadings.liturgicalColor ? ` · ${guiaLang === 'en' ? 'color' : 'color'} ${dailyReadings.liturgicalColor}` : ''}
+                      </Etiqueta>
+                    )}
+                    {dailyReadings?.saint && <Etiqueta tono="oro" icono={<IconoCruz tam={14} />}>{dailyReadings.saint}</Etiqueta>}
+                    {dailyReadings?.isFallback && <Etiqueta>{guiaLang === 'en' ? 'Common liturgy · offline' : 'Liturgia común · sin conexión'}</Etiqueta>}
+                  </p>
                 )}
-                {dailyReadings?.isFallback && (
-                  <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontStyle: 'italic' }}>
-                    (Liturgia común / modo sin conexión)
-                  </div>
-                )}
-              </div>
+              </Encabezado>
 
               {isLoadingReadings && !dailyReadings ? (
-                <div style={{ padding: '2.5rem', textAlign: 'center', color: 'var(--gold-dark)' }}>
-                  <p style={{ fontWeight: 600 }}>Cargando la Liturgia de la Palabra de hoy...</p>
-                </div>
+                <p className="rc-cargando" role="status">
+                  {guiaLang === 'en' ? 'Loading today’s Liturgy of the Word…' : 'Cargando la Liturgia de la Palabra de hoy…'}
+                </p>
               ) : (
-                <div className="lecturas-container">
-                  {/* Primera Lectura */}
-                  <div className="lecturas-reading-card">
-                    <div className="lecturas-card-header">
-                      <span className="lecturas-card-label">Primera Lectura</span>
-                      <span className="lecturas-citation">{dailyReadings?.firstReading?.citation || 'Primera Lectura'}</span>
-                    </div>
-                    <div className="lecturas-text">
-                      {dailyReadings?.firstReading?.text}
-                    </div>
-                    <div className="lecturas-acclamation">
-                      Palabra de Dios. — <strong>Te alabamos, Señor.</strong>
-                    </div>
-                  </div>
-
-                  {/* Salmo Responsorial */}
-                  <div className="lecturas-reading-card">
-                    <div className="lecturas-card-header">
-                      <span className="lecturas-card-label">Salmo Responsorial</span>
-                      <span className="lecturas-citation">{dailyReadings?.psalm?.citation || 'Salmo'}</span>
-                    </div>
-                    {dailyReadings?.psalm?.response && (
-                      <div className="lecturas-response-box">
-                        <strong>R.</strong> {dailyReadings.psalm.response}
-                      </div>
-                    )}
-                    <div className="lecturas-text">
-                      {dailyReadings?.psalm?.text}
-                    </div>
-                  </div>
-
-                  {/* Segunda Lectura (si existe en domingos/solemnidades) */}
-                  {dailyReadings?.secondReading && (
-                    <div className="lecturas-reading-card">
-                      <div className="lecturas-card-header">
-                        <span className="lecturas-card-label">Segunda Lectura</span>
-                        <span className="lecturas-citation">{dailyReadings.secondReading.citation}</span>
-                      </div>
-                      <div className="lecturas-text">
-                        {dailyReadings.secondReading.text}
-                      </div>
-                      <div className="lecturas-acclamation">
-                        Palabra de Dios. — <strong>Te alabamos, Señor.</strong>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Aclamación del Evangelio (Aleluya) */}
-                  {dailyReadings?.alleluia && (
-                    <div className="lecturas-reading-card" style={{ background: 'rgba(255, 252, 245, 0.6)' }}>
-                      <div className="lecturas-card-header">
-                        <span className="lecturas-card-label">Aclamación del Evangelio</span>
-                        <span className="lecturas-citation">{dailyReadings.alleluia.citation || 'Aleluya'}</span>
-                      </div>
-                      <div className="lecturas-response-box" style={{ fontWeight: 700, color: 'var(--gold-dark)' }}>
-                        {dailyReadings.alleluia.acclamation}
-                      </div>
-                      {dailyReadings.alleluia.verse && (
-                        <div className="lecturas-text" style={{ fontStyle: 'italic' }}>
-                          «{dailyReadings.alleluia.verse}»
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  {/* Santo Evangelio */}
-                  <div className="lecturas-reading-card" style={{ borderColor: 'rgba(212, 160, 23, 0.5)', background: 'rgba(255, 252, 245, 0.95)' }}>
-                    <div className="lecturas-card-header">
-                      <span className="lecturas-card-label" style={{ color: 'var(--gold-dark)', fontWeight: 800 }}>✠ Santo Evangelio</span>
-                      <span className="lecturas-citation">{dailyReadings?.gospel?.citation || 'Santo Evangelio'}</span>
-                    </div>
-                    <div className="lecturas-text" style={{ fontWeight: 500 }}>
-                      {dailyReadings?.gospel?.text}
-                    </div>
-                    <div className="lecturas-acclamation">
-                      Palabra del Señor. — <strong>Gloria a ti, Señor Jesús.</strong>
-                    </div>
-                  </div>
-
-                  {/* Meditación Patrística */}
-                  {dailyReadings?.meditation && (
-                    <div className="lecturas-reading-card" style={{ background: 'rgba(245, 240, 232, 0.6)' }}>
-                      <div className="lecturas-card-header">
-                        <span className="lecturas-card-label">Meditación y Reflexión</span>
-                        <span className="lecturas-citation" style={{ fontSize: '0.85rem' }}>{dailyReadings.meditation.author}</span>
-                      </div>
-                      <div className="lecturas-text" style={{ fontStyle: 'italic', fontSize: '0.88rem' }}>
-                        «{dailyReadings.meditation.text}»
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* TAB 3: Cantos Litúrgicos Mexicanos */}
-          {activeGuiaTab === 'cantos' && (
-            <div className="guia-content-panel">
-              <h4>Cantos Litúrgicos Mexicanos</h4>
-              <p style={{ marginBottom: '1rem', lineHeight: 1.6 }}>
-                Versiones cantadas tradicionales de la liturgia en México (música de Alejandro Mejía y tradición litúrgica nacional):
-              </p>
-
-              <div className="cantos-selector-grid">
-                {Object.entries(MEXICAN_SUNG_HYMNS).map(([key, hymn]) => (
-                  <button
-                    key={key}
-                    type="button"
-                    className={`canto-select-btn ${selectedMexicanHymn === key ? 'active' : ''}`}
-                    onClick={() => {
-                      setSelectedMexicanHymn(key);
-                      triggerHaptic('light');
-                    }}
+                <div className="rc-pila">
+                  <Tarjeta
+                    antetitulo={guiaLang === 'en' ? 'First reading' : 'Primera lectura'}
+                    titulo={dailyReadings?.firstReading?.citation || (guiaLang === 'en' ? 'First reading' : 'Primera lectura')}
+                    pie={<>{guiaLang === 'en' ? 'The word of the Lord.' : 'Palabra de Dios.'} <strong>{guiaLang === 'en' ? 'Thanks be to God.' : 'Te alabamos, Señor.'}</strong></>}
                   >
-                    {hymn.title}
-                  </button>
-                ))}
-              </div>
+                    <Pasaje versos={dailyReadings?.firstReading?.verses} texto={dailyReadings?.firstReading?.text} vacio={sinTexto(guiaLang)} />
+                  </Tarjeta>
 
-              {MEXICAN_SUNG_HYMNS[selectedMexicanHymn] && (
-                <div className="canto-lyrics-card">
-                  <div className="canto-card-meta">
-                    <div>
-                      <h5 style={{ margin: 0, fontSize: '1.1rem', color: 'var(--text-dark)' }}>
-                        {MEXICAN_SUNG_HYMNS[selectedMexicanHymn].title}
-                      </h5>
-                      <span className="canto-composer-tag">
-                        Compositor: {MEXICAN_SUNG_HYMNS[selectedMexicanHymn].composer}
-                      </span>
-                    </div>
-                    <span className="canto-moment-badge">
-                      {MEXICAN_SUNG_HYMNS[selectedMexicanHymn].liturgicalMoment}
-                    </span>
-                  </div>
+                  <Tarjeta
+                    antetitulo={guiaLang === 'en' ? 'Responsorial psalm' : 'Salmo responsorial'}
+                    titulo={dailyReadings?.psalm?.citation || (guiaLang === 'en' ? 'Psalm' : 'Salmo')}
+                  >
+                    {dailyReadings?.psalm?.response && (
+                      <p className="rc-respuesta"><strong>R.</strong> {dailyReadings.psalm.response}</p>
+                    )}
+                    <Pasaje versos={dailyReadings?.psalm?.verses} texto={dailyReadings?.psalm?.text} vacio={sinTexto(guiaLang)} />
+                  </Tarjeta>
 
-                  <div className="canto-lyrics-text">
-                    {MEXICAN_SUNG_HYMNS[selectedMexicanHymn].lyrics}
-                  </div>
+                  {dailyReadings?.secondReading && (
+                    <Tarjeta
+                      antetitulo={guiaLang === 'en' ? 'Second reading' : 'Segunda lectura'}
+                      titulo={dailyReadings.secondReading.citation}
+                      pie={<>{guiaLang === 'en' ? 'The word of the Lord.' : 'Palabra de Dios.'} <strong>{guiaLang === 'en' ? 'Thanks be to God.' : 'Te alabamos, Señor.'}</strong></>}
+                    >
+                      <Pasaje versos={dailyReadings.secondReading.verses} texto={dailyReadings.secondReading.text} vacio={sinTexto(guiaLang)} />
+                    </Tarjeta>
+                  )}
+
+                  {dailyReadings?.alleluia && (
+                    <Tarjeta
+                      tono="triplay"
+                      antetitulo={guiaLang === 'en' ? 'Gospel acclamation' : 'Aclamación del Evangelio'}
+                      titulo={dailyReadings.alleluia.citation || (guiaLang === 'en' ? 'Alleluia' : 'Aleluya')}
+                    >
+                      <p className="rc-respuesta">{dailyReadings.alleluia.acclamation}</p>
+                      {dailyReadings.alleluia.verse && <p className="rc-lectura rc-cursiva">«{dailyReadings.alleluia.verse}»</p>}
+                    </Tarjeta>
+                  )}
+
+                  <Tarjeta
+                    tono="destacada"
+                    antetitulo={<><IconoCruz tam={13} /> {guiaLang === 'en' ? 'Holy Gospel' : 'Santo Evangelio'}</>}
+                    titulo={dailyReadings?.gospel?.citation || (guiaLang === 'en' ? 'Gospel' : 'Evangelio')}
+                    pie={<>{guiaLang === 'en' ? 'The Gospel of the Lord.' : 'Palabra del Señor.'} <strong>{guiaLang === 'en' ? 'Praise to you, Lord Jesus Christ.' : 'Gloria a ti, Señor Jesús.'}</strong></>}
+                  >
+                    <Pasaje versos={dailyReadings?.gospel?.verses} texto={dailyReadings?.gospel?.text} vacio={sinTexto(guiaLang)} />
+                  </Tarjeta>
+
+                  {dailyReadings?.bible && (
+                    <p className="rc-texto-suave rc-fuente-biblia">
+                      {guiaLang === 'en' ? 'Bible text: ' : 'Texto bíblico: '}
+                      <a href={dailyReadings.bible.url} target="_blank" rel="noopener noreferrer">{dailyReadings.bible.name}</a>
+                      {guiaLang === 'en' ? ' (public domain).' : ' (dominio público).'}
+                      {guiaLang === 'en' ? ' The psalm response and the gospel acclamation are proper to each lectionary; see your missal.' : ' La antífona del salmo es propia de cada leccionario: consúltala en tu misal.'}
+                    </p>
+                  )}
+
+                  {dailyReadings?.meditation && (
+                    <Tarjeta
+                      tono="triplay"
+                      antetitulo={guiaLang === 'en' ? 'Meditation' : 'Meditación y reflexión'}
+                      titulo={dailyReadings.meditation.author}
+                    >
+                      <p className="rc-lectura rc-cursiva">«{dailyReadings.meditation.text}»</p>
+                    </Tarjeta>
+                  )}
                 </div>
               )}
             </div>
           )}
+        </div>
+      </ModalPantalla>
 
-          {/* TAB 4: El Misterio Pascual */}
-          {activeGuiaTab === 'misterio' && (
-            <div className="guia-content-panel">
-              <h4>¿Por qué la Misa y sus Ritos?</h4>
-              <p>
-                La Santa Misa no es una simple reunión comunitaria, sino la actualización del <strong>Misterio Pascual</strong> de Cristo: su Pasión, Muerte y Resurrección. En cada Eucaristía, nos unimos al mismo sacrificio redentor de Jesús en la cruz de manera incruenta (sin dolor).
-              </p>
-              <p><strong>Estructura del Misterio:</strong></p>
-              <ul>
-                <li>
-                  <strong>Liturgia de la Palabra:</strong> Dios nos habla a través de las Escrituras. Escuchamos las lecturas y el Evangelio, respondiendo con el salmo y la homilía.
-                </li>
-                <li>
-                  <strong>Liturgia Eucarística:</strong> El pan y el vino se convierten real y sustancialmente en el Cuerpo y la Sangre de Cristo (Transustanciación). Participamos en el banquete celestial y nos alimentamos espiritualmente.
-                </li>
-                <li>
-                  <strong>El Ritual:</strong> Cada postura, gesto y palabra tiene un significado profundo heredado de la tradición apostólica y bíblica, destinado a involucrar todo nuestro ser (cuerpo, mente y alma) en la adoración divina.
-                </li>
-              </ul>
-            </div>
-          )}
-
-          {/* TAB 5: Año Litúrgico */}
-          {activeGuiaTab === 'liturgia' && (
-            <div className="guia-content-panel">
-              <h4>El Año Litúrgico</h4>
-              <p>
-                Recorremos la vida de Jesús en diferentes tiempos e intensidades espirituales a lo largo del año:
-              </p>
-              <ul>
-                <li>
-                  <strong>Adviento (Color Morado):</strong> Cuatro semanas de preparación, esperanza y espera activa antes de Navidad.
-                </li>
-                <li>
-                  <strong>Navidad (Color Blanco/Dorado):</strong> Celebración alegre del nacimiento del Salvador.
-                </li>
-                <li>
-                  <strong>Cuaresma (Color Morado):</strong> Cuarenta días de conversión, oración, ayuno y limosna para prepararnos para la Pascua.
-                </li>
-                <li>
-                  <strong>Semana Santa y Pascua (Color Blanco/Dorado):</strong> El Triduo Pascual conmemora la Pasión y Muerte de Jesús, culminando en los cincuenta días de gozo por su Resurrección.
-                </li>
-                <li>
-                  <strong>Tiempo Ordinario (Color Verde):</strong> Período de crecimiento cotidiano, siguiendo la vida pública de Jesús y sus enseñanzas.
-                </li>
-              </ul>
-              <p><strong>Misas Especiales y Liturgia adicional:</strong></p>
-              <ul>
-                <li>
-                  <strong>Misas de Exequias:</strong> Oraciones solemnes por el descanso eterno de un difunto y el consuelo de su familia.
-                </li>
-                <li>
-                  <strong>Horas Santas:</strong> Tiempos dedicados a la adoración eucarística comunitaria o personal con el Santísimo Sacramento expuesto.
-                </li>
-              </ul>
-            </div>
-          )}
-
-          {/* TAB 6: Citas Bíblicas */}
-          {activeGuiaTab === 'biblia' && (
-            <div className="guia-content-panel">
-              <h4>Citas Bíblicas sobre la Eucaristía</h4>
-              <p>
-                La Eucaristía está profundamente arraigada en las Sagradas Escrituras. Aquí te presentamos cuatro citas fundamentales para profundizar:
-              </p>
-              
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', marginTop: '1rem' }}>
-                <div style={{ borderLeft: '3px solid var(--gold)', paddingLeft: '1rem' }}>
-                  <p style={{ margin: 0, fontStyle: 'italic', fontSize: '0.88rem' }}>
-                    "Yo soy el pan vivo bajado del cielo; el que coma de este pan vivirá para siempre. Y el pan que yo daré es mi carne para la vida del mundo."
-                  </p>
-                  <strong style={{ fontSize: '0.8rem', color: 'var(--text-light)' }}>— Juan 6, 51</strong>
-                </div>
-
-                <div style={{ borderLeft: '3px solid var(--gold)', paddingLeft: '1rem' }}>
-                  <p style={{ margin: 0, fontStyle: 'italic', fontSize: '0.88rem' }}>
-                    "Mientras comían, Jesús tomó pan y, pronunciada la bendición, lo partió y se lo dio a sus discípulos diciendo: «Tomad, comed; esto es mi cuerpo.»"
-                  </p>
-                  <strong style={{ fontSize: '0.8rem', color: 'var(--text-light)' }}>— Mateo 26, 26</strong>
-                </div>
-
-                <div style={{ borderLeft: '3px solid var(--gold)', paddingLeft: '1rem' }}>
-                  <p style={{ margin: 0, fontStyle: 'italic', fontSize: '0.88rem' }}>
-                    "Porque cada vez que coméis este pan y bebéis esta copa, anunciáis la muerte del Señor, hasta que él venga."
-                  </p>
-                  <strong style={{ fontSize: '0.8rem', color: 'var(--text-light)' }}>— 1 Corintios 11, 26</strong>
-                </div>
-
-                <div style={{ borderLeft: '3px solid var(--gold)', paddingLeft: '1rem' }}>
-                  <p style={{ margin: 0, fontStyle: 'italic', fontSize: '0.88rem' }}>
-                    "Y sucedió que, al ponerse a la mesa con ellos, tomó el pan, pronunció la bendición, lo partió y se lo iba dando. Entonces se les abrieron los ojos y le reconocieron."
-                  </p>
-                  <strong style={{ fontSize: '0.8rem', color: 'var(--text-light)' }}>— Lucas 24, 30-31</strong>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* TAB 7: Misas de Precepto */}
-          {activeGuiaTab === 'precepto' && (
-            <div className="guia-content-panel">
-              <h4>Calendario de Misas de Precepto</h4>
-              <p>
-                Además de todos los domingos del año, la Iglesia manda participar de la Santa Misa en estos días santos de precepto:
-              </p>
-              
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', marginTop: '1rem' }}>
-                <div style={{ borderLeft: '3px solid var(--gold)', paddingLeft: '1rem' }}>
-                  <strong style={{ fontSize: '1rem', color: 'var(--text-light)' }}>1 de Enero</strong>
-                  <p style={{ margin: 0, fontSize: '0.88rem' }}>
-                    Santa María, Madre de Dios.
-                  </p>
-                </div>
-
-                <div style={{ borderLeft: '3px solid var(--gold)', paddingLeft: '1rem' }}>
-                  <strong style={{ fontSize: '1rem', color: 'var(--text-light)' }}>Jueves de la Sexta Semana de Pascua</strong>
-                  <p style={{ margin: 0, fontSize: '0.88rem' }}>
-                    La Ascensión del Señor. (En muchos lugares se traslada al domingo siguiente).
-                  </p>
-                </div>
-
-                <div style={{ borderLeft: '3px solid var(--gold)', paddingLeft: '1rem' }}>
-                  <strong style={{ fontSize: '1rem', color: 'var(--text-light)' }}>Jueves después de la Santísima Trinidad</strong>
-                  <p style={{ margin: 0, fontSize: '0.88rem' }}>
-                    Corpus Christi. (Frecuentemente trasladado al domingo siguiente).
-                  </p>
-                </div>
-
-                <div style={{ borderLeft: '3px solid var(--gold)', paddingLeft: '1rem' }}>
-                  <strong style={{ fontSize: '1rem', color: 'var(--text-light)' }}>15 de Agosto</strong>
-                  <p style={{ margin: 0, fontSize: '0.88rem' }}>
-                    La Asunción de la Virgen María.
-                  </p>
-                </div>
-
-                <div style={{ borderLeft: '3px solid var(--gold)', paddingLeft: '1rem' }}>
-                  <strong style={{ fontSize: '1rem', color: 'var(--text-light)' }}>1 de Noviembre</strong>
-                  <p style={{ margin: 0, fontSize: '0.88rem' }}>
-                    Fiesta de Todos los Santos.
-                  </p>
-                </div>
-
-                <div style={{ borderLeft: '3px solid var(--gold)', paddingLeft: '1rem' }}>
-                  <strong style={{ fontSize: '1rem', color: 'var(--text-light)' }}>8 de Diciembre</strong>
-                  <p style={{ margin: 0, fontSize: '0.88rem' }}>
-                    La Inmaculada Concepción.
-                  </p>
-                </div>
-
-                <div style={{ borderLeft: '3px solid var(--gold)', paddingLeft: '1rem' }}>
-                  <strong style={{ fontSize: '1rem', color: 'var(--text-light)' }}>25 de Diciembre</strong>
-                  <p style={{ margin: 0, fontSize: '0.88rem' }}>
-                    La Natividad de nuestro Señor Jesucristo.
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
+      {/* Biblia católica abierta */}
+      <ModalPantalla
+        abierto={showBiblia}
+        cerrando={isClosingModal === 'biblia'}
+        onCerrar={() => closeModalWithAnimation('biblia')}
+        titulo={guiaLang === 'en' ? 'Bible' : 'Biblia'}
+        acciones={
+          <BotonIdioma
+            idioma={guiaLang}
+            onCambiar={() => {
+              const nextLang = guiaLang === 'es' ? 'en' : 'es';
+              setGuiaLang(nextLang);
+              triggerHaptic('light');
+              setModalUrl('biblia', { lang: nextLang, libro: bibliaLibro, cap: bibliaLibro ? bibliaCap : null });
+            }}
+          />
+        }
+      >
+        <div className="recursos-modal-body">
+          <Biblia
+            idioma={guiaLang}
+            libro={bibliaLibro}
+            cap={bibliaCap}
+            onIr={(libro, cap) => {
+              triggerHaptic('light');
+              setModalUrl('biblia', { libro, cap: libro ? cap || 1 : null, lang: guiaLang === 'en' ? 'en' : null });
+              document.querySelector('.modal-pantalla-cuerpo')?.scrollTo({ top: 0 });
+            }}
+          />
         </div>
       </ModalPantalla>
 
@@ -2166,278 +1811,26 @@ export default function Landing() {
         abierto={showConfesion}
         cerrando={isClosingModal === 'confesion'}
         onCerrar={() => closeModalWithAnimation('confesion')}
-        titulo="Guía de confesión"
+        titulo={activeLang === 'en' ? 'Confession guide' : 'Guía de confesión'}
         className="confesion-modal-layout"
         acciones={
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', alignItems: 'flex-end', marginRight: '4px' }}>
-            <button 
-              type="button"
-              className="oracion-lang-toggle-btn"
-              onClick={() => {
-                const nextLang = activeLang === 'es' ? 'en' : 'es';
-                setActiveLang(nextLang);
-                setGuiaLang(nextLang);
-                triggerHaptic('light');
-                setModalUrl('confesion', { lang: nextLang });
-              }}
-              aria-label="Cambiar idioma / Switch language"
-              title={activeLang === 'es' ? "Switch to English" : "Cambiar a Español"}
-            >
-              {activeLang === 'es' ? '🇲🇽 ES' : '🇺🇸 EN'}
-            </button>
-          </div>
+          <BotonIdioma
+            idioma={activeLang}
+            onCambiar={() => {
+              const nextLang = activeLang === 'es' ? 'en' : 'es';
+              setActiveLang(nextLang);
+              setGuiaLang(nextLang);
+              triggerHaptic('light');
+              setModalUrl('confesion', { seccion: activeConfesionTab, lang: nextLang });
+            }}
+          />
         }
       >
-        {/* Top Control Bar with Grouped Deck Switcher */}
-        <div className="oracion-top-bar">
-          <div className="oracion-deck-switcher-new" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <div className="deck-arrows-group">
-              <button 
-                onClick={handlePrevConfesion} 
-                style={{ color: 'var(--coffee)' }}
-                aria-label="Sección anterior"
-              >
-                ◀
-              </button>
-              <button 
-                onClick={handleNextConfesion} 
-                style={{ color: 'var(--coffee)' }}
-                aria-label="Siguiente sección"
-              >
-                ▶
-              </button>
-            </div>
-            <div className="deck-title-row">
-              <span className="title">
-                {
-                  [
-                    { id: 'pasos', label: activeLang === 'en' ? '5 Steps' : '5 Pasos' },
-                    { id: 'mandamientos', label: activeLang === 'en' ? '10 Commandments' : '10 Mandamientos' },
-                    { id: 'iglesia', label: activeLang === 'en' ? 'Church' : 'Iglesia' },
-                    { id: 'capitales', label: activeLang === 'en' ? 'Capital Sins' : 'Pecados Capitales' },
-                    { id: 'oraciones', label: activeLang === 'en' ? 'Prayers' : 'Oraciones' },
-                    { id: 'todos', label: activeLang === 'en' ? 'All' : 'Todo' }
-                  ].find(t => t.id === activeConfesionTab)?.label
-                }
-              </span>
-              <span className="indicator" style={{ color: 'var(--coffee)' }}>
-                • {CONFESION_TABS.indexOf(activeConfesionTab) + 1}/{CONFESION_TABS.length}
-              </span>
-            </div>
-          </div>
-        </div>
-
-
-        {/* Modal Scrollable Body */}
-        <div className="confesion-modal-body">
-          {/* Hero Banner: Title, Subtitle, Biblical Quote & Sanctuary Environment */}
-          <div className="confesion-hero-card">
-            <div className="confesion-hero-badge">
-              {activeLang === 'en' ? 'Sacrament of Reconciliation' : 'Sacramento de la Reconciliación'}
-            </div>
-            <h3 className="confesion-hero-title">
-              {CONFESION_DATA.header.title[activeLang]}
-            </h3>
-            <p className="confesion-hero-sub">
-              {CONFESION_DATA.header.subtitle[activeLang]}
-            </p>
-
-            <div className="confesion-biblical-box">
-              <span className="confesion-quote-mark">“</span>
-              <p className="confesion-quote-text">
-                {CONFESION_DATA.header.biblicalQuote.text[activeLang]}
-              </p>
-              <span className="confesion-quote-ref">
-                — {CONFESION_DATA.header.biblicalQuote.ref}
-              </span>
-            </div>
-
-            <div className="confesion-sanctuary-notice">
-              <span className="sanctuary-icon">🏛️</span>
-              <div>
-                <strong>{CONFESION_DATA.header.sanctuaryContext.title[activeLang]}:</strong>{" "}
-                {CONFESION_DATA.header.sanctuaryContext.text[activeLang]}
-              </div>
-            </div>
-          </div>
-
-          {/* Section: Oración Preparatoria (when tab is 'oraciones' or 'todos') */}
-          {(activeConfesionTab === 'oraciones' || activeConfesionTab === 'todos') && (
-            <div className="confesion-card prayer-card">
-              <div className="confesion-card-header">
-                <span className="confesion-card-icon">🙏</span>
-                <h4>{CONFESION_DATA.oracionPreparatoria.title[activeLang]}</h4>
-              </div>
-              <p className="confesion-prayer-body">
-                {CONFESION_DATA.oracionPreparatoria.text[activeLang]}
-              </p>
-            </div>
-          )}
-
-          {/* Section: 5 Pasos para una Buena Confesión */}
-          {(activeConfesionTab === 'pasos' || activeConfesionTab === 'todos') && (
-            <div className="confesion-section-group">
-              <div className="confesion-section-header">
-                <span className="confesion-section-badge">🕊️</span>
-                <h4>
-                  {activeLang === 'en' ? '5 Steps for a Good Confession' : 'Cinco Pasos para una Buena Confesión'}
-                </h4>
-              </div>
-
-              <div className="confesion-steps-grid">
-                {CONFESION_DATA.cincoPasos.map((step) => (
-                  <div key={step.number} className="confesion-step-card">
-                    <div className="step-header">
-                      <span className="step-number-bubble">{step.number}</span>
-                      <h5 className="step-title">{step.title[activeLang]}</h5>
-                    </div>
-                    <p className="step-summary">{step.summary[activeLang]}</p>
-
-                    {step.qualities && (
-                      <div className="step-qualities-box">
-                        <div className="step-qualities-label">
-                          {step.inPersonaChristi?.[activeLang]}
-                        </div>
-                        <div className="qualities-chips-row">
-                          {step.qualities.map((q) => (
-                            <div key={q.name.es} className="quality-card">
-                              <div className="quality-head">
-                                <span className="quality-icon">{q.icon}</span>
-                                <span className="quality-name">{q.name[activeLang]}</span>
-                              </div>
-                              <div className="quality-desc">{q.desc[activeLang]}</div>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-
-                    {step.pastoralNote && (
-                      <div className="step-pastoral-note">
-                        <span className="note-icon">📌</span>
-                        <p>{step.pastoralNote[activeLang]}</p>
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Section: 10 Mandamientos de la Ley de Dios */}
-          {(activeConfesionTab === 'mandamientos' || activeConfesionTab === 'todos') && (
-            <div className="confesion-section-group">
-              <div className="confesion-section-header">
-                <span className="confesion-section-badge">📜</span>
-                <div>
-                  <h4>
-                    {activeLang === 'en' ? '10 Commandments of God' : '10 Mandamientos de la Ley de Dios'}
-                  </h4>
-                  <p className="confesion-section-desc">
-                    {activeLang === 'en' ? 'Examination of Conscience: reflect on each fault to prepare your heart.' : 'Examen de Conciencia: reflexiona en cada falta para disponer el corazón.'}
-                  </p>
-                </div>
-              </div>
-
-              <div className="confesion-mandamientos-grid">
-                {CONFESION_DATA.examenMandamientos.map((m) => (
-                  <div key={m.number} className="confesion-mandamiento-card">
-                    <div className="mandamiento-card-head">
-                      <span className="mandamiento-badge">{m.number}</span>
-                      <h5>{m.title[activeLang]}</h5>
-                    </div>
-                    <ul className="mandamiento-faltas-list">
-                      {m.faltas[activeLang].map((falta, fIdx) => (
-                        <li key={fIdx}>{falta}</li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Section: Mandamientos de la Iglesia */}
-          {(activeConfesionTab === 'iglesia' || activeConfesionTab === 'todos') && (
-            <div className="confesion-section-group">
-              <div className="confesion-section-header">
-                <span className="confesion-section-badge">⛪</span>
-                <div>
-                  <h4>{CONFESION_DATA.mandamientosIglesia.title[activeLang]}</h4>
-                  <span className="confesion-alert-badge">
-                    ⚠️ {CONFESION_DATA.mandamientosIglesia.warning[activeLang]}
-                  </span>
-                </div>
-              </div>
-
-              <div className="confesion-iglesia-grid">
-                {CONFESION_DATA.mandamientosIglesia.items.map((item) => (
-                  <div key={item.number} className="confesion-iglesia-card">
-                    <div className="iglesia-card-head">
-                      <span className="iglesia-badge">{item.number}º</span>
-                      <h5>{item.title[activeLang]}</h5>
-                    </div>
-                    <p className="iglesia-card-desc">{item.desc[activeLang]}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Section: Pecados Capitales */}
-          {(activeConfesionTab === 'capitales' || activeConfesionTab === 'todos') && (
-            <div className="confesion-section-group">
-              <div className="confesion-section-header">
-                <span className="confesion-section-badge">⚠️</span>
-                <div>
-                  <h4>{CONFESION_DATA.pecadosCapitales.title[activeLang]}</h4>
-                  <p className="confesion-section-desc">
-                    {activeLang === 'en' ? 'Recognize root vices and disorderly tendencies to confess them with sincerity.' : 'Reconoce las raíces del pecado y tendencias desordenadas para confesarlas con sincero dolor.'}
-                  </p>
-                </div>
-              </div>
-
-              <div className="confesion-capitales-grid">
-                {CONFESION_DATA.pecadosCapitales.items.map((sin) => (
-                  <div key={sin.number} className="confesion-capital-card">
-                    <div className="capital-card-head">
-                      <span className="capital-icon">{sin.icon}</span>
-                      <h5>{sin.name[activeLang]}</h5>
-                    </div>
-                    <p className="capital-definition">{sin.definition[activeLang]}</p>
-                    <div className="capital-manifestations">
-                      <strong>{activeLang === 'en' ? 'Manifestations / Sins:' : 'Manifestaciones / Faltas:'}</strong>
-                      <ul>
-                        {sin.manifestations[activeLang].map((man, mIdx) => (
-                          <li key={mIdx}>{man}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Section: Oración Final (Acto de Arrepentimiento) */}
-          {(activeConfesionTab === 'oraciones' || activeConfesionTab === 'todos') && (
-            <div className="confesion-card prayer-card final-prayer">
-              <div className="confesion-card-header">
-                <span className="confesion-card-icon">✨</span>
-                <h4>{CONFESION_DATA.oracionFinal.title[activeLang]}</h4>
-              </div>
-              <p className="confesion-prayer-body">
-                {CONFESION_DATA.oracionFinal.text[activeLang]}
-              </p>
-            </div>
-          )}
-
-          {/* Ecclesiastical Seal */}
-          <div className="confesion-seal">
-            <span className="seal-cross">✠</span>
-            <p>{CONFESION_DATA.sello[activeLang]}</p>
-          </div>
-        </div>
+        <GuiaConfesion
+          idioma={activeLang}
+          paso={activeConfesionTab}
+          onCambiarPaso={handleCambiarPasoConfesion}
+        />
       </ModalPantalla>
 
       {/* Guia de Misa Apple Music Style */}
@@ -2453,12 +1846,11 @@ export default function Landing() {
           title="Seguir Misa"
           subtitle={`${massResponses[activeMisaSectionIdx].title[guiaLang]} (${activeMisaSectionIdx + 1} de ${massResponses.length})${dailyReadings?.isFallback && activeMisaSectionIdx === 1 ? (guiaLang === 'en' ? ' • Offline Mode' : ' • Modo sin conexión') : ''}`}
           langToggle={
-            <button 
-              className="lang-toggle-btn" 
-              onClick={(e) => { e.stopPropagation(); setGuiaLang(l => l === 'es' ? 'en' : 'es'); }}
-            >
-              {guiaLang === 'es' ? '🇺🇸 English' : '🇲🇽 Español'}
-            </button>
+            <BotonIdioma
+              className="rc-idioma--oscuro"
+              idioma={guiaLang}
+              onCambiar={(e) => { e.stopPropagation(); setGuiaLang(l => l === 'es' ? 'en' : 'es'); }}
+            />
           }
           onClose={() => setModalUrl(null)}
           onPrev={() => handleMisaNav(activeMisaSectionIdx - 1)}

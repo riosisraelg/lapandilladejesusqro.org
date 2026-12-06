@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import * as fs from 'fs';
 import * as path from 'path';
+import { pasaje, versionBiblia, type Verso } from '../../../lib/biblia';
+import { leerCita, escribirCita, type Idioma } from '../../../lib/citas';
 import { USCCB, createNodeHttpClient, SectionType, type Mass } from 'catholic-mass-readings';
 import {
   USCCBSpanish,
@@ -19,6 +21,8 @@ export interface LiturgicalReadingSection {
   citation: string;
   shortCitation?: string;
   text: string;
+  /** Versículos con número (fuente: Biblia católica abierta) */
+  verses?: Verso[];
 }
 
 export interface LiturgicalPsalmSection extends LiturgicalReadingSection {
@@ -47,6 +51,9 @@ export interface MassReadingsResponse {
   alleluia: LiturgicalAlleluiaSection;
   gospel: LiturgicalReadingSection;
   meditation?: LiturgicalMeditationSection;
+  liturgicalColor?: string; // morado, blanco, verde…
+  liturgicalSeason?: string; // Adviento, Navidad, Cuaresma…
+  bible?: { name: string; license: string; url: string }; // Biblia de la que sale el texto
   isFallback?: boolean; // True if served from embedded fallback
   source?: string; // 'spanish-mass-readings' | 'catholic-mass-readings' | 'dual-scraper' | 'fallback'
   language?: 'es' | 'en' | 'bilingual';
@@ -473,10 +480,102 @@ function parseDateQuery(dateParam: string | null): { dateObj: Date; dateStr: str
   return { dateObj: now, dateStr: '20260910' };
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Fuente principal: leccionario (src/data/leccionario) + Biblia católica abierta (src/data/biblia).
+// Sin depender de la página de USCCB, que hoy bloquea a los servidores con un "Checking connection".
+// Los datos se regeneran con `npm run datos:actualizar`.
+// ─────────────────────────────────────────────────────────────────────────────
+interface DiaLeccionario {
+  nombre: { es: string | null; en: string | null };
+  tiempo: { es: string | null; en: string } | null;
+  color: { es: string; en: string } | null;
+  rango: number | null;
+  citas: { primera: string | null; salmo: string | null; segunda: string | null; aclamacion: string | null; evangelio: string | null };
+}
+
+const leccionarios = new Map<number, Record<string, DiaLeccionario> | null>();
+function diaDelLeccionario(dateObj: Date): DiaLeccionario | null {
+  const año = dateObj.getFullYear();
+  if (!leccionarios.has(año)) {
+    try {
+      const ruta = path.join(process.cwd(), 'src', 'data', 'leccionario', `${año}.json`);
+      leccionarios.set(año, JSON.parse(fs.readFileSync(ruta, 'utf8')).dias);
+    } catch {
+      leccionarios.set(año, null);
+    }
+  }
+  const mmdd = `${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`;
+  return leccionarios.get(año)?.[mmdd] ?? null;
+}
+
+function seccionDeCita(cita: string | null, idioma: Idioma, respaldo: string): LiturgicalReadingSection | null {
+  if (!cita) return null;
+  const p = pasaje(cita, idioma);
+  if (p) return { citation: p.cita, shortCitation: p.citaCorta, text: p.texto, verses: p.versos };
+  // Cita que no se pudo leer (p. ej. adiciones de Ester con letra): se muestra la cita sin texto
+  return { citation: cita.split('|')[0].trim() || respaldo, shortCitation: cita.split('|')[0].trim() || respaldo, text: '' };
+}
+
+/** Salmo: cada parte de la cita ("9-10, 11-12, 13-14") es una estrofa */
+function salmoDeCita(cita: string | null, idioma: Idioma): LiturgicalPsalmSection {
+  const base = seccionDeCita(cita, idioma, idioma === 'en' ? 'Responsorial Psalm' : 'Salmo responsorial');
+  const c = leerCita(cita);
+  const stanzas: string[] = [];
+  if (c && base?.verses?.length) {
+    for (const t of c.tramos) {
+      const parte = pasaje(escribirCita({ ...c, tramos: [t] }, 'en'), idioma);
+      if (parte?.texto) stanzas.push(parte.texto);
+    }
+  }
+  return {
+    citation: base?.citation || (idioma === 'en' ? 'Responsorial Psalm' : 'Salmo responsorial'),
+    shortCitation: base?.shortCitation,
+    // La antífona (R.) es propia de cada leccionario y no está en la Biblia
+    response: '',
+    text: base?.text || '',
+    verses: base?.verses,
+    stanzas: stanzas.length ? stanzas : base?.text ? [base.text] : [],
+  };
+}
+
+function lecturasLocales(dateObj: Date, dateStr: string, idioma: Idioma): MassReadingsResponse | null {
+  const dia = diaDelLeccionario(dateObj);
+  if (!dia?.citas.primera || !dia.citas.evangelio) return null;
+  const primera = seccionDeCita(dia.citas.primera, idioma, idioma === 'en' ? 'First Reading' : 'Primera lectura')!;
+  const evangelio = seccionDeCita(dia.citas.evangelio, idioma, idioma === 'en' ? 'Gospel' : 'Evangelio')!;
+  const segunda = seccionDeCita(dia.citas.segunda, idioma, idioma === 'en' ? 'Second Reading' : 'Segunda lectura');
+  const aclamacion = dia.citas.aclamacion ? pasaje(dia.citas.aclamacion, idioma) : null;
+  const cuaresma = dia.tiempo?.en === 'LENT';
+  const version = versionBiblia(idioma);
+  return {
+    date: dateStr,
+    liturgicalDay: (idioma === 'en' ? dia.nombre.en : dia.nombre.es) || (idioma === 'en' ? 'Daily Mass' : 'Misa diaria'),
+    language: idioma,
+    liturgicalColor: (idioma === 'en' ? dia.color?.en : dia.color?.es) || undefined,
+    liturgicalSeason: (idioma === 'en' ? dia.tiempo?.en : dia.tiempo?.es) || undefined,
+    firstReading: primera,
+    psalm: salmoDeCita(dia.citas.salmo, idioma),
+    ...(segunda ? { secondReading: segunda } : {}),
+    alleluia: {
+      citation: aclamacion?.cita,
+      acclamation: cuaresma
+        ? idioma === 'en' ? 'Praise to you, Lord Jesus Christ, King of endless glory!' : 'Honor y gloria a ti, Señor Jesús.'
+        : idioma === 'en' ? 'Alleluia, alleluia!' : '¡Aleluya, aleluya!',
+      verse: aclamacion?.texto || '',
+    },
+    gospel: evangelio,
+    bible: { name: version.nombre, license: version.licencia, url: version.fuente },
+    isFallback: false,
+    source: 'open-catholic-bible',
+  };
+}
+
 /**
  * Fetch and map Spanish lectionary using USCCBSpanish
  */
 async function fetchSpanishMass(dateObj: Date, dateStr: string): Promise<MassReadingsResponse> {
+  const local = lecturasLocales(dateObj, dateStr, 'es');
+  if (local && local.firstReading.text && local.gospel.text) return local;
   try {
     const usccbSpanish = new USCCBSpanish();
 
@@ -489,7 +588,11 @@ async function fetchSpanishMass(dateObj: Date, dateStr: string): Promise<MassRea
     if (!serializedMass || !serializedMass.sections || serializedMass.sections.length === 0) {
       throw new Error(`Empty Spanish liturgy returned for date ${dateStr}`);
     }
-    return mapSpanishMassToResponse(serializedMass, dateStr);
+    const mapped = mapSpanishMassToResponse(serializedMass, dateStr);
+    if (!mapped.firstReading.text || !mapped.gospel.text) {
+      throw new Error(`Spanish liturgy without text for date ${dateStr}`);
+    }
+    return mapped;
   } catch (liveErr) {
     // Offline fixture fallback if live network is unreachable
     const isoDate = `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`;
@@ -502,6 +605,8 @@ async function fetchSpanishMass(dateObj: Date, dateStr: string): Promise<MassRea
         // fall through
       }
     }
+    // Mejor las citas correctas del día (aunque falte algún texto) que las lecturas de otro día
+    if (local) return local;
     throw liveErr;
   }
 }
@@ -510,6 +615,17 @@ async function fetchSpanishMass(dateObj: Date, dateStr: string): Promise<MassRea
  * Fetch and map English lectionary using USCCB from catholic-mass-readings
  */
 async function fetchEnglishMass(dateObj: Date, dateStr: string): Promise<MassReadingsResponse> {
+  const local = lecturasLocales(dateObj, dateStr, 'en');
+  if (local && local.firstReading.text && local.gospel.text) return local;
+  try {
+    return await fetchEnglishFromUsccb(dateObj, dateStr);
+  } catch (e) {
+    if (local) return local;
+    throw e;
+  }
+}
+
+async function fetchEnglishFromUsccb(dateObj: Date, dateStr: string): Promise<MassReadingsResponse> {
   const httpClient = await createNodeHttpClient();
   const usccb = new USCCB(httpClient);
 
@@ -522,7 +638,11 @@ async function fetchEnglishMass(dateObj: Date, dateStr: string): Promise<MassRea
   if (!mass || !mass.sections || mass.sections.length === 0) {
     throw new Error(`Empty English liturgy returned for date ${dateStr}`);
   }
-  return mapUsccbMassToResponse(mass, dateStr);
+  const mapped = mapUsccbMassToResponse(mass, dateStr);
+  if (!mapped.firstReading.text || !mapped.gospel.text) {
+    throw new Error(`English liturgy without text for date ${dateStr}`);
+  }
+  return mapped;
 }
 
 export async function GET(request: Request) {

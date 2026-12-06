@@ -20,11 +20,12 @@ declare global {
     HeroDia?: { iniciar: (raiz: Element | null) => (() => void) | undefined };
     Barcas?: { iniciar: (svg: Element) => (() => void) | undefined };
     PandillaApp?: { iniciar: () => void };
+    WidgetsDia?: { iniciar: (raiz: Element | null) => (() => void) | undefined };
     __cargasBarca?: Record<string, Promise<void>>;
   }
 }
 
-const SCRIPTS = ['/barca/paisaje.js', '/barca/hero.js', '/barca/barcas.js', '/barca/app.js'];
+const SCRIPTS = ['/barca/paisaje.js', '/barca/hero.js', '/barca/barcas.js', '/barca/widgets.js', '/barca/app.js'];
 
 function cargar(src: string): Promise<void> {
   window.__cargasBarca ??= {};
@@ -58,6 +59,8 @@ function PortadaBarca() {
         const db = window.Barcas?.iniciar(svg);
         if (db) detener.push(db);
       });
+      const dw = window.WidgetsDia?.iniciar(raiz.current.querySelector('[data-widgets]'));
+      if (dw) detener.push(dw);
       window.PandillaApp?.iniciar();
     })().catch((e) => console.warn('Portada:', e));
 

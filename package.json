@@ -8,7 +8,11 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "node scripts/test-e2e.mjs"
+    "test": "node scripts/test-e2e.mjs",
+    "datos:biblia": "node scripts/datos/biblia.mjs",
+    "datos:leccionario": "node scripts/datos/leccionario.mjs",
+    "datos:rosario": "npx --yes tsx scripts/datos/rosario.mts",
+    "datos:actualizar": "npm run datos:biblia && npm run datos:leccionario && npm run datos:rosario"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",

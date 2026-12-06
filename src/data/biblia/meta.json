@@ -1,0 +1,25 @@
+{
+  "generado": "2026-12-06T08:40:49.210Z",
+  "versiones": {
+    "es": {
+      "id": "spabll",
+      "nombre": "Santa Biblia libre Latinoamericano",
+      "licencia": "Dominio público",
+      "adaptacion": "Nombre divino \"Yahvé\" → \"el Señor\" (uso litúrgico católico).",
+      "fuente": "https://ebible.org/find/details.php?id=spabll",
+      "actualizadaEnFuente": "2026-10-30",
+      "libros": 73,
+      "versiculos": 35408
+    },
+    "en": {
+      "id": "eng-web-c",
+      "nombre": "World English Bible, Catholic Edition",
+      "licencia": "Public Domain (\"World English Bible\" is a trademark of eBible.org)",
+      "adaptacion": null,
+      "fuente": "https://ebible.org/find/details.php?id=eng-web-c",
+      "actualizadaEnFuente": "2026-10-30",
+      "libros": 73,
+      "versiculos": 35408
+    }
+  }
+}

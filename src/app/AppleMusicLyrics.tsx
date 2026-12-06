@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import { IconoAnterior, IconoSiguiente } from '../components/recursos/Iconos';
 
 interface LyricLineProps {
   text: string;
@@ -298,22 +299,22 @@ export default function AppleMusicLyrics({
                 <button 
                   type="button" 
                   onClick={onPrev} 
-                  className="lang-toggle-btn"
+                  className="lang-toggle-btn lyric-nav-btn"
                   aria-label="Anterior"
                   title="Anterior"
                 >
-                  ◀
+                  <IconoAnterior />
                 </button>
               )}
               {onNext && (
                 <button 
                   type="button" 
                   onClick={onNext} 
-                  className="lang-toggle-btn"
+                  className="lang-toggle-btn lyric-nav-btn"
                   aria-label="Siguiente"
                   title="Siguiente"
                 >
-                  ▶
+                  <IconoSiguiente />
                 </button>
               )}
             </div>

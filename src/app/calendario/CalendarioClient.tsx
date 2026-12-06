@@ -2,6 +2,7 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
 import Link from "next/link";
 import ModalPantalla from "../../components/ModalPantalla";
+import { Boton, Encabezado, Etiqueta, Tarjeta, IconoMapa, IconoNotas, IconoCalendario, IconoExterno } from "../../components/recursos";
 import { useSearchParams } from "next/navigation";
 import { fetchICalFeed, cleanDescription } from "../../utils/icalParser";
 import { ICAL_FEED_URL } from "../../config";
@@ -130,30 +131,6 @@ const ShareIcon = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
     <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
     <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
-  </svg>
-);
-
-const NotesGCalIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <line x1="3" y1="6" x2="21" y2="6"/>
-    <line x1="3" y1="12" x2="21" y2="12"/>
-    <line x1="3" y1="18" x2="15" y2="18"/>
-  </svg>
-);
-
-const MapPinGCalIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/>
-    <circle cx="12" cy="10" r="3"/>
-  </svg>
-);
-
-const CalendarGCalIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
-    <line x1="16" y1="2" x2="16" y2="6"/>
-    <line x1="8" y1="2" x2="8" y2="6"/>
-    <line x1="3" y1="10" x2="21" y2="10"/>
   </svg>
 );
 
@@ -1123,198 +1100,130 @@ export default function Calendario() {
         </div>
       </footer>
 
-      {/* ── ADD TO CALENDAR MODAL (GOOGLE CALENDAR STYLE LAYOUT) ── */}
+      {/* ── DETALLE DEL EVENTO: boleto de madera + agregar a tu calendario ── */}
       <ModalPantalla
         abierto={!!selectedEvent}
         onCerrar={() => setSelectedEvent(null)}
         titulo="Evento"
       >
-        {selectedEvent && (
-          <div className="gcal-modal-wrapper">
-            {/* Scrollable Event Information Body */}
-            <div className="gcal-scrollable-body" style={{ paddingTop: '0.5rem' }}>
-              {/* 1. Header: Title + Date/Time + Recurrence (Without color badge next to title) */}
-              <div className="gcal-row gcal-title-row">
-                <div className="gcal-content-col" style={{ paddingLeft: '2px' }}>
-                  <h3 className="gcal-event-title">{selectedEvent.title}</h3>
-                  <div className="gcal-event-datetime">
-                    {formatGoogleDate(selectedEvent.date, selectedEvent.time)}
-                  </div>
-                  {formatRecurrenceText(selectedEvent.rrule, selectedEvent) && (
-                    <div className="gcal-event-recurrence">
-                      {formatRecurrenceText(selectedEvent.rrule, selectedEvent)}
+        {selectedEvent && (() => {
+          const fecha = new Date(selectedEvent.date + "T12:00:00");
+          const recurrencia = formatRecurrenceText(selectedEvent.rrule, selectedEvent);
+          const tipos: string[] = selectedEvent.types || (selectedEvent.type ? [selectedEvent.type] : []);
+          return (
+            <div className="gcal-modal-wrapper rc-evento">
+              <div className="gcal-scrollable-body rc-evento-cuerpo">
+                <div className="rc-contenido">
+                  <Tarjeta tono="casco" as="div" className="rc-boleto">
+                    <div className="rc-boleto-fecha">
+                      <span className="rc-boleto-dia">{fecha.getDate()}</span>
+                      <span className="rc-boleto-mes">
+                        {fecha.toLocaleDateString("es-MX", { month: "long" })}
+                        <span>{fecha.toLocaleDateString("es-MX", { weekday: "long" })}</span>
+                      </span>
                     </div>
-                  )}
+                    <h3 className="rc-boleto-titulo">{selectedEvent.title}</h3>
+                    <p className="rc-boleto-detalle">{formatGoogleDate(selectedEvent.date, selectedEvent.time)}</p>
+                    {recurrencia && <p className="rc-boleto-detalle">{recurrencia}</p>}
+                    {tipos.length > 0 && (
+                      <p className="rc-fila-etiquetas">
+                        {tipos.map((t) => <Etiqueta key={t} tono="oro">{t}</Etiqueta>)}
+                      </p>
+                    )}
+                  </Tarjeta>
+
+                  <ul className="rc-datos">
+                    {selectedEvent.location && (
+                      <li>
+                        <IconoMapa />
+                        <a
+                          href={selectedEvent.mapsUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(selectedEvent.location)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="rc-enlace"
+                          data-tooltip="Abrir en Google Maps"
+                        >
+                          {selectedEvent.location} <IconoExterno />
+                          <span className="rc-oculto"> (abre Google Maps)</span>
+                        </a>
+                      </li>
+                    )}
+                    {selectedEvent.description && (
+                      <li>
+                        <IconoNotas />
+                        <div className="rc-descripcion">{cleanDescription(selectedEvent.description)}</div>
+                      </li>
+                    )}
+                    <li>
+                      <IconoCalendario />
+                      <a
+                        href={googleSubscribeLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="rc-enlace"
+                        data-tooltip="Abrir calendario oficial en Google Calendar"
+                      >
+                        <span>
+                          Calendario de La Pandilla de Jesús <IconoExterno />
+                          <span className="rc-texto-suave rc-bloque">lapandilladejesusqro.org · Querétaro</span>
+                        </span>
+                      </a>
+                    </li>
+                  </ul>
                 </div>
               </div>
 
-              {/* 2. Location (if present) with Google Maps link */}
-              {selectedEvent.location && (
-                <div className="gcal-row">
-                  <div className="gcal-icon-col">
-                    <MapPinGCalIcon />
-                  </div>
-                  <div className="gcal-content-col">
-                    <a
-                      href={selectedEvent.mapsUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(selectedEvent.location)}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="gcal-location-link"
-                      title="Abrir ubicación en Google Maps"
-                      data-tooltip="Abrir en Google Maps"
-                    >
-                      <span>{selectedEvent.location}</span>
-                      <ExternalLinkIcon />
-                    </a>
-                  </div>
+              {/* Acciones fijas abajo */}
+              <div className="rc-evento-acciones">
+                <p className="rc-antetitulo">Agregar a tu calendario</p>
+                <div className="rc-rejilla-botones">
+                  <Boton variante="linea" href={generateGoogleCalendarUrl(selectedEvent)} target="_blank" rel="noopener noreferrer" onClick={() => setSelectedEvent(null)} icono={<GoogleIcon />}>Google</Boton>
+                  <Boton variante="linea" onClick={() => { downloadICSFile(selectedEvent); setSelectedEvent(null); }} icono={<AppleIcon />}>Apple</Boton>
+                  <Boton variante="linea" href={generateOutlookWebUrl(selectedEvent)} target="_blank" rel="noopener noreferrer" onClick={() => setSelectedEvent(null)} icono={<OutlookIcon />}>Outlook</Boton>
+                  <Boton variante="linea" href={generateYahooCalendarUrl(selectedEvent)} target="_blank" rel="noopener noreferrer" onClick={() => setSelectedEvent(null)} icono={<YahooIcon />}>Yahoo</Boton>
                 </div>
-              )}
-
-              {/* 3. Description (if present) */}
-              {selectedEvent.description && (
-                <div className="gcal-row">
-                  <div className="gcal-icon-col">
-                    <NotesGCalIcon />
-                  </div>
-                  <div className="gcal-content-col">
-                    <div className="gcal-description-text">
-                      {cleanDescription(selectedEvent.description)}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* 4. Calendar / Source with Google Calendar link */}
-              <div className="gcal-row">
-                <div className="gcal-icon-col">
-                  <CalendarGCalIcon />
-                </div>
-                <div className="gcal-content-col">
-                  <a
-                    href={googleSubscribeLink}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="gcal-calendar-link"
-                    title="Abrir o sincronizar en Google Calendar"
-                    data-tooltip="Abrir calendario oficial en Google Calendar"
-                  >
-                    <div className="gcal-calendar-name">
-                      <span>lapandilladejesusqro.org</span>
-                      <ExternalLinkIcon />
-                    </div>
-                    <div className="gcal-calendar-sub">La Pandilla de Jesús · Querétaro</div>
-                  </a>
-                </div>
+                <Boton
+                  variante={copiedEventId === selectedEvent.id ? "whatsapp" : "casco"}
+                  bloque
+                  onClick={() => handleCopyEventLink(selectedEvent)}
+                  icono={copiedEventId === selectedEvent.id ? <CopyIcon /> : <ShareIcon />}
+                  aria-live="polite"
+                >
+                  {copiedEventId === selectedEvent.id ? "¡Enlace copiado!" : "Copiar enlace del evento"}
+                </Boton>
               </div>
             </div>
-
-            {/* 5. Pinned Bottom Sync / Export Actions */}
-            <div className="gcal-actions-section gcal-actions-pinned">
-              <div className="gcal-actions-label">Sincronizar y Compartir</div>
-              <div className="gcal-actions-grid">
-                <a
-                  href={generateGoogleCalendarUrl(selectedEvent)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="gcal-action-btn"
-                  onClick={() => setSelectedEvent(null)}
-                  title="Google Calendar"
-                >
-                  <GoogleIcon />
-                  <span>Google</span>
-                </a>
-                <a
-                  href={generateOutlookWebUrl(selectedEvent)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="gcal-action-btn"
-                  onClick={() => setSelectedEvent(null)}
-                  title="Outlook"
-                >
-                  <OutlookIcon />
-                  <span>Outlook</span>
-                </a>
-                <a
-                  href={generateYahooCalendarUrl(selectedEvent)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="gcal-action-btn"
-                  onClick={() => setSelectedEvent(null)}
-                  title="Yahoo"
-                >
-                  <YahooIcon />
-                  <span>Yahoo</span>
-                </a>
-                <button
-                  onClick={() => { downloadICSFile(selectedEvent); setSelectedEvent(null); }}
-                  className="gcal-action-btn"
-                  title="Apple / iCal"
-                >
-                  <AppleIcon />
-                  <span>Apple</span>
-                </button>
-              </div>
-
-              <button
-                onClick={() => handleCopyEventLink(selectedEvent)}
-                className={`gcal-share-btn ${copiedEventId === selectedEvent.id ? 'copied' : ''}`}
-              >
-                {copiedEventId === selectedEvent.id ? <CopyIcon /> : <ShareIcon />}
-                <span>{copiedEventId === selectedEvent.id ? "¡Enlace Copiado al Portapapeles!" : "Copiar Enlace Directo"}</span>
-              </button>
-            </div>
-          </div>
-        )}
+          );
+        })()}
       </ModalPantalla>
 
-      {/* ── SUBSCRIBE TO CALENDAR FEED MODAL ── */}
+      {/* ── SUSCRIBIRSE AL CALENDARIO ── */}
       <ModalPantalla
         abierto={showSubscribeModal}
         onCerrar={() => setShowSubscribeModal(false)}
         titulo="Suscribirse al calendario"
       >
-        <div className="recursos-modal-body" style={{ marginTop: 0, paddingRight: 0 }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', paddingTop: '0.5rem' }}>
-            <h3 className="calendar-modal-title" style={{ textAlign: 'left', fontSize: '1.35rem', margin: '0' }}>Suscribirse al Calendario</h3>
-            <p className="calendar-modal-desc" style={{ textAlign: 'left', color: 'var(--text-light)', margin: '0', fontSize: '0.9rem', padding: 0 }}>
-              Sincroniza <strong>todos los eventos</strong> de La Pandilla de Jesús en tu dispositivo. Se actualizará automáticamente en tiempo real.
-            </p>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              <a
-                href={googleSubscribeLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="calendar-btn calendar-btn-google"
-                onClick={() => setShowSubscribeModal(false)}
-                style={{ display: 'flex', justifyContent: 'center', padding: '10px', fontSize: '0.95rem', borderRadius: '10px' }}
-              >
-                <GoogleIcon /> Google Calendar (Web)
-              </a>
-              <a
-                href={appleOutlookSubscribeLink}
-                className="calendar-btn calendar-btn-ical"
-                onClick={() => setShowSubscribeModal(false)}
-                style={{ display: 'flex', justifyContent: 'center', padding: '10px', fontSize: '0.95rem', borderRadius: '10px' }}
-              >
-                <AppleIcon /> Apple Calendar / Outlook
-              </a>
-              <button
-                onClick={handleCopyLink}
-                className="calendar-btn calendar-btn-outlook"
-                style={{
-                  background: copiedLink ? "#20ba5a" : "",
-                  color: copiedLink ? "#fff" : "",
-                  transition: "all 0.3s",
-                  display: 'flex',
-                  justifyContent: 'center',
-                  padding: '10px',
-                  fontSize: '0.95rem',
-                  borderRadius: '10px'
-                }}
-              >
-                <CopyIcon /> {copiedLink ? "¡Enlace Copiado!" : "Copiar Enlace iCal"}
-              </button>
+        <div className="recursos-modal-body rc-suscribir">
+          <div className="rc-contenido">
+            <Encabezado antetitulo="Calendario de la comunidad" titulo="Todos los eventos en tu celular">
+              <p>
+                Sincroniza <strong>todos los eventos</strong> de La Pandilla de Jesús en tu calendario. Se actualiza solo cuando agregamos o cambiamos algo.
+              </p>
+            </Encabezado>
+            <div className="rc-pila rc-pila--botones">
+              <Boton variante="casco" bloque href={googleSubscribeLink} target="_blank" rel="noopener noreferrer" onClick={() => setShowSubscribeModal(false)} icono={<GoogleIcon />}>
+                Google Calendar
+              </Boton>
+              <Boton variante="linea" bloque href={appleOutlookSubscribeLink} onClick={() => setShowSubscribeModal(false)} icono={<AppleIcon />}>
+                Apple Calendar / Outlook
+              </Boton>
+              <Boton variante={copiedLink ? "whatsapp" : "linea"} bloque onClick={handleCopyLink} icono={<CopyIcon />} aria-live="polite">
+                {copiedLink ? "¡Enlace copiado!" : "Copiar enlace iCal"}
+              </Boton>
             </div>
+            <p className="rc-nota">
+              ¿Usas otra app? Copia el enlace iCal y agrégalo como «calendario por URL» o «suscripción».
+            </p>
           </div>
         </div>
       </ModalPantalla>

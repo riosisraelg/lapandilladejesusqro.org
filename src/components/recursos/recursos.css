@@ -1,0 +1,1024 @@
+/* ==========================================================================
+   RECURSOS "LA BARCA" — todo lo que se abre en ModalPantalla
+   Piezas compartidas con prefijo rc- (src/components/recursos/*) y los ajustes
+   que necesitan las clases viejas (stacked-card, lyric-*, gcal-*) para verse
+   con el diseño nuevo. Todo va bajo .modal-pantalla para ganarle a global.css.
+   ========================================================================== */
+
+/* ── Tokens (una sola vez) ─────────────────────────────────────────────── */
+.modal-pantalla {
+  --papel: #f1efea;
+  --papel-claro: #fbfaf7;
+  --tinta: #161412;
+  --tinta-suave: #5c4a3d;
+  --casco: #724629;
+  --casco-hondo: #2d1d13;
+  --casco-claro: #8d613c;
+  --triplay: #e8dfd1;
+  --triplay-borde: #d5c3a8;
+  --oro: #d2a86a;
+  --oro-claro: #e2c08a;
+  --oro-fuerte: #a4702e;
+  --oro-texto: #84561d;
+  --whatsapp: #1f7a4d;
+
+  --r-grande: 22px;
+  --r: 12px;
+  --r-chico: 8px;
+
+  --f-display: var(--fuente-display), "Josefin Sans", "Avenir Next", system-ui, sans-serif;
+  --f-lectura: var(--fuente-lectura), "Literata", Georgia, serif;
+
+  --gutter: 16px;
+  --sombra-carta: 0 18px 36px -22px rgba(45, 29, 19, 0.45), 0 2px 6px rgba(45, 29, 19, 0.06);
+
+  /* body.landing-body fuerza Times New Roman; dentro del modal manda el diseño nuevo */
+  font-family: var(--f-lectura);
+  background: var(--papel);
+  color: var(--tinta);
+  -webkit-font-smoothing: antialiased;
+}
+.modal-pantalla.oscuro { background: #120d09; color: #fff; }
+
+.modal-pantalla button,
+.modal-pantalla input,
+.modal-pantalla select { font-family: inherit; }
+
+.modal-pantalla :focus-visible {
+  outline: 3px solid var(--oro-fuerte);
+  outline-offset: 2px;
+}
+.modal-pantalla.oscuro :focus-visible,
+.modal-pantalla .modal-pantalla-barra :focus-visible { outline-color: var(--oro); }
+
+/* Barra superior: tipografía y tamaño de toque */
+.modal-pantalla .modal-pantalla-subtitulo { font-family: var(--f-display); font-weight: 600; letter-spacing: 0.01em; }
+.modal-pantalla .modal-pantalla-cerrar { width: 44px; height: 44px; }
+
+/* El contenido de cada recurso no trae relleno propio: lo pone .rc-contenido */
+.modal-pantalla .recursos-modal-card { padding: 0; }
+.modal-pantalla .recursos-modal-card:not(.deck-modal-layout):not(.confesion-modal-layout):not(.apple-music-mode) {
+  overflow: visible;
+}
+.modal-pantalla .recursos-modal-card.deck-modal-layout,
+.modal-pantalla .recursos-modal-card.confesion-modal-layout {
+  padding: 0 !important;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Reseteos para que el texto viejo de las tarjetas no le gane a los componentes */
+.modal-pantalla .stacked-card :where(p, h3, h4, h5) {
+  margin: 0;
+  padding: 0;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+  white-space: normal;
+  font-style: normal;
+}
+
+/* ── Contenedores de página ─────────────────────────────────────────────── */
+.rc-contenido {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px var(--gutter) 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.rc-seccion { display: flex; flex-direction: column; gap: 18px; }
+.rc-seccion + .rc-seccion { margin-top: 28px; padding-top: 28px; border-top: 1px solid var(--triplay-borde); }
+.rc-pila { display: flex; flex-direction: column; gap: 16px; }
+.rc-pila--botones { gap: 10px; }
+
+/* Flujo a pantalla completa: cabeza fija · cuerpo que se desplaza · barra de pasos */
+.rc-flujo {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.rc-flujo-cabeza {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px var(--gutter) 12px;
+  border-bottom: 1px solid var(--triplay-borde);
+  background: var(--papel);
+}
+.modal-pantalla .rc-flujo-cuerpo {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 0;
+  scrollbar-width: thin;
+  scrollbar-color: var(--triplay-borde) transparent;
+}
+
+/* ── Tipografía común ───────────────────────────────────────────────────── */
+.modal-pantalla .rc-antetitulo {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: 0.78rem;
+  line-height: 1.3;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--oro-texto);
+}
+.modal-pantalla .rc-subtitulo {
+  margin: 8px 0 0;
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--tinta);
+}
+.modal-pantalla .rc-texto-suave { color: var(--tinta-suave); font-size: 0.95rem; line-height: 1.6; }
+.rc-centrado { text-align: center; }
+.rc-bloque { display: block; }
+.rc-cursiva { font-style: italic; }
+.rc-oculto {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}
+
+/* Oraciones y lecturas: el texto que se reza o se lee en voz alta */
+.modal-pantalla .rc-oracion,
+.modal-pantalla .rc-lectura {
+  font-family: var(--f-lectura);
+  font-size: 1.1rem;
+  line-height: 1.8;
+  color: var(--tinta);
+  white-space: pre-line;
+  text-align: left;
+  hyphens: manual;
+}
+.modal-pantalla .rc-oracion--chica { font-size: 1rem; line-height: 1.7; }
+
+.modal-pantalla .rc-nota {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: var(--r);
+  background: var(--triplay);
+  color: var(--tinta-suave);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+.modal-pantalla .rc-nota strong { font-family: var(--f-display); font-weight: 700; color: var(--casco); }
+
+/* ── Encabezado ─────────────────────────────────────────────────────────── */
+.rc-encabezado { display: flex; flex-direction: column; gap: 10px; }
+.rc-encabezado-fila { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.rc-encabezado-textos { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.modal-pantalla .rc-encabezado-titulo {
+  margin: 0;
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: clamp(1.5rem, 5.4vw, 2rem);
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  color: var(--tinta);
+}
+.modal-pantalla .rc-encabezado-intro { color: var(--tinta-suave); font-size: 1rem; line-height: 1.6; }
+.modal-pantalla .rc-encabezado-intro p { margin: 0; }
+.rc-encabezado-extra { flex: none; }
+.rc-encabezado--centrado { text-align: center; }
+.rc-encabezado--centrado .rc-antetitulo { justify-content: center; }
+
+/* ── Tarjeta ────────────────────────────────────────────────────────────── */
+.modal-pantalla .rc-tarjeta {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 20px;
+  border-radius: var(--r);
+  border: 1px solid var(--triplay-borde);
+  background: var(--papel-claro);
+  color: var(--tinta);
+}
+.modal-pantalla .rc-tarjeta--triplay { background: var(--triplay); border-color: transparent; }
+.modal-pantalla .rc-tarjeta--destacada { background: #fff; border: 2px solid var(--oro); }
+.modal-pantalla .rc-tarjeta--casco {
+  background: var(--casco);
+  border-color: var(--casco);
+  color: var(--papel);
+  border-radius: var(--r-grande);
+  padding: 30px 24px 24px;
+  box-shadow: 0 30px 50px -34px rgba(45, 29, 19, 0.8);
+  overflow: hidden;
+}
+/* La franja de tablones de "Próximo encuentro" */
+.modal-pantalla .rc-tarjeta--casco::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 8px;
+  background: repeating-linear-gradient(90deg, var(--casco-claro) 0 28px, var(--casco-hondo) 28px 46px, var(--casco-claro) 46px 74px);
+}
+.modal-pantalla .rc-tarjeta--casco .rc-antetitulo { color: var(--oro-claro); }
+.rc-tarjeta-cabeza { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.rc-tarjeta-titulos { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.modal-pantalla .rc-tarjeta-titulo {
+  margin: 0;
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: 1.2rem;
+  line-height: 1.2;
+  color: inherit;
+}
+.rc-tarjeta-extra { flex: none; }
+.modal-pantalla .rc-tarjeta-pie {
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--triplay-borde);
+  font-family: var(--f-display);
+  font-size: 0.95rem;
+  color: var(--tinta-suave);
+}
+.modal-pantalla .rc-tarjeta-pie strong { color: var(--casco); font-weight: 700; }
+.modal-pantalla .rc-tarjeta p { margin: 0; }
+
+/* Cita bíblica sobre madera */
+.modal-pantalla .rc-cita blockquote { margin: 0; display: flex; flex-direction: column; gap: 12px; }
+.modal-pantalla .rc-cita p {
+  font-family: var(--f-lectura);
+  font-style: italic;
+  font-size: 1.15rem;
+  line-height: 1.7;
+  color: var(--papel);
+}
+.modal-pantalla .rc-cita footer { font-family: var(--f-display); font-weight: 700; color: var(--oro); }
+
+/* ── Etiqueta ───────────────────────────────────────────────────────────── */
+.modal-pantalla .rc-etiqueta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-family: var(--f-display);
+  font-weight: 600;
+  font-size: 0.85rem;
+  line-height: 1.35;
+  background: var(--triplay);
+  color: var(--casco);
+}
+.modal-pantalla .rc-etiqueta--oro { background: #f1e2c2; color: #6d4a10; }
+.modal-pantalla .rc-etiqueta--casco { background: var(--casco); color: var(--papel); }
+.modal-pantalla .rc-etiqueta--aviso { background: #ead3c3; color: #7a3b1c; }
+.rc-fila-etiquetas { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+
+/* ── Botón píldora ──────────────────────────────────────────────────────── */
+.modal-pantalla .rc-boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+.modal-pantalla .rc-boton svg { flex: none; }
+.modal-pantalla .rc-boton:active:not(:disabled) { transform: scale(0.97); }
+.modal-pantalla .rc-boton:disabled { opacity: 0.4; cursor: default; }
+.modal-pantalla .rc-boton--chico { min-height: 44px; padding: 0 16px; font-size: 0.92rem; gap: 8px; }
+.modal-pantalla .rc-boton--bloque { display: flex; width: 100%; }
+.modal-pantalla .rc-boton--casco { background: var(--casco); color: var(--papel); }
+.modal-pantalla .rc-boton--casco:hover:not(:disabled) { background: var(--casco-claro); }
+.modal-pantalla .rc-boton--oro { background: var(--oro); color: var(--casco-hondo); }
+.modal-pantalla .rc-boton--oro:hover:not(:disabled) { background: var(--oro-claro); }
+.modal-pantalla .rc-boton--linea { background: transparent; color: var(--casco); border-color: var(--casco); }
+.modal-pantalla .rc-boton--linea:hover:not(:disabled) { background: rgba(114, 70, 41, 0.08); }
+.modal-pantalla .rc-boton--claro { background: var(--papel); color: var(--casco); }
+.modal-pantalla .rc-boton--whatsapp { background: var(--whatsapp); color: #fff; }
+.modal-pantalla .rc-boton--fantasma { background: transparent; color: var(--casco); text-decoration: underline; text-underline-offset: 3px; padding: 0 8px; }
+.modal-pantalla .rc-boton--fantasma:hover:not(:disabled) { background: rgba(114, 70, 41, 0.08); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .rc-girando { animation: rcGirar 0.9s linear infinite; }
+}
+@keyframes rcGirar { to { transform: rotate(360deg); } }
+
+/* ── Botón de idioma (barra café) ───────────────────────────────────────── */
+.modal-pantalla .rc-idioma {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 44px;
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid rgba(241, 239, 234, 0.28);
+  background: rgba(241, 239, 234, 0.08);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.modal-pantalla .rc-idioma span {
+  display: grid;
+  place-items: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+  color: var(--triplay);
+}
+.modal-pantalla .rc-idioma span.activo { background: var(--oro); color: var(--casco-hondo); }
+.modal-pantalla .rc-idioma:hover { background: rgba(241, 239, 234, 0.16); }
+
+/* ── Control segmentado ─────────────────────────────────────────────────── */
+.rc-seg { display: flex; flex-wrap: wrap; gap: 8px; }
+.rc-seg--desplazable {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 0 calc(var(--gutter) * -1);
+  padding: 2px var(--gutter);
+  scroll-padding-inline: var(--gutter);
+}
+.rc-seg--desplazable::-webkit-scrollbar { display: none; }
+.modal-pantalla .rc-seg-opcion {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--triplay-borde);
+  background: transparent;
+  color: var(--tinta-suave);
+  font-family: var(--f-display);
+  font-weight: 600;
+  font-size: 0.95rem;
+  line-height: 1.1;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.modal-pantalla .rc-seg-opcion:hover { border-color: var(--casco-claro); color: var(--casco); }
+.modal-pantalla .rc-seg-opcion.activa { background: var(--casco); border-color: var(--casco); color: var(--papel); }
+.rc-seg-numero {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--triplay);
+  color: var(--casco);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.rc-seg-opcion.activa .rc-seg-numero { background: var(--oro); color: var(--casco-hondo); }
+.rc-seg-etiqueta { display: inline-flex; align-items: center; gap: 8px; }
+.modal-pantalla .rc-seg-insignia {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--oro);
+  color: var(--casco-hondo);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Fases del Rosario: segmentado compacto a todo el ancho */
+.rc-seg--fases {
+  flex-wrap: nowrap;
+  gap: 0;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--triplay);
+}
+.modal-pantalla .rc-seg--fases .rc-seg-opcion {
+  flex: 1 1 0;
+  justify-content: center;
+  min-height: 40px;
+  border: 0;
+  font-size: 0.9rem;
+}
+.modal-pantalla .rc-seg--fases .rc-seg-opcion.activa { background: #fff; color: var(--casco); box-shadow: 0 1px 3px rgba(45, 29, 19, 0.15); }
+
+/* Variante tarjetas (misterios, tradición) */
+.rc-seg--tarjetas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 720px) { .rc-seg--tarjetas.rc-seg--cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.modal-pantalla .rc-seg--tarjetas .rc-seg-opcion {
+  position: relative;
+  align-items: flex-start;
+  min-height: 72px;
+  padding: 14px 40px 14px 14px;
+  border-radius: var(--r);
+  border: 1.5px solid var(--triplay-borde);
+  background: var(--papel-claro);
+  color: var(--tinta);
+  white-space: normal;
+  text-align: left;
+}
+.modal-pantalla .rc-seg--tarjetas .rc-seg-opcion.activa {
+  background: #fff;
+  border: 2px solid var(--casco);
+  color: var(--tinta);
+  box-shadow: 0 6px 16px -10px rgba(45, 29, 19, 0.5);
+}
+.rc-seg-textos { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.rc-seg--tarjetas .rc-seg-etiqueta { flex-wrap: wrap; font-weight: 700; font-size: 1.02rem; color: var(--tinta); }
+.modal-pantalla .rc-seg-detalle { font-family: var(--f-lectura); font-weight: 400; font-size: 0.85rem; line-height: 1.35; color: var(--tinta-suave); }
+.rc-seg-marca {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid var(--triplay-borde);
+}
+.rc-seg-opcion.activa .rc-seg-marca { background: var(--casco); border-color: var(--casco); color: var(--papel); }
+
+/* ── Barra de pasos ─────────────────────────────────────────────────────── */
+.rc-pasos {
+  flex: none;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px var(--gutter) 12px;
+  border-top: 1px solid var(--triplay-borde);
+  background: var(--papel);
+}
+.modal-pantalla .rc-pasos-boton { padding: 0 18px; gap: 6px; min-width: 48px; }
+.rc-pasos-centro { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+.rc-pasos-puntos { display: flex; gap: 6px; }
+.rc-pasos-punto { width: 8px; height: 8px; border-radius: 50%; background: var(--triplay-borde); transition: width 0.2s ease, background-color 0.2s ease; }
+.rc-pasos-punto.hecho { background: var(--casco-claro); }
+.rc-pasos-punto.actual { width: 22px; border-radius: 999px; background: var(--casco); }
+.rc-pasos-barra { width: 100%; max-width: 140px; height: 6px; border-radius: 999px; background: var(--triplay); overflow: hidden; }
+.rc-pasos-barra span { display: block; height: 100%; border-radius: inherit; background: var(--casco); transition: width 0.25s ease; }
+.modal-pantalla .rc-pasos-estado {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: var(--f-display);
+  line-height: 1.2;
+  text-align: center;
+  min-width: 0;
+  max-width: 100%;
+}
+.rc-pasos-cuenta { font-weight: 700; font-size: 0.85rem; color: var(--tinta-suave); }
+.rc-pasos-actual {
+  font-weight: 600;
+  font-size: 0.8rem;
+  color: var(--oro-texto);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* En celular "Anterior" queda solo con su flecha: Siguiente es la acción principal */
+@media (max-width: 440px) {
+  .rc-pasos { gap: 10px; }
+  .modal-pantalla .rc-pasos-boton:first-child { width: 48px; padding: 0; }
+  .rc-pasos-boton:first-child .rc-pasos-texto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+
+/* ── Acordeón ───────────────────────────────────────────────────────────── */
+.rc-acordeones { display: flex; flex-direction: column; gap: 10px; }
+.modal-pantalla .rc-acordeon {
+  border: 1px solid var(--triplay-borde);
+  border-radius: var(--r);
+  background: var(--papel-claro);
+  overflow: hidden;
+}
+.modal-pantalla .rc-acordeon.abierto { background: #fff; border-color: var(--casco-claro); }
+.modal-pantalla .rc-acordeon-boton {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 16px;
+  border: 0;
+  background: transparent;
+  color: var(--tinta);
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.modal-pantalla .rc-acordeon-boton:focus-visible { outline-offset: -3px; border-radius: var(--r); }
+.rc-acordeon-numero {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--casco);
+  color: var(--papel);
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: 0.9rem;
+  padding-top: 2px;
+}
+.rc-acordeon-titulo { flex: 1; min-width: 0; font-family: var(--f-display); font-weight: 700; font-size: 1.02rem; line-height: 1.3; }
+.modal-pantalla .rc-acordeon-resumen {
+  flex: none;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #f1e2c2;
+  color: #6d4a10;
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: 0.78rem;
+}
+.rc-acordeon-flecha { flex: none; color: var(--casco-claro); transition: transform 0.2s ease; }
+.rc-acordeon.abierto .rc-acordeon-flecha { transform: rotate(180deg); }
+.rc-acordeon-cuerpo { padding: 0 16px 14px; }
+.modal-pantalla .rc-acordeon-intro { margin: 0 0 10px; color: var(--tinta-suave); font-size: 0.98rem; line-height: 1.6; }
+
+/* ── Renglón marcable (examen de conciencia) ────────────────────────────── */
+.rc-marcables { display: flex; flex-direction: column; }
+.modal-pantalla .rc-marcable {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  min-height: 48px;
+  padding: 12px 4px;
+  border-top: 1px solid var(--triplay);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.rc-marcables > .rc-marcable:first-child { border-top: 0; }
+.rc-marcable input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.rc-marcable-caja {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin-top: 1px;
+  border-radius: 7px;
+  border: 2px solid var(--triplay-borde);
+  background: #fff;
+  color: transparent;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.rc-marcable.marcado .rc-marcable-caja { background: var(--casco); border-color: var(--casco); color: var(--papel); }
+.rc-marcable input:focus-visible + .rc-marcable-caja { outline: 3px solid var(--oro-fuerte); outline-offset: 2px; }
+.modal-pantalla .rc-marcable-texto { font-family: var(--f-lectura); font-size: 1.02rem; line-height: 1.6; color: var(--tinta); }
+.modal-pantalla .rc-marcable-texto strong { font-family: var(--f-display); }
+.modal-pantalla .rc-marcable-detalle { display: block; margin-top: 4px; font-size: 0.92rem; color: var(--tinta-suave); }
+.rc-marcables--tarjeta {
+  border: 1px solid var(--triplay-borde);
+  border-radius: var(--r);
+  background: var(--papel-claro);
+  padding: 4px 14px;
+}
+
+/* ── Confesión ──────────────────────────────────────────────────────────── */
+.modal-pantalla .confesion-modal-body.rc-flujo-cuerpo { padding: 0; }
+.rc-linea-tiempo { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.rc-linea-tiempo > li { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 14px; padding-bottom: 22px; }
+.rc-linea-tiempo > li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 19px;
+  top: 42px;
+  bottom: 4px;
+  width: 2px;
+  background: var(--triplay-borde);
+}
+.rc-linea-numero {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--casco);
+  color: var(--papel);
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: 1.1rem;
+  padding-top: 2px;
+}
+.rc-linea-contenido { display: flex; flex-direction: column; gap: 8px; padding-top: 6px; }
+.modal-pantalla .rc-linea-contenido h4 { margin: 0; font-family: var(--f-display); font-weight: 700; font-size: 1.15rem; line-height: 1.25; }
+.modal-pantalla .rc-linea-contenido > p { margin: 0; color: var(--tinta-suave); line-height: 1.65; }
+.rc-cualidades { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.rc-cualidades ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+@media (min-width: 640px) { .rc-cualidades ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.modal-pantalla .rc-cualidades li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: var(--r);
+  background: var(--triplay);
+  font-size: 0.93rem;
+  line-height: 1.5;
+  color: var(--tinta-suave);
+}
+.modal-pantalla .rc-cualidades li strong { font-family: var(--f-display); font-weight: 700; color: var(--casco); font-size: 1rem; }
+.modal-pantalla .rc-lista-marcada { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; line-height: 1.55; }
+.modal-pantalla .rc-sello {
+  margin: 8px 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--f-display);
+  font-weight: 600;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  color: var(--tinta-suave);
+  text-align: center;
+}
+.rc-sello svg { color: var(--oro-fuerte); }
+
+/* ── Oraciones: mazo de tarjetas ────────────────────────────────────────── */
+.modal-pantalla .deck-modal-layout .recursos-modal-body.rc-oraciones-cuerpo {
+  margin: 0 !important;
+  padding: 16px var(--gutter) 30px !important;
+}
+.modal-pantalla .deck-modal-layout .stacked-deck-container {
+  max-width: 720px !important;
+  margin: 0 auto !important;
+}
+.modal-pantalla .deck-modal-layout .stacked-card.rc-carta {
+  border-radius: var(--r-grande) !important;
+  border: 1px solid var(--triplay-borde) !important;
+  box-shadow: var(--sombra-carta) !important;
+  background: #fff;
+  padding: 26px 22px 30px;
+  text-align: left;
+  color: var(--tinta);
+  scrollbar-color: var(--triplay-borde) transparent;
+}
+.modal-pantalla .stacked-card.rc-carta.next,
+.modal-pantalla .stacked-card.rc-carta.next-behind { background: var(--papel-claro); filter: none; }
+.modal-pantalla .stacked-card.rc-carta.arrastrando { cursor: grabbing; z-index: 20; }
+@media (prefers-reduced-motion: reduce) {
+  .modal-pantalla .stacked-card,
+  .rc-pasos-punto,
+  .rc-pasos-barra span,
+  .rc-acordeon-flecha { transition: none !important; }
+}
+
+.rc-carta-oracion { display: flex; flex-direction: column; gap: 18px; }
+.rc-carta-oracion > header { display: flex; flex-direction: column; gap: 6px; padding-bottom: 14px; border-bottom: 1px solid var(--triplay); }
+.modal-pantalla .rc-carta-titulo {
+  margin: 0;
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: clamp(1.35rem, 4.8vw, 1.7rem);
+  line-height: 1.15;
+  color: var(--tinta);
+}
+.modal-pantalla .rc-carta-oracion .rc-oracion { text-align: left; font-size: 1.1rem; color: var(--tinta); }
+.modal-pantalla .rosario-diagram-container { margin: 0; }
+
+/* Rosario: inicio */
+.rc-rosario-inicio { display: flex; flex-direction: column; gap: 16px; }
+.modal-pantalla .rc-rosario-comenzar { margin-top: 8px; min-height: 56px; font-size: 1.1rem; }
+
+/* Rosario: misterio */
+.rc-misterio { display: flex; flex-direction: column; gap: 18px; }
+.rc-misterio-cabeza { display: flex; flex-direction: column; gap: 6px; }
+.modal-pantalla .rc-misterio-imagen {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: min(38vh, 340px);
+  object-fit: cover;
+  border-radius: var(--r);
+  background: var(--triplay);
+  -webkit-user-drag: none;
+  user-select: none;
+}
+.rc-misterio-bloque { display: flex; flex-direction: column; gap: 12px; }
+/* Pasaje bíblico (Lecturas, Rosario, Biblia): un solo estilo */
+.modal-pantalla .rc-pasaje { display: flex; flex-direction: column; gap: 12px; }
+.modal-pantalla .rc-pasaje-texto {
+  font-family: var(--f-lectura);
+  font-size: 1.1rem;
+  line-height: 1.8;
+  color: var(--tinta);
+  text-align: left;
+  hyphens: manual;
+}
+.modal-pantalla .rc-pasaje-texto p { margin: 0; white-space: pre-line; }
+.modal-pantalla .rc-pasaje-texto p + p { margin-top: 0.9em; }
+.modal-pantalla .rc-verso {
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: 0.62em;
+  color: var(--oro-texto);
+  margin-right: 3px;
+  vertical-align: 0.55em;
+  line-height: 0;
+  user-select: none;
+}
+.modal-pantalla .rc-pasaje--cita .rc-pasaje-texto {
+  padding: 2px 0 2px 16px;
+  border-left: 3px solid var(--oro);
+  font-style: italic;
+  font-size: 1.08rem;
+  line-height: 1.75;
+}
+.modal-pantalla .rc-misterio-fruto {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 18px;
+  border-radius: var(--r);
+  background: var(--triplay);
+}
+.modal-pantalla .rc-misterio-fruto > p:last-child { font-size: 1.05rem; line-height: 1.6; font-weight: 600; color: var(--tinta); }
+.rc-misterio-oraciones { display: flex; flex-direction: column; gap: 10px; }
+
+/* Rosario: contador de la decena (al alcance del pulgar) */
+.rc-decena {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px var(--gutter);
+  border-top: 1px solid var(--triplay-borde);
+  background: var(--triplay);
+}
+.rc-decena-cuentas {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 4px;
+  max-width: 220px;
+}
+.rc-decena-cuentas span {
+  aspect-ratio: 1;
+  max-width: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--casco-claro);
+  background: transparent;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+.rc-decena-cuentas span.rezada { background: var(--casco); border-color: var(--casco); }
+.rc-decena.completa .rc-decena-cuentas span { background: var(--oro); border-color: var(--oro-fuerte); }
+.modal-pantalla .rc-decena-boton {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 0 8px 0 20px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--casco);
+  color: var(--papel);
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.15s ease, transform 0.12s ease;
+}
+.modal-pantalla .rc-decena-boton:hover { background: var(--casco-claro); }
+.modal-pantalla .rc-decena-boton:active { transform: scale(0.96); }
+.rc-decena-numero {
+  display: grid;
+  place-items: center;
+  min-width: 52px;
+  height: 38px;
+  padding: 2px 10px 0;
+  border-radius: 999px;
+  background: var(--oro);
+  color: var(--casco-hondo);
+  font-variant-numeric: tabular-nums;
+}
+.rc-decena.completa .rc-decena-boton { background: var(--oro-fuerte); }
+@media (max-width: 380px) {
+  .rc-decena-texto { font-size: 0.9rem; }
+  .rc-decena-cuentas { gap: 3px; }
+}
+
+/* ── Lecturas del día ───────────────────────────────────────────────────── */
+.modal-pantalla .recursos-modal-body.rc-lecturas,
+.modal-pantalla .recursos-modal-body.rc-suscribir { margin: 0; padding: 0; overflow: visible; }
+.modal-pantalla .rc-respuesta {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: var(--r-chico);
+  background: var(--triplay);
+  font-family: var(--f-display);
+  font-weight: 600;
+  font-size: 1.02rem;
+  line-height: 1.45;
+  color: var(--casco-hondo);
+}
+.modal-pantalla .rc-tarjeta--triplay .rc-respuesta { background: rgba(255, 255, 255, 0.6); }
+.modal-pantalla .rc-cargando {
+  margin: 0;
+  padding: 40px 0;
+  text-align: center;
+  font-family: var(--f-display);
+  font-weight: 600;
+  color: var(--oro-texto);
+}
+
+/* ── Calendario: detalle del evento y suscripción ───────────────────────── */
+.modal-pantalla .gcal-modal-wrapper.rc-evento { height: auto; max-height: none; overflow: visible; display: block; }
+.modal-pantalla .gcal-scrollable-body.rc-evento-cuerpo { display: block; overflow: visible; padding: 0; }
+.rc-boleto { gap: 6px; }
+.rc-boleto-fecha { display: flex; align-items: baseline; gap: 14px; }
+.rc-boleto-dia { font-family: var(--f-display); font-weight: 700; font-size: 4.2rem; line-height: 0.85; color: var(--oro); }
+.rc-boleto-mes { font-family: var(--f-display); font-weight: 600; font-size: 1.1rem; line-height: 1.2; text-transform: capitalize; }
+.rc-boleto-mes span { display: block; color: var(--oro-claro); }
+.modal-pantalla .rc-boleto-titulo { margin: 14px 0 0; font-family: var(--f-display); font-weight: 700; font-size: 1.45rem; line-height: 1.15; color: var(--papel); }
+.modal-pantalla .rc-boleto-detalle { margin: 0; color: var(--triplay); font-size: 0.98rem; }
+.modal-pantalla .rc-boleto .rc-fila-etiquetas { margin-top: 10px; }
+.rc-datos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.rc-datos > li {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 14px;
+  padding: 16px 0;
+  border-top: 1px solid var(--triplay-borde);
+}
+.rc-datos > li:first-child { border-top: 0; }
+.rc-datos > li > svg { color: var(--oro-texto); margin-top: 2px; }
+.modal-pantalla .rc-enlace { color: var(--casco); font-weight: 600; text-decoration: underline; text-decoration-color: var(--triplay-borde); text-underline-offset: 4px; line-height: 1.5; overflow-wrap: anywhere; }
+.modal-pantalla .rc-enlace:hover { text-decoration-color: var(--casco); }
+.rc-enlace svg { display: inline; vertical-align: -1px; margin-left: 2px; }
+.modal-pantalla .rc-descripcion { white-space: pre-line; line-height: 1.65; color: var(--tinta); overflow-wrap: anywhere; }
+.rc-evento-acciones {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 14px var(--gutter) calc(14px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--triplay-borde);
+  background: var(--papel);
+}
+.rc-rejilla-botones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 640px) { .rc-rejilla-botones { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.modal-pantalla .rc-rejilla-botones .rc-boton { padding: 0 12px; font-size: 0.95rem; }
+.modal-pantalla .rc-rejilla-botones .rc-boton svg { width: 18px; height: 18px; }
+
+/* ── Letras a pantalla completa (Cancionero, Kerigma, Seguir la misa) ───── */
+.modal-pantalla .recursos-modal-card.apple-music-mode { display: flex; flex-direction: column; isolation: isolate; }
+/* El degradado del día sigue cambiando, pero bajo un velo café: siempre oscuro y legible */
+.modal-pantalla .lyric-modal-backdrop { z-index: 0; }
+.modal-pantalla .lyric-modal-backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(45, 29, 19, 0.82) 0%, rgba(18, 13, 9, 0.7) 55%, rgba(18, 13, 9, 0.88) 100%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .modal-pantalla .lyric-modal-backdrop { animation: none; }
+  .modal-pantalla .lyric-line { transition: none; }
+}
+.modal-pantalla .lyric-header {
+  flex: none;
+  z-index: 2;
+  width: 100%;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 14px var(--gutter);
+  border-bottom: 1px solid rgba(241, 239, 234, 0.12);
+}
+.modal-pantalla .lyric-title {
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: 1.2rem;
+  color: var(--papel);
+  text-shadow: none;
+}
+.modal-pantalla .lyric-subtitle { font-family: var(--f-display); font-weight: 600; font-size: 0.85rem; color: var(--oro-claro); margin-top: 2px; }
+.modal-pantalla .lyric-nav-arrows { gap: 8px; }
+.modal-pantalla .lang-toggle-btn.lyric-nav-btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(241, 239, 234, 0.3);
+  background: rgba(241, 239, 234, 0.1);
+  color: var(--papel);
+  backdrop-filter: none;
+}
+.modal-pantalla .lang-toggle-btn.lyric-nav-btn:hover { background: rgba(241, 239, 234, 0.2); }
+.modal-pantalla .lyric-scroll-container {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+  z-index: 2;
+  padding: 6dvh var(--gutter) 45dvh;
+  max-width: 760px;
+}
+.modal-pantalla .lyric-line {
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: clamp(1.6rem, 6.4vw, 2.3rem);
+  line-height: 1.25;
+  letter-spacing: -0.005em;
+  margin: 1.1rem 0;
+  color: rgba(241, 239, 234, 0.38);
+}
+.modal-pantalla .lyric-line.first-of-stanza { font-weight: 700; font-size: clamp(1.7rem, 6.8vw, 2.45rem); }
+.modal-pantalla .lyric-line.active { color: var(--papel); text-shadow: none; }
+.modal-pantalla .lyric-line.duet-left { font-family: var(--f-lectura); font-weight: 400; font-size: clamp(1.1rem, 4.4vw, 1.35rem); line-height: 1.55; color: rgba(241, 239, 234, 0.42); }
+.modal-pantalla .lyric-line.duet-left.active { color: rgba(241, 239, 234, 0.95); }
+.modal-pantalla .lyric-line.duet-right { font-size: clamp(1.6rem, 6.4vw, 2.3rem); }
+.modal-pantalla .lyric-line.duet-right.active { color: var(--oro-claro); }
+.modal-pantalla .lyric-section-title {
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.14em;
+  color: var(--oro);
+  margin: 3rem 0 0.75rem;
+}
+.modal-pantalla .rc-idioma.rc-idioma--oscuro { background: rgba(241, 239, 234, 0.1); }
+
+/* ── Pantallas anchas ───────────────────────────────────────────────────── */
+@media (min-width: 720px) {
+  .modal-pantalla { --gutter: 28px; }
+  .rc-contenido { padding-top: 36px; padding-bottom: 56px; gap: 24px; }
+  .modal-pantalla .deck-modal-layout .stacked-card.rc-carta { padding: 36px 40px 40px; }
+  .rc-flujo-cabeza { align-items: center; }
+  .rc-flujo-cabeza > .rc-seg { max-width: 880px; width: 100%; }
+  .rc-flujo-cabeza > .rc-seg--fases { max-width: 720px; }
+  .rc-seg--desplazable { margin: 0; padding: 2px 0; }
+  /* Centrado que sigue siendo desplazable si no cabe (justify-content:center recortaría la primera) */
+  .rc-seg--desplazable > .rc-seg-opcion:first-child { margin-left: auto; }
+  .rc-seg--desplazable > .rc-seg-opcion:last-child { margin-right: auto; }
+  .rc-pasos { padding-inline: max(var(--gutter), calc((100% - 720px) / 2)); }
+  .rc-decena { justify-content: center; }
+}
+
+/* Rosario: inicio más compacto en celular */
+.modal-pantalla .rc-rosario-inicio .rc-seg--tarjetas .rc-seg-opcion { min-height: 64px; padding: 12px 36px 12px 12px; }
+.modal-pantalla .rc-rosario-detalle { margin-top: -6px; font-size: 0.9rem; }
+.modal-pantalla .rc-rosario-inicio .rc-subtitulo { margin-top: 4px; }
+
+/* Las tarjetas que esperan en el mazo se ven como papel en blanco (sin texto asomándose) */
+.modal-pantalla .stacked-card.rc-carta:is(.next, .next-behind, .far-behind) > * { opacity: 0; }
+
+/* Crédito de la Biblia abierta al pie de las lecturas */
+.modal-pantalla .rc-fuente-biblia { font-size: 0.86rem; line-height: 1.5; }
+.modal-pantalla .rc-fuente-biblia a { color: var(--casco); text-underline-offset: 3px; }
+
+/* Biblia: ir a una cita */
+.modal-pantalla .rc-biblia-buscar { display: flex; gap: 8px; align-items: center; }
+.modal-pantalla .rc-campo {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--triplay-borde);
+  background: #fff;
+  font-family: var(--f-lectura);
+  font-size: 1rem;
+  color: var(--tinta);
+}
+.modal-pantalla .rc-campo:focus-visible { outline: 3px solid var(--oro); outline-offset: 1px; border-color: var(--casco); }
+.modal-pantalla .rc-atenuado { opacity: 0.55; transition: opacity 0.2s ease; }
+/* En la Biblia elegir un libro es navegar, no seleccionar: sin el círculo de marca */
+.modal-pantalla .rc-biblia .rc-seg--tarjetas .rc-seg-marca { display: none; }
