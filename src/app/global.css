@@ -5496,11 +5496,12 @@ body.modal-open [data-tooltip]::after {
    Avisos pequeños abajo: instalar la app, guardando para usar sin internet, sin conexión. */
 .app-sin-conexion {
   position: fixed;
-  left: 50%;
+  left: 12px;
+  right: 12px;
+  margin-inline: auto;
   bottom: calc(14px + env(safe-area-inset-bottom));
-  transform: translateX(-50%);
   z-index: 900; /* debajo de los modales (1000) */
-  width: min(560px, calc(100vw - 24px));
+  max-width: 560px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -5521,8 +5522,21 @@ body.modal-open .app-sin-conexion .asc-instalar { display: none; }
   pointer-events: auto;
   text-align: center;
 }
-.asc-pastilla.asc-listo { background: #1f7a4d; }
-.asc-pastilla.asc-sin-red { background: #724629; }
+/* Sin conexión: un puntito ámbar en la esquina inferior izquierda, casi imperceptible */
+.asc-sin-red {
+  position: fixed;
+  left: calc(10px + env(safe-area-inset-left));
+  bottom: calc(10px + env(safe-area-inset-bottom));
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #c8964f;
+  box-shadow: 0 0 0 1.5px rgba(251, 248, 241, 0.7); /* un filo claro: se distingue sobre fondos oscuros */
+  opacity: 0.6;
+  z-index: 1100; /* también sobre los modales: es el único aviso de que no hay red */
+  pointer-events: auto;
+}
+.asc-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .asc-instalar {
   pointer-events: auto;
   width: 100%;

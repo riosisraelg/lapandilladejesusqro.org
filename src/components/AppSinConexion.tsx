@@ -7,8 +7,10 @@
  *   - Chrome / Edge / Android: usa el aviso nativo de instalación (beforeinstallprompt).
  *   - Safari (iPhone, iPad, Mac): no tiene ese aviso; se explica cómo hacerlo
  *     (Compartir → "Agregar a inicio" o Archivo → "Agregar al Dock").
- *   - Avisa en una pastilla pequeña cuando todo quedó guardado para usarse sin conexión,
- *     y cuando no hay internet ("Sin conexión: usando lo guardado").
+ *   - Sin internet se ve solo un puntito discreto en la esquina (con su texto para lectores de
+ *     pantalla). No hay avisos de "guardando" ni "listo": todo pasa en silencio.
+ *   - Lo pesado (lecturas de la semana, imágenes del Rosario, Biblia) solo se descarga en WiFi
+ *     (o en una computadora); con datos móviles o "Ahorro de datos", no se descarga nada.
  */
 import { useEffect, useState } from 'react';
 
@@ -16,6 +18,22 @@ type AvisoInstalar = Event & { prompt: () => Promise<void>; userChoice: Promise<
 
 const VERSION = process.env.NEXT_PUBLIC_VERSION || 'dev';
 const CLAVE_LISTO = 'sin_conexion_listo'; // versión que ya terminó de guardar todo
+
+type Conexion = EventTarget & { type?: string; saveData?: boolean };
+const conexion = () => (navigator as Navigator & { connection?: Conexion }).connection;
+
+/**
+ * ¿Se puede descargar el paquete sin gastar datos móviles?
+ *   - Chrome en Android dice el tipo de red: solo "wifi" o "ethernet".
+ *   - Safari y Chrome de escritorio no lo dicen: en una computadora sí (no usa datos móviles);
+ *     en un teléfono o tableta no se arriesga.
+ */
+function enWifi(): boolean {
+  const c = conexion();
+  if (c?.saveData) return false;
+  if (c?.type) return c.type === 'wifi' || c.type === 'ethernet';
+  return !window.matchMedia('(pointer: coarse)').matches;
+}
 const CLAVE_NO_INSTALAR = 'instalar_descartado'; // fecha en que se cerró el aviso de instalar
 const DIAS_SIN_INSISTIR = 30;
 
@@ -24,44 +42,41 @@ export default function AppSinConexion() {
   const [mostrarInstalar, setMostrarInstalar] = useState(false);
   const [instruccionesSafari, setInstruccionesSafari] = useState<null | 'ios' | 'mac'>(null);
   const [verPasosSafari, setVerPasosSafari] = useState(false);
-  const [estado, setEstado] = useState<null | { texto: string; listo?: boolean }>(null);
   const [enLinea, setEnLinea] = useState(true);
 
   // 1. Registrar el service worker y pedirle que guarde lo necesario
   useEffect(() => {
     if (!('serviceWorker' in navigator) || process.env.NODE_ENV !== 'production') return;
 
+    // En silencio: solo se recuerda que esta versión ya quedó guardada
     const alMensaje = (e: MessageEvent) => {
-      const m = e.data || {};
-      if (m.tipo === 'progreso' && m.etapa !== 'lecturas' && localStorage.getItem(CLAVE_LISTO) !== VERSION) {
-        const pct = Math.round((m.hechas / Math.max(1, m.total)) * 100);
-        const que = m.etapa === 'rosario' ? 'el Rosario' : 'la Biblia';
-        setEstado({ texto: `Guardando ${que} para usar sin internet… ${pct} %` });
-      }
-      if (m.tipo === 'listo') {
-        if (localStorage.getItem(CLAVE_LISTO) !== VERSION) {
-          setEstado({ texto: 'Listo: el sitio, las lecturas de la semana y la Biblia ya funcionan sin internet', listo: true });
-          setTimeout(() => setEstado(null), 6000);
-        }
-        localStorage.setItem(CLAVE_LISTO, VERSION);
-      }
+      if (e.data?.tipo === 'listo') localStorage.setItem(CLAVE_LISTO, VERSION);
     };
     navigator.serviceWorker.addEventListener('message', alMensaje);
+
+    // Pide al service worker el paquete solo en WiFi; si ahorita hay datos móviles,
+    // espera a que el teléfono cambie a WiFi (Chrome en Android avisa el cambio)
+    let sw: ServiceWorker | null = null;
+    const pedirPaquete = () => {
+      if (!sw || !navigator.onLine || !enWifi()) return;
+      const idioma = document.documentElement.lang?.startsWith('en') ? 'en' : 'es';
+      sw.postMessage({ tipo: 'preparar', idioma });
+    };
+    conexion()?.addEventListener?.('change', pedirPaquete);
 
     navigator.serviceWorker
       .register(`/sw.js?v=${VERSION}`, { scope: '/' })
       .then(() => navigator.serviceWorker.ready)
       .then((reg) => {
-        const sw = reg.active;
-        if (!sw || !navigator.onLine) return;
-        // Con "Ahorro de datos" solo se guardan las lecturas; el paquete grande, no
-        const ahorro = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-        const idioma = document.documentElement.lang?.startsWith('en') ? 'en' : 'es';
-        sw.postMessage(ahorro ? { tipo: 'lecturas' } : { tipo: 'preparar', idioma });
+        sw = reg.active;
+        pedirPaquete();
       })
       .catch((e) => console.warn('Service worker:', e));
 
-    return () => navigator.serviceWorker.removeEventListener('message', alMensaje);
+    return () => {
+      navigator.serviceWorker.removeEventListener('message', alMensaje);
+      conexion()?.removeEventListener?.('change', pedirPaquete);
+    };
   }, []);
 
   // 2. Conectado o no
@@ -125,8 +140,12 @@ export default function AppSinConexion() {
 
   return (
     <div className="app-sin-conexion" aria-live="polite">
-      {!enLinea && <p className="asc-pastilla asc-sin-red">Sin conexión: usando lo guardado</p>}
-      {estado && enLinea && <p className={`asc-pastilla${estado.listo ? ' asc-listo' : ''}`}>{estado.texto}</p>}
+      {/* Sin internet: un puntito en la esquina; el texto completo, para lectores de pantalla y al pasar el ratón */}
+      {!enLinea && (
+        <span className="asc-sin-red" role="status" title="Sin conexión: usando lo guardado">
+          <span className="asc-oculto">Sin conexión: usando lo guardado</span>
+        </span>
+      )}
 
       {mostrarInstalar && (avisoNativo || instruccionesSafari) && (
         <div className="asc-instalar" role="dialog" aria-label="Instalar la app">

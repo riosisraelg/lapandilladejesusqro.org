@@ -47,7 +47,10 @@ export default function Biblia({
   // Sin conexión: al leer la Biblia en un idioma, el service worker guarda ese idioma completo
   // (el español ya se guarda al abrir la app; ver src/components/AppSinConexion.tsx)
   useEffect(() => {
-    if (typeof navigator !== 'undefined' && navigator.serviceWorker?.controller && navigator.onLine) {
+    const c = (navigator as Navigator & { connection?: { type?: string; saveData?: boolean } }).connection;
+    // Solo en WiFi (o computadora): con datos móviles no se descarga la Biblia completa
+    const wifi = c?.type ? c.type === 'wifi' || c.type === 'ethernet' : !window.matchMedia('(pointer: coarse)').matches;
+    if (navigator.serviceWorker?.controller && navigator.onLine && wifi && !c?.saveData) {
       navigator.serviceWorker.controller.postMessage({ tipo: 'biblia', idioma });
     }
   }, [idioma]);
