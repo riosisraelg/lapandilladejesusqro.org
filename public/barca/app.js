@@ -411,11 +411,16 @@ function iniciarTravesia() {
   mover();
 }
 
-document.querySelectorAll("[data-anio]").forEach((n) => { n.textContent = new Date().getFullYear(); });
-iniciarMenu();
-iniciarProximo();
-iniciarSemana();
-iniciarRosario();
-iniciarCalendario();
-iniciarEscena();
-iniciarTravesia();
+window.PandillaApp = {
+  iniciar() {
+    document.querySelectorAll("[data-anio]").forEach((n) => { n.textContent = new Date().getFullYear(); });
+    iniciarMenu();
+    iniciarProximo();
+    iniciarSemana();
+    iniciarRosario();
+    iniciarCalendario();
+    iniciarEscena();
+    iniciarTravesia();
+  },
+};
+if (!window.HERO_MANUAL) window.PandillaApp.iniciar();

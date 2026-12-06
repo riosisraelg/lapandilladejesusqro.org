@@ -182,12 +182,16 @@ lapandilladejesusqro.org/
 │   ├── app/
 │   │   ├── api/
 │   │   │   └── mass-readings/route.ts   [Bilingual API Route Handler: delegates to SP1 & catholic-mass-readings]
-│   │   ├── LandingClient.tsx            [Mass Guide tabs, language toggle, force refresh]
+│   │   ├── page.tsx                     [Portada: PortadaBarca + recursos en modal (LandingClient)]
+│   │   ├── LandingClient.tsx            [Recursos en modal (?modal=…): Misa, Rosario, Cancionero, Confesión, Kerigma]
+│   │   ├── barca.css                    [Generado: estilos del diseño "La barca", acotados a .sitio-barca]
 │   │   ├── AppleMusicLyrics.tsx         [Kinetic lyrics viewer with .duet-right & .duet-left alignment]
 │   │   ├── massResponses.ts             [Canonical GIRM sequential injection engine]
 │   │   └── global.css                   [Monolithic CSS: 100dvh viewport, safe flexbox, duet typography]
 │   ├── components/
-│   │   └── GlobalModal.tsx              [React portal container with SSR hydration gate]
+│   │   ├── ModalPantalla.tsx            [Modal a pantalla completa, el mismo para todos los recursos]
+│   │   ├── PortadaBarca.tsx             [Portada "La barca": hero del día en Querétaro + barcas]
+│   │   └── portadaHtml.ts               [Generado: HTML de la portada (python3 rework/d/publicar.py --next)]
 │   └── data/
 │       └── liturgical_catalog_guadalupe.json [Curated bilingual Mass catalog from Subproject 2]
 │

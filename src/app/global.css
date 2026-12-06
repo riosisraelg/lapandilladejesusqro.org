@@ -5365,3 +5365,129 @@ body.modal-open [data-tooltip]::after {
   background: var(--gold);
   color: #fff;
 }
+
+/* ==========================================================================
+   MODAL A PANTALLA COMPLETA (ModalPantalla): el mismo para todos los recursos
+   Barra café como el encabezado del sitio; sin huecos arriba ni esquinas.
+   ========================================================================== */
+.modal-pantalla {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  background: var(--cream);
+  color: var(--text-dark);
+  overscroll-behavior: contain;
+  animation: modalPantallaEntra 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.modal-pantalla.cerrando { animation: modalPantallaSale 0.26s ease both; }
+.modal-pantalla.oscuro { background: #120d09; color: #fff; }
+
+@keyframes modalPantallaEntra {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes modalPantallaSale {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(24px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .modal-pantalla, .modal-pantalla.cerrando { animation: none; }
+}
+
+.modal-pantalla-barra {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 60px;
+  padding: calc(env(safe-area-inset-top) + 0.5rem) max(1rem, env(safe-area-inset-right)) 0.5rem max(1.25rem, env(safe-area-inset-left));
+  background: #2d1d13;
+  color: #f1efea;
+  border-bottom: 1px solid rgba(210, 168, 106, 0.25);
+  position: relative;
+  z-index: 60;
+}
+.modal-pantalla-titulos { flex: 1; min-width: 0; }
+.modal-pantalla-titulo {
+  margin: 0;
+  font-family: var(--fuente-display), "Josefin Sans", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 1.12rem;
+  line-height: 1.2;
+  color: #f1efea;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.modal-pantalla-subtitulo {
+  margin: 2px 0 0;
+  font-size: 0.82rem;
+  color: #e2c08a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.modal-pantalla-acciones { display: flex; align-items: center; gap: 0.5rem; flex: none; }
+/* Las acciones de cada recurso (idioma, contador…) vienen apiladas; en la barra van en fila */
+.modal-pantalla-acciones > div { flex-direction: row !important; align-items: center !important; margin: 0 !important; }
+.modal-pantalla-cerrar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid rgba(241, 239, 234, 0.28);
+  background: rgba(241, 239, 234, 0.1);
+  color: #f1efea;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+.modal-pantalla-cerrar:hover { background: rgba(241, 239, 234, 0.2); }
+.modal-pantalla-cerrar:active { transform: scale(0.94); }
+.modal-pantalla-cerrar:focus-visible { outline: 3px solid #d2a86a; outline-offset: 2px; }
+
+.modal-pantalla-cuerpo {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* El contenido de cada recurso llena la pantalla (sus estilos viejos lo hacían tarjeta flotante) */
+.modal-pantalla .recursos-modal-card,
+.modal-pantalla .recursos-modal-card.modal-large,
+.modal-pantalla .recursos-modal-card.deck-modal-layout,
+.modal-pantalla .recursos-modal-card.confesion-modal-layout,
+.modal-pantalla .recursos-modal-card.apple-music-mode {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 880px !important;
+  height: auto !important;
+  min-height: 0;
+  max-height: none !important;
+  margin: 0 auto !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  animation: none !important;
+  background: transparent;
+}
+/* Los que manejan su propio desplazamiento interno ocupan el alto exacto */
+.modal-pantalla .recursos-modal-card.deck-modal-layout,
+.modal-pantalla .recursos-modal-card.confesion-modal-layout,
+.modal-pantalla .recursos-modal-card.apple-music-mode { height: 100% !important; }
+/* Las letras (fondo oscuro animado) ocupan todo el ancho */
+.modal-pantalla .recursos-modal-card.apple-music-mode { max-width: none !important; }
+/* El encabezado propio de las letras queda debajo de la barra, sin su degradado encima */
+.modal-pantalla .lyric-header { position: relative; background: none; }

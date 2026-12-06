@@ -5,7 +5,10 @@
 (function () {
   "use strict";
 
-  const hero = document.querySelector(".hero-dia");
+// Se puede iniciar y detener (la portada en Next lo monta y desmonta al navegar).
+// Devuelve una función que detiene la animación, los observadores y libera WebGL.
+function iniciar(hero) {
+  if (!hero || hero.__detenerHero) return hero && hero.__detenerHero;
   const lienzo = hero.querySelector(".hero-lienzo");
   const contenido = hero.querySelector(".hero-contenido");
   const reloj = document.querySelector(".reloj");
@@ -74,14 +77,25 @@
   }
 
   // ── Medidas ───────────────────────────────────────
-  let W = 0, H = 0, dpr = 1, esc = 1, xa = 0, xb = 1600, vTop = 0;
-  const pantallaY = (y) => H - (1000 - y) * esc;
+  // desp: cuánto se baja la escena (en unidades de escena). En pantallas angostas el texto ocupa
+  // casi todo el ancho, así que la sierra y la ciudad bajan para quedar debajo de los botones.
+  let W = 0, H = 0, dpr = 1, esc = 1, xa = 0, xb = 1600, vTop = 0, desp = 0, fondoTexto = 0;
+  const pantallaY = (y) => H - (1000 - desp - y) * esc;
+  const escenaY = (sy) => 1000 - desp - (H - sy) / esc;
   function medir() {
     const r = hero.getBoundingClientRect();
     W = r.width; H = r.height;
     dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     esc = Math.max(H / ESCENA_ALTO, W / 2400);
-    xa = 800 - W / 2 / esc; xb = 800 + W / 2 / esc; vTop = 1000 - H / esc;
+    xa = 800 - W / 2 / esc; xb = 800 + W / 2 / esc;
+    fondoTexto = contenido ? contenido.getBoundingClientRect().bottom - r.top : 0;
+    desp = 0;
+    if (W < 900 && contenido) {
+      const horizonte = pantallaY(520);
+      const objetivo = Math.min(H - 250, Math.max(horizonte, fondoTexto + 28));
+      desp = Math.max(0, Math.min(260, (objetivo - horizonte) / esc));
+    }
+    vTop = 1000 - desp - H / esc;
     lienzo.width = Math.round(W * dpr); lienzo.height = Math.round(H * dpr);
   }
 
@@ -90,7 +104,10 @@
     // En escritorio el texto va a la izquierda: el sol y la luna cruzan la parte derecha del cielo
     const ancho = xb - xa, ini = W > 900 ? 0.6 : 0.08, fin = 0.94;
     const x = xa + ancho * (ini + (fin - ini) * p);
-    const yH = 560, yTop = Math.max(vTop, 0) + (520 - Math.max(vTop, 0)) * 0.08;
+    let yTop = Math.max(vTop, 0) + (520 - Math.max(vTop, 0)) * 0.08;
+    // En pantallas angostas el sol y la luna no suben más allá de los botones (no pasan detrás del texto)
+    if (W <= 900 && fondoTexto) yTop = Math.max(yTop, Math.min(470, escenaY(fondoTexto + 40)));
+    const yH = 560;
     const s = Math.sin(Math.PI * p);
     const y = yH - Math.sign(s) * Math.pow(Math.abs(s), 0.8) * (yH - yTop);
     return [x, y];
@@ -102,7 +119,7 @@
 
   const FRAG = `#version 300 es
   precision highp float;
-  uniform vec2 uRes; uniform float uEsc; uniform float uT;
+  uniform vec2 uRes; uniform float uEsc; uniform float uT; uniform float uDesp;
   uniform vec3 uSol, uLuna;
   uniform vec3 uAlto, uMedio, uHoriz, uSolCol, uNube, uAcento, uTinte;
   uniform float uNoche, uEstrellas;
@@ -187,7 +204,7 @@
 
   void main(){
     vec2 fc = gl_FragCoord.xy;
-    vec2 p = vec2((fc.x - uRes.x * .5) / uEsc + 800., 1000. - fc.y / uEsc);
+    vec2 p = vec2((fc.x - uRes.x * .5) / uEsc + 800., 1000. - uDesp - fc.y / uEsc);
     float b = pincel(p);
 
     // de adelante hacia atrás: si una capa ya tapa todo, no se pinta el cielo
@@ -251,7 +268,7 @@
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
     gl.useProgram(prog);
     gl.bindVertexArray(gl.createVertexArray());
-    for (const n of ["uRes", "uEsc", "uT", "uSol", "uLuna", "uAlto", "uMedio", "uHoriz", "uSolCol", "uNube", "uAcento", "uTinte", "uNoche", "uEstrellas", "uMont", "uCiudad", "uLuces", "uCerro", "uFrente"]) {
+    for (const n of ["uRes", "uEsc", "uT", "uDesp", "uSol", "uLuna", "uAlto", "uMedio", "uHoriz", "uSolCol", "uNube", "uAcento", "uTinte", "uNoche", "uEstrellas", "uMont", "uCiudad", "uLuces", "uCerro", "uFrente"]) {
       U[n] = gl.getUniformLocation(prog, n);
     }
     return true;
@@ -345,6 +362,7 @@
     const lunaZ = pn > 0 && pn < 1 ? Math.min(1, Math.min(pn, 1 - pn) * 12) : 0;
     gl.uniform2f(U.uRes, lienzo.width, lienzo.height);
     gl.uniform1f(U.uEsc, esc * dpr);
+    gl.uniform1f(U.uDesp, desp);
     gl.uniform1f(U.uT, t);
     gl.uniform3f(U.uSol, sx, sy, solZ);
     gl.uniform3f(U.uLuna, lx, ly, lunaZ);
@@ -380,10 +398,13 @@
 
   // ── Bucle ─────────────────────────────────────────
   let visible = true, ultimoGL = -1e9, t0 = performance.now();
-  new IntersectionObserver((e) => { visible = e[0].isIntersecting; }).observe(hero);
+  const obsVisible = new IntersectionObserver((e) => { visible = e[0].isIntersecting; });
+  obsVisible.observe(hero);
+  let idCuadro = 0, vivo = true;
 
   function cuadro(ahora) {
-    requestAnimationFrame(cuadro);
+    if (!vivo) return;
+    idCuadro = requestAnimationFrame(cuadro);
     if (!visible) return;
     const t = reducido ? 0 : (ahora - t0) / 1000;
     const h = horaActual(ahora);
@@ -437,7 +458,28 @@
   prepararPaisaje();
   if (estado.modo === "demo") estado.inicioDemo = performance.now();
   let espera;
-  new ResizeObserver(() => { clearTimeout(espera); espera = setTimeout(alCambiarTamano, 120); }).observe(hero);
+  const obsTam = new ResizeObserver(() => { clearTimeout(espera); espera = setTimeout(alCambiarTamano, 120); });
+  obsTam.observe(hero);
   hero.classList.add("lista");
-  requestAnimationFrame(cuadro);
+  // el alto del texto cambia cuando cargan las fuentes
+  if (document.fonts) document.fonts.ready.then(() => { if (vivo) alCambiarTamano(); });
+  idCuadro = requestAnimationFrame(cuadro);
+
+  function detener() {
+    vivo = false;
+    cancelAnimationFrame(idCuadro);
+    clearTimeout(espera);
+    obsVisible.disconnect();
+    obsTam.disconnect();
+    if (gl) { const ext = gl.getExtension("WEBGL_lose_context"); if (ext) ext.loseContext(); gl = null; }
+    hero.classList.remove("lista");
+    delete hero.__detenerHero;
+  }
+  hero.__detenerHero = detener;
+  return detener;
+}
+
+  window.HeroDia = { iniciar };
+  // En las páginas estáticas arranca solo; en Next lo inicia la portada (window.HERO_MANUAL)
+  if (!window.HERO_MANUAL) iniciar(document.querySelector(".hero-dia"));
 })();

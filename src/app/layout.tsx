@@ -1,5 +1,10 @@
 import './global.css';
 import { Analytics } from "@vercel/analytics/next";
+import { Josefin_Sans, Literata } from 'next/font/google';
+
+// Tipografías del diseño "La barca" (portada y modales)
+const display = Josefin_Sans({ subsets: ['latin'], weight: ['300', '400', '600', '700'], variable: '--fuente-display', display: 'swap' });
+const lectura = Literata({ subsets: ['latin'], weight: ['400', '600'], variable: '--fuente-lectura', display: 'swap' });
 
 export const metadata = {
   title: 'La Pandilla de Jesús - Grupo Juvenil Católico · Parroquia de La Sagrada Familia',
@@ -33,7 +38,7 @@ export const viewport = {
   width: 'device-width',
   initialScale: 1,
   maximumScale: 5,
-  themeColor: '#ffffff',
+  themeColor: '#2d1d13',
 };
 
 export default function RootLayout({
@@ -83,7 +88,7 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="es">
+    <html lang="es" className={`${display.variable} ${lectura.variable}`}>
       <head>
         <script
           type="application/ld+json"

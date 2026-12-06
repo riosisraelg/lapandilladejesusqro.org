@@ -2266,15 +2266,21 @@ runner.test('R8.18 - Kinetic line stream generator getCanonicalMassLines produce
 // ----------------------------------------------------------------------------
 runner.setRequirement('R8.3: Direct Access & Auto-Fetch Subsystem');
 
-runner.test('R8.19 - Direct Access button in LandingClient.tsx routes directly to Section 1 (Ritos Iniciales, index 0)', () => {
+// La portada es PortadaBarca (HTML generado desde rework/ en src/components/portadaHtml.ts);
+// el acceso directo a la misa es un enlace a ?modal=… que LandingClient abre sin recargar.
+runner.test('R8.19 - Direct Access link on the homepage opens the Mass guide starting at Section 1 (Ritos Iniciales, index 0)', () => {
+  const portada = readFileSync(resolve(ROOT_DIR, 'src/components/portadaHtml.ts'), 'utf8');
   const landingCode = readFileSync(resolve(ROOT_DIR, 'src/app/LandingClient.tsx'), 'utf8');
-  assert.ok(landingCode.includes("setActiveMisaSectionIdx(0)"), 'Must reset section index to 0');
+  assert.ok(portada.includes('/?modal=guia_misa_interactiva&seccion=rito-de-entrada'), 'Homepage must link directly to the interactive Mass guide');
+  assert.ok(/useState\(0\)[^\n]*|const \[activeMisaSectionIdx, setActiveMisaSectionIdx\] = useState\(0\)/.test(landingCode), 'Mass section index must start at 0');
   assert.ok(landingCode.includes("setActiveGuiaTab('lecturas')") || landingCode.includes("setActiveGuiaTab('respuestas')"), 'Must activate Mass Guide tab');
 });
 
-runner.test('R8.20 - Direct Access "Seguir la Misa" button routes with interactive guide or mass guide', () => {
+runner.test('R8.20 - Direct Access "Seguir la misa" link routes to the interactive guide or mass guide', () => {
+  const portada = readFileSync(resolve(ROOT_DIR, 'src/components/portadaHtml.ts'), 'utf8');
   const landingCode = readFileSync(resolve(ROOT_DIR, 'src/app/LandingClient.tsx'), 'utf8');
-  assert.ok(landingCode.includes("btn-seguir-misa"), 'Must declare btn-seguir-misa');
+  assert.ok(portada.includes('Seguir la misa'), 'Homepage must declare the "Seguir la misa" access');
+  assert.ok(landingCode.includes("modal === 'guia_misa_interactiva'"), 'LandingClient must open the guide from ?modal=guia_misa_interactiva');
   assert.ok(landingCode.includes("setModalUrl('guia_misa_interactiva'") || landingCode.includes("setModalUrl('guia'"), 'Must update URL to guia modal');
 });
 

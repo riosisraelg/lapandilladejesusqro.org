@@ -1,0 +1,1004 @@
+/* Generado por rework/d/publicar.py --next. No editar a mano: el original vive en rework/. */
+.sitio-barca {
+  
+  --papel: #f1efea;
+  --tinta: #161412;
+  --tinta-suave: #5c4a3d;
+  --casco: #724629;
+  --casco-hondo: #2d1d13;
+  --casco-claro: #8d613c;
+  --cruz: #704425;
+  --madera: #61381d;
+  --triplay: #e8dfd1;
+  --triplay-borde: #d5c3a8;
+  --oro: #d2a86a;
+  --oro-claro: #e2c08a;
+  --oro-fuerte: #a4702e;
+  --oro-texto: #84561d;
+  --whatsapp: #1f7a4d;
+
+  --display: "Josefin Sans", "Avenir Next", system-ui, sans-serif;
+  --lectura: "Literata", Georgia, serif;
+
+  --gutter: clamp(16px, 4vw, 40px);
+  --ancho: 1160px;
+  --radio-grande: 22px;
+  --radio: 12px;
+  --radio-chico: 8px;
+}
+.sitio-barca *, .sitio-barca *::before, .sitio-barca *::after { box-sizing: border-box; }
+.sitio-barca * { margin: 0; }
+.sitio-barca {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  scroll-padding-top: 84px;
+}
+.sitio-barca {
+  font-family: var(--lectura);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  color: var(--tinta);
+  background: var(--papel);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+.sitio-barca img, .sitio-barca svg { display: block; max-width: 100%; }
+.sitio-barca a { color: inherit; }
+.sitio-barca button { font: inherit; color: inherit; }
+.sitio-barca h1, .sitio-barca h2, .sitio-barca h3, .sitio-barca h4 {
+  font-family: var(--display);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+}
+.sitio-barca :focus-visible {
+  outline: 3px solid var(--oro);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.sitio-barca .saltar {
+  position: absolute;
+  left: 16px;
+  top: -60px;
+  z-index: 200;
+  background: var(--oro);
+  color: var(--casco-hondo);
+  padding: 10px 16px;
+  border-radius: var(--radio-chico);
+  font-family: var(--display);
+  font-weight: 700;
+  text-decoration: none;
+}
+.sitio-barca .saltar:focus { top: 12px; }
+.sitio-barca .contenedor {
+  width: 100%;
+  max-width: var(--ancho);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.sitio-barca .boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.sitio-barca .boton svg { width: 18px; height: 18px; flex: none; }
+.sitio-barca .boton-oro { background: var(--oro); color: var(--casco-hondo); }
+.sitio-barca .boton-oro:hover { background: var(--oro-claro); }
+.sitio-barca .boton-whatsapp { background: var(--whatsapp); color: #fff; }
+.sitio-barca .boton-whatsapp:hover { background: #18663f; }
+.sitio-barca .boton-linea { border-color: currentColor; background: transparent; }
+.sitio-barca .boton-linea:hover { background: rgba(114, 70, 41, 0.08); }
+.sitio-barca .lugar .boton-linea:hover, .sitio-barca .invitacion .boton-linea:hover { background: rgba(255, 255, 255, 0.08); }
+.sitio-barca .boton-claro { background: var(--papel); color: var(--casco); }
+.sitio-barca .boton-claro:hover { background: #fff; }
+.sitio-barca .boton-casco { background: var(--casco); color: var(--papel); }
+.sitio-barca .boton-casco:hover { background: var(--casco-claro); }
+.sitio-barca .encabezado {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--casco-hondo);
+  color: var(--papel);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.sitio-barca .encabezado-fila {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-height: 68px;
+}
+.sitio-barca .marca {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  margin-right: auto;
+}
+.sitio-barca .marca img {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  object-fit: cover;
+  background: #fff;
+}
+.sitio-barca .marca-nombre {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.15rem;
+  line-height: 1.1;
+}
+.sitio-barca .marca-lugar {
+  display: block;
+  font-family: var(--display);
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--triplay-borde);
+}
+.sitio-barca .nav-enlaces {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  list-style: none;
+  padding: 0;
+}
+.sitio-barca .nav-enlaces a {
+  display: block;
+  padding: 10px 14px;
+  border-radius: var(--radio-chico);
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 0.98rem;
+  text-decoration: none;
+  color: var(--triplay);
+}
+.sitio-barca .nav-enlaces a:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
+.sitio-barca .nav-enlaces a[aria-current="page"] { color: var(--oro-claro); }
+.sitio-barca .encabezado .boton { min-height: 42px; padding: 0 18px; font-size: 0.95rem; }
+.sitio-barca .menu-boton {
+  display: none;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: var(--radio-chico);
+  background: transparent;
+  cursor: pointer;
+  place-items: center;
+}
+.sitio-barca .menu-boton span, .sitio-barca .menu-boton span::before, .sitio-barca .menu-boton span::after {
+  display: block;
+  width: 22px;
+  height: 2px;
+  background: var(--papel);
+  border-radius: 2px;
+  position: relative;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+.sitio-barca .menu-boton span::before, .sitio-barca .menu-boton span::after { content: ""; position: absolute; left: 0; }
+.sitio-barca .menu-boton span::before { top: -7px; }
+.sitio-barca .menu-boton span::after { top: 7px; }
+.sitio-barca .menu-boton[aria-expanded="true"] span { background: transparent; }
+.sitio-barca .menu-boton[aria-expanded="true"] span::before { transform: translateY(7px) rotate(45deg); }
+.sitio-barca .menu-boton[aria-expanded="true"] span::after { transform: translateY(-7px) rotate(-45deg); }
+.sitio-barca .menu-movil {
+  display: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 12px var(--gutter) 24px;
+}
+.sitio-barca .menu-movil ul { list-style: none; padding: 0; }
+.sitio-barca .menu-movil li a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 1.15rem;
+  text-decoration: none;
+}
+.sitio-barca .menu-movil li a small {
+  font-family: var(--lectura);
+  font-weight: 400;
+  font-size: 0.85rem;
+  color: var(--triplay-borde);
+}
+.sitio-barca .menu-movil .boton { width: 100%; margin-top: 20px; min-height: 52px; }
+@media (max-width: 860px) {
+.sitio-barca .nav-enlaces, .sitio-barca .encabezado .boton-whatsapp-nav { display: none; }
+.sitio-barca .menu-boton { display: grid; }
+.sitio-barca .encabezado.abierto .menu-movil { display: block; }
+}
+.sitio-barca .hero {
+  position: relative;
+  background: var(--papel);
+  color: var(--tinta);
+  padding-top: clamp(40px, 7vw, 88px);
+  overflow: hidden;
+}
+.sitio-barca .hero-rejilla {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: clamp(32px, 5vw, 72px);
+  align-items: end;
+  position: relative;
+  z-index: 2;
+}
+.sitio-barca .hero h1 {
+  font-size: clamp(2.6rem, 7.2vw, 5.4rem);
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+  max-width: 11ch;
+}
+.sitio-barca .hero h1 .linea-oro { color: var(--oro-fuerte); display: block; }
+.sitio-barca .hero-texto {
+  margin-top: 24px;
+  max-width: 34em;
+  font-size: 1.15rem;
+  color: var(--tinta-suave);
+}
+.sitio-barca .hero-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+}
+.sitio-barca .proximo {
+  background: var(--casco);
+  color: var(--papel);
+  border-radius: var(--radio-grande);
+  padding: 28px;
+  box-shadow: 0 30px 50px -30px rgba(45, 29, 19, 0.7);
+  position: relative;
+}
+.sitio-barca .proximo::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 8px;
+  border-radius: var(--radio-grande) var(--radio-grande) 0 0;
+  background: repeating-linear-gradient(90deg, var(--casco-claro) 0 28px, var(--casco-hondo) 28px 46px, var(--casco-claro) 46px 74px);
+}
+.sitio-barca .proximo h2 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--triplay);
+}
+.sitio-barca .proximo-fecha {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-top: 14px;
+}
+.sitio-barca .proximo-dia {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 4.2rem;
+  line-height: 0.85;
+  color: var(--oro);
+}
+.sitio-barca .proximo-mes {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 1.1rem;
+  line-height: 1.2;
+}
+.sitio-barca .proximo-mes span { display: block; color: var(--oro-claro); }
+.sitio-barca .proximo-titulo {
+  margin-top: 18px;
+  font-family: var(--display);
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.sitio-barca .proximo-detalle { margin-top: 6px; color: var(--triplay); font-size: 0.98rem; }
+.sitio-barca .proximo-despues {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px dashed rgba(232, 223, 209, 0.35);
+  font-size: 0.95rem;
+  color: var(--triplay);
+}
+.sitio-barca .proximo-despues ul { list-style: none; padding: 0; display: grid; gap: 6px; margin-top: 6px; }
+.sitio-barca .proximo-despues li { display: flex; justify-content: space-between; gap: 12px; }
+.sitio-barca .proximo-despues li b { font-family: var(--display); font-weight: 600; color: var(--papel); }
+.sitio-barca .horizonte {
+  position: relative;
+  margin-top: clamp(24px, 4vw, 48px);
+  height: clamp(150px, 19vw, 250px);
+  z-index: 1;
+}
+.sitio-barca .horizonte svg { position: absolute; inset: auto 0 0 0; width: 100%; height: 100%; }
+.sitio-barca .ola { fill: none; stroke-linecap: round; }
+.sitio-barca .ola-1 { stroke: var(--casco-claro); stroke-width: 2.5; }
+.sitio-barca .ola-2 { stroke: rgba(141, 97, 60, 0.45); stroke-width: 2; }
+.sitio-barca .ola-3 { stroke: rgba(141, 97, 60, 0.22); stroke-width: 2; }
+.sitio-barca .agua-relleno { fill: var(--triplay); }
+.sitio-barca .barca { transform-box: fill-box; transform-origin: 50% 100%; }
+@media (prefers-reduced-motion: no-preference) {
+.sitio-barca .barca { animation: mecer 6s ease-in-out infinite; }
+.sitio-barca .deriva-1 { animation: deriva 14s linear infinite; }
+.sitio-barca .deriva-2 { animation: deriva 22s linear infinite reverse; }
+.sitio-barca .deriva-3 { animation: deriva 30s linear infinite; }
+}
+@keyframes mecer {
+  0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+  50% { transform: translateY(4px) rotate(1.5deg); }
+}
+@keyframes deriva {
+  from { transform: translateX(0); }
+  to { transform: translateX(-200px); }
+}
+@media (max-width: 860px) {
+.sitio-barca .hero-rejilla { grid-template-columns: 1fr; align-items: start; }
+.sitio-barca .hero-acciones .boton { flex: 1 1 220px; }
+}
+.sitio-barca .seccion { padding-block: clamp(56px, 8vw, 104px); }
+.sitio-barca .seccion-triplay { background: var(--triplay); }
+.sitio-barca .seccion h2 {
+  font-size: clamp(2rem, 4.4vw, 3.1rem);
+  max-width: 18ch;
+}
+.sitio-barca .seccion-intro {
+  margin-top: 14px;
+  max-width: 38em;
+  color: var(--tinta-suave);
+  font-size: 1.1rem;
+}
+.sitio-barca .horario-rejilla {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: clamp(32px, 5vw, 64px);
+  margin-top: 40px;
+}
+.sitio-barca .horario-lista { list-style: none; padding: 0; border-top: 2px solid var(--tinta); }
+.sitio-barca .horario-lista li {
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr);
+  gap: 20px;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--triplay-borde);
+}
+.sitio-barca .horario-cuando {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.05rem;
+  line-height: 1.25;
+}
+.sitio-barca .horario-cuando span {
+  display: block;
+  font-weight: 400;
+  color: var(--oro-texto);
+  font-size: 1.6rem;
+  margin-top: 2px;
+}
+.sitio-barca .horario-que h3 { font-size: 1.3rem; }
+.sitio-barca .horario-que p { margin-top: 6px; color: var(--tinta-suave); font-size: 1rem; }
+.sitio-barca .horario-que .consejo {
+  margin-top: 10px;
+  padding: 10px 14px;
+  background: var(--triplay);
+  border-left: 3px solid var(--oro);
+  border-radius: 0 var(--radio-chico) var(--radio-chico) 0;
+  color: var(--tinta);
+  font-size: 0.95rem;
+}
+.sitio-barca .lugar {
+  background: var(--casco);
+  color: var(--papel);
+  border-radius: var(--radio-grande);
+  padding: 28px;
+  align-self: start;
+}
+.sitio-barca .lugar h3 { font-size: 1.5rem; }
+.sitio-barca .lugar address { font-style: normal; margin-top: 10px; color: var(--triplay); }
+.sitio-barca .lugar-mapa {
+  margin: 20px 0;
+  height: 150px;
+  border-radius: var(--radio);
+  background: var(--casco-hondo);
+  position: relative;
+  overflow: hidden;
+}
+.sitio-barca .lugar-mapa svg { width: 100%; height: 100%; }
+.sitio-barca .lugar-acciones { display: grid; gap: 10px; }
+.sitio-barca .lugar-acciones .boton { width: 100%; }
+@media (max-width: 860px) {
+.sitio-barca .horario-rejilla { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+.sitio-barca .horario-lista li { grid-template-columns: 1fr; gap: 8px; }
+.sitio-barca .horario-cuando span { display: inline; margin-left: 8px; font-size: 1.05rem; }
+}
+.sitio-barca .semana-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: end;
+  gap: 16px 32px;
+}
+.sitio-barca .semana-lista {
+  list-style: none;
+  padding: 0;
+  margin-top: 32px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+.sitio-barca .evento {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 16px;
+  padding: 18px;
+  background: var(--papel);
+  border-radius: var(--radio);
+  border: 1px solid var(--triplay-borde);
+}
+.sitio-barca .evento-fecha {
+  text-align: center;
+  font-family: var(--display);
+  line-height: 1;
+  padding-top: 4px;
+}
+.sitio-barca .evento-fecha b { display: block; font-size: 2rem; color: var(--casco); }
+.sitio-barca .evento-fecha span { display: block; font-size: 0.85rem; color: var(--tinta-suave); margin-top: 4px; }
+.sitio-barca .evento.es-hoy { border-color: var(--oro); box-shadow: inset 4px 0 0 var(--oro); }
+.sitio-barca .evento h3 { font-size: 1.12rem; line-height: 1.2; }
+.sitio-barca .evento p { font-size: 0.92rem; color: var(--tinta-suave); margin-top: 4px; }
+.sitio-barca .etiqueta {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-family: var(--display);
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: var(--triplay);
+  color: var(--casco);
+}
+.sitio-barca .etiqueta[data-tipo="Misa"] { background: #f1e2c2; color: #6d4a10; }
+.sitio-barca .etiqueta[data-tipo="Formación"] { background: #e3d7c6; color: #4d3a2a; }
+.sitio-barca .etiqueta[data-tipo="Plática"] { background: #ead3c3; color: #7a3b1c; }
+.sitio-barca .etiqueta[data-tipo="Oración"] { background: #e1dfc8; color: #4a4a1f; }
+.sitio-barca .etiqueta[data-tipo="Retiro"] { background: #e9cfc6; color: #6b2f1c; }
+.sitio-barca .etiqueta[data-tipo="Colecta"] { background: #d9e3d2; color: #2f5a2a; }
+.sitio-barca .nota-fuente { margin-top: 16px; font-size: 0.9rem; color: var(--tinta-suave); }
+.sitio-barca .recursos-rejilla {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 40px;
+}
+.sitio-barca .recurso {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 22px;
+  border-radius: var(--radio);
+  background: var(--papel);
+  border: 1px solid var(--triplay-borde);
+  text-decoration: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.sitio-barca .recurso:hover { border-color: var(--casco); background: #fff; }
+.sitio-barca .recurso svg { width: 28px; height: 28px; color: var(--oro-texto); }
+.sitio-barca .recurso h3 { font-size: 1.25rem; margin-top: 6px; }
+.sitio-barca .recurso p { font-size: 0.95rem; color: var(--tinta-suave); }
+.sitio-barca .recurso-principal {
+  background: var(--casco);
+  color: var(--papel);
+  border-color: var(--casco);
+  padding: 28px;
+  min-height: 220px;
+}
+.sitio-barca .recurso-principal:hover { background: var(--casco-claro); border-color: var(--casco-claro); }
+.sitio-barca .recurso-principal svg { color: var(--oro-claro); width: 34px; height: 34px; }
+.sitio-barca .recurso-principal h3 { font-size: 1.7rem; }
+.sitio-barca .recurso-principal p { color: var(--triplay); font-size: 1rem; }
+.sitio-barca .recurso-hoy {
+  margin-top: auto;
+  padding-top: 14px;
+  font-family: var(--display);
+  font-weight: 600;
+  color: var(--oro-claro);
+}
+.sitio-barca .recursos-lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  column-gap: 32px;
+  margin-top: 20px;
+}
+.sitio-barca .recursos-lista .recurso {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  column-gap: 16px;
+  row-gap: 2px;
+  padding: 18px 4px;
+  border: 0;
+  border-top: 1px solid var(--triplay-borde);
+  border-radius: 0;
+  background: transparent;
+}
+.sitio-barca .recursos-lista .recurso:hover { background: rgba(255, 255, 255, 0.55); border-color: var(--triplay-borde); }
+.sitio-barca .recursos-lista .recurso svg { grid-row: span 2; margin-top: 2px; }
+.sitio-barca .recursos-lista .recurso h3 { margin-top: 0; font-size: 1.15rem; }
+@media (max-width: 720px) {
+.sitio-barca .recursos-rejilla { grid-template-columns: 1fr; }
+.sitio-barca .recurso-principal { grid-column: span 1; min-height: 0; }
+}
+.sitio-barca .somos-rejilla {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: clamp(32px, 6vw, 88px);
+  align-items: start;
+}
+.sitio-barca .somos-texto p { margin-top: 18px; max-width: 34em; }
+.sitio-barca .somos-cifras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px 28px;
+  margin-top: 32px;
+}
+.sitio-barca .somos-cifras div { font-family: var(--display); line-height: 1.1; }
+.sitio-barca .somos-cifras b { display: block; font-size: 2.6rem; color: var(--casco); }
+.sitio-barca .somos-cifras span { color: var(--tinta-suave); font-size: 0.95rem; }
+.sitio-barca .pilares { list-style: none; padding: 0; display: grid; gap: 0; }
+.sitio-barca .pilares li {
+  padding: 26px 0;
+  border-top: 1px solid var(--triplay-borde);
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 18px;
+}
+.sitio-barca .pilares li:last-child { border-bottom: 1px solid var(--triplay-borde); }
+.sitio-barca .pilares svg { width: 32px; height: 32px; color: var(--oro-texto); margin-top: 2px; }
+.sitio-barca .pilares h3 { font-size: 1.5rem; }
+.sitio-barca .pilares p { margin-top: 6px; color: var(--tinta-suave); }
+@media (max-width: 860px) {
+.sitio-barca .somos-rejilla { grid-template-columns: 1fr; }
+}
+.sitio-barca .versiculo {
+  background: var(--oro);
+  color: var(--casco-hondo);
+  text-align: center;
+  padding-block: clamp(64px, 9vw, 120px);
+}
+.sitio-barca .versiculo blockquote p {
+  font-family: var(--display);
+  font-weight: 300;
+  font-size: clamp(1.7rem, 4.2vw, 3rem);
+  line-height: 1.2;
+  max-width: 24ch;
+  margin-inline: auto;
+}
+.sitio-barca .versiculo cite {
+  display: block;
+  margin-top: 22px;
+  font-style: normal;
+  font-family: var(--display);
+  font-weight: 700;
+  color: var(--casco);
+}
+.sitio-barca .preguntas-rejilla {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
+  gap: clamp(32px, 5vw, 72px);
+}
+.sitio-barca .preguntas-lista { border-top: 2px solid var(--tinta); }
+.sitio-barca .preguntas-lista details { border-bottom: 1px solid var(--triplay-borde); }
+.sitio-barca .preguntas-lista summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 0;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 1.15rem;
+  line-height: 1.3;
+}
+.sitio-barca .preguntas-lista summary::-webkit-details-marker { display: none; }
+.sitio-barca .preguntas-lista summary::after {
+  content: "";
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-right: 2px solid var(--oro-texto);
+  border-bottom: 2px solid var(--oro-texto);
+  transform: rotate(45deg) translateY(-3px);
+  transition: transform 0.2s ease;
+}
+.sitio-barca .preguntas-lista details[open] summary::after { transform: rotate(-135deg) translateY(-3px); }
+.sitio-barca .preguntas-lista details p { padding: 0 0 22px; max-width: 40em; color: var(--tinta-suave); }
+.sitio-barca .preguntas-lista details a { color: var(--oro-texto); font-weight: 600; }
+@media (max-width: 860px) {
+.sitio-barca .preguntas-rejilla { grid-template-columns: 1fr; }
+}
+.sitio-barca .invitacion {
+  background: var(--casco);
+  color: var(--papel);
+  border-radius: var(--radio-grande);
+  padding: clamp(32px, 6vw, 64px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 32px;
+  align-items: center;
+}
+.sitio-barca .invitacion h2 { color: var(--papel); }
+.sitio-barca .invitacion p { color: var(--triplay); margin-top: 14px; max-width: 32em; }
+.sitio-barca .invitacion-acciones { display: grid; gap: 12px; }
+.sitio-barca .invitacion-acciones .boton { width: 100%; }
+.sitio-barca .donar {
+  margin-top: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px;
+  border-radius: var(--radio);
+  border: 1px dashed var(--triplay-borde);
+}
+.sitio-barca .donar p { color: var(--tinta-suave); }
+.sitio-barca .donar a { font-family: var(--display); font-weight: 700; color: var(--madera); }
+@media (max-width: 860px) {
+.sitio-barca .invitacion { grid-template-columns: 1fr; }
+}
+.sitio-barca .pie {
+  background: var(--casco-hondo);
+  color: var(--triplay);
+  padding-block: 56px 32px;
+  font-size: 0.95rem;
+}
+.sitio-barca .pie-rejilla {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr));
+  gap: 32px;
+}
+.sitio-barca .pie .marca-nombre { font-size: 1.4rem; color: var(--papel); }
+.sitio-barca .pie h3 { font-size: 1rem; color: var(--oro-claro); margin-bottom: 12px; }
+.sitio-barca .pie ul { list-style: none; padding: 0; display: grid; gap: 8px; }
+.sitio-barca .pie a { text-decoration: none; }
+.sitio-barca .pie a:hover { color: #fff; text-decoration: underline; }
+.sitio-barca .redes { display: flex; gap: 10px; margin-top: 18px; }
+.sitio-barca .redes a {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+.sitio-barca .redes a:hover { background: rgba(255, 255, 255, 0.08); }
+.sitio-barca .redes svg { width: 18px; height: 18px; }
+.sitio-barca .pie-legal {
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.85rem;
+  color: var(--triplay-borde);
+}
+@media (max-width: 720px) {
+.sitio-barca .pie-rejilla { grid-template-columns: 1fr 1fr; }
+.sitio-barca .pie-rejilla > :first-child { grid-column: 1 / -1; }
+}
+.sitio-barca .cabecera-pagina {
+  background: var(--papel);
+  color: var(--tinta);
+  padding-block: clamp(40px, 6vw, 72px) 0;
+}
+.sitio-barca .cabecera-pagina h1 { font-size: clamp(2.4rem, 6vw, 4.2rem); }
+.sitio-barca .cabecera-pagina p { margin-top: 12px; color: var(--tinta-suave); max-width: 36em; }
+.sitio-barca .cabecera-pagina .horizonte { height: clamp(130px, 14vw, 190px); margin-top: 0; }
+.sitio-barca .cal-rejilla {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 48px);
+  align-items: start;
+}
+.sitio-barca .cal-mes {
+  background: #fff;
+  border: 1px solid var(--triplay-borde);
+  border-radius: var(--radio-grande);
+  padding: 20px;
+}
+.sitio-barca .cal-control {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.sitio-barca .cal-control h2 { font-size: 1.6rem; text-transform: capitalize; }
+.sitio-barca .cal-flechas { display: flex; gap: 6px; }
+.sitio-barca .cal-flechas button, .sitio-barca .cal-hoy {
+  min-width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid var(--triplay-borde);
+  background: var(--papel);
+  cursor: pointer;
+  font-family: var(--display);
+  font-weight: 600;
+  padding: 0 14px;
+}
+.sitio-barca .cal-flechas button:hover, .sitio-barca .cal-hoy:hover { border-color: var(--casco); }
+.sitio-barca .cal-semana, .sitio-barca .cal-dias {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.sitio-barca .cal-semana span {
+  text-align: center;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: var(--tinta-suave);
+  padding-bottom: 8px;
+}
+.sitio-barca .cal-dia {
+  aspect-ratio: 1;
+  min-height: 44px;
+  border: 0;
+  border-radius: var(--radio-chico);
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 1rem;
+}
+.sitio-barca .cal-dia:hover { background: var(--triplay); }
+.sitio-barca .cal-dia.fuera { color: #b3a596; }
+.sitio-barca .cal-dia.hoy { box-shadow: inset 0 0 0 2px var(--oro); }
+.sitio-barca .cal-dia[aria-pressed="true"] { background: var(--casco); color: var(--papel); }
+.sitio-barca .cal-puntos { display: flex; gap: 3px; height: 6px; }
+.sitio-barca .cal-puntos i { width: 6px; height: 6px; border-radius: 50%; background: var(--oro); }
+.sitio-barca .cal-dia[aria-pressed="true"] .cal-puntos i { background: var(--oro-claro); }
+.sitio-barca .filtros { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.sitio-barca .filtro {
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--triplay-borde);
+  background: var(--papel);
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+.sitio-barca .filtro[aria-pressed="true"] { background: var(--tinta); color: var(--papel); border-color: var(--tinta); }
+.sitio-barca .agenda h2 { font-size: 1.5rem; margin-bottom: 14px; }
+.sitio-barca .agenda-lista { list-style: none; padding: 0; display: grid; gap: 12px; }
+.sitio-barca .agenda-lista .evento { background: #fff; }
+.sitio-barca .evento-acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.sitio-barca .evento-acciones a {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--casco);
+  text-underline-offset: 3px;
+}
+.sitio-barca .vacio {
+  padding: 24px;
+  border-radius: var(--radio);
+  border: 1px dashed var(--triplay-borde);
+  color: var(--tinta-suave);
+}
+.sitio-barca .vacio a { color: var(--oro-texto); font-weight: 600; }
+@media (max-width: 900px) {
+.sitio-barca .cal-rejilla { grid-template-columns: 1fr; }
+}
+@media (max-width: 420px) {
+.sitio-barca .cal-mes { padding: 12px; }
+.sitio-barca .cal-dia { font-size: 0.92rem; }
+}
+.sitio-barca .donaciones-rejilla {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: clamp(32px, 5vw, 64px);
+  align-items: start;
+}
+.sitio-barca .destinos { list-style: none; padding: 0; border-top: 2px solid var(--tinta); margin-top: 28px; }
+.sitio-barca .destinos li { padding: 20px 0; border-bottom: 1px solid var(--triplay-borde); }
+.sitio-barca .destinos h3 { font-size: 1.25rem; }
+.sitio-barca .destinos p { color: var(--tinta-suave); margin-top: 4px; }
+.sitio-barca .aviso {
+  background: var(--triplay);
+  border-radius: var(--radio-grande);
+  padding: 28px;
+}
+.sitio-barca .aviso h2 { font-size: 1.6rem; }
+.sitio-barca .aviso p { margin-top: 10px; color: var(--tinta-suave); }
+.sitio-barca .aviso .boton { width: 100%; margin-top: 20px; }
+@media (max-width: 860px) {
+.sitio-barca .donaciones-rejilla { grid-template-columns: 1fr; }
+}
+.sitio-barca .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.sitio-barca .pie-texto { margin-top: 8px; max-width: 30em; }
+.sitio-barca .aviso .boton-linea-casco { color: var(--casco); margin-top: 10px; }
+.sitio-barca .aviso .boton-linea-casco:hover { background: rgba(114, 70, 41, 0.08); }
+.sitio-barca .cierre { padding-bottom: clamp(56px, 8vw, 104px); }
+.sitio-barca .invitacion h2 { font-size: clamp(1.9rem, 4vw, 2.8rem); max-width: 16ch; }
+.sitio-barca .hero-dia {
+  --texto-hero: #4a3424;
+  --titulo-hero: #161412;
+  --oro-hero: #a4702e;
+  --t-tinta: #141110;
+  --t-oro: #a8722b;
+  --t-cafe: #5e3520;
+
+  position: relative;
+  isolation: isolate;
+  height: 100svh;
+  min-height: 600px;
+  max-height: 1200px;
+  overflow: hidden;
+  background: linear-gradient(#e9dcc0, #a9c6e3 55%, #8c8a52 70%, #56622f);
+}
+.sitio-barca .hero-lienzo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+.sitio-barca .hero-dia.lista .hero-lienzo { opacity: 1; }
+.sitio-barca .horizonte-hero {
+  height: clamp(150px, 15vw, 210px);
+  margin-top: calc(-1 * clamp(100px, 10vw, 140px));
+  z-index: 3;
+}
+.sitio-barca .seccion-nota { margin-top: 12px; color: var(--tinta-suave); }
+.sitio-barca .hero-contenido {
+  position: relative;
+  z-index: 2;
+  padding-top: clamp(48px, 12svh, 140px);
+}
+.sitio-barca .titulo { margin: 0; }
+.sitio-barca .titulo-letras {
+  display: block;
+  width: clamp(290px, 52vw, 680px);
+  height: auto;
+  overflow: visible;
+}
+.sitio-barca .titulo-letras g, .sitio-barca .titulo-letras path { transition: fill 0.6s linear, stroke 0.6s linear; }
+.sitio-barca .solo-lector {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.sitio-barca .lema {
+  margin-top: 20px;
+  max-width: 34em;
+  font-size: 1.15rem;
+  color: var(--texto-hero);
+  transition: color 0.6s linear;
+}
+.sitio-barca .hero-botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+}
+.sitio-barca .hero-botones .boton-linea { color: var(--titulo-hero); }
+@media (max-width: 640px) {
+.sitio-barca .hero-contenido { padding-top: 26px; }
+.sitio-barca .titulo-letras { width: min(84vw, 380px); }
+.sitio-barca .lema { margin-top: 12px; font-size: 1rem; line-height: 1.5; }
+.sitio-barca .hero-botones { gap: 8px; margin-top: 16px; flex-wrap: nowrap; }
+.sitio-barca .hero-botones .boton { flex: 1 1 auto; min-height: 44px; padding: 0 12px; gap: 6px; font-size: 0.92rem; white-space: nowrap; }
+.sitio-barca .hero-botones .boton svg { width: 16px; height: 16px; }
+}
+@media (max-width: 360px) {
+.sitio-barca .hero-botones { flex-wrap: wrap; }
+.sitio-barca .hero-botones .boton { flex: 1 1 100%; }
+}
+.sitio-barca .reloj {
+  position: fixed;
+  z-index: 10;
+  top: 12px;
+  right: 12px;
+  width: min(270px, calc(100vw - 24px));
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: rgba(22, 20, 18, 0.72);
+  color: #f1efea;
+  font-family: var(--display);
+  font-size: 0.85rem;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.sitio-barca .reloj summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  list-style: none;
+}
+.sitio-barca .reloj summary::-webkit-details-marker { display: none; }
+.sitio-barca .reloj-etiqueta { opacity: 0.7; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.sitio-barca .reloj output { font-weight: 700; font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+.sitio-barca .reloj-cuerpo { display: grid; gap: 8px; margin-top: 8px; }
+.sitio-barca .reloj input[type="range"] { width: 100%; accent-color: var(--oro); }
+.sitio-barca .reloj-botones { display: flex; gap: 6px; }
+.sitio-barca .reloj button {
+  flex: 1;
+  padding: 6px 8px;
+  border: 1px solid rgba(241, 239, 234, 0.35);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.sitio-barca .reloj button[aria-pressed="true"] { background: var(--oro); border-color: var(--oro); color: var(--casco-hondo); }
+.sitio-barca .reloj-nota { margin: 0; opacity: 0.7; font-size: 0.75rem; }
+.sitio-barca .hero-cuadricula {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 4;
+  pointer-events: none;
+  overflow: visible;
+}
+.sitio-barca .hero-cuadricula line { stroke: #ffe14d; }
+.sitio-barca .hero-cuadricula line.fina { stroke-width: 0.75; stroke-dasharray: 3 4; opacity: 0.7; }
+.sitio-barca .hero-cuadricula line.guia { stroke-width: 1.5; stroke-dasharray: 8 4; }
+.sitio-barca .hero-cuadricula text {
+  fill: #ffe14d;
+  font: 700 11px/1 var(--display);
+  paint-order: stroke;
+  stroke: rgba(0, 0, 0, 0.8);
+  stroke-width: 2.5px;
+}
+.sitio-barca .reloj-casilla { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; cursor: pointer; }
+.sitio-barca .reloj-casilla input { accent-color: var(--oro); }
+.sitio-barca .encabezado ~ main .hero-dia { height: calc(100svh - 68px); }
+.sitio-barca .proximo-banda { position: relative; z-index: 4; background: var(--triplay); padding-top: clamp(8px, 2vw, 24px); }
+.sitio-barca .proximo-despues li b { min-width: 0; }
+.sitio-barca .proximo-despues li span { flex: none; white-space: nowrap; }
+.sitio-barca .proximo-ancla { display: flex; justify-content: flex-end; }
+.sitio-barca .proximo-ancla .proximo { width: min(100%, 440px); }
+@media (max-width: 860px) {
+.sitio-barca .proximo-ancla { justify-content: stretch; }
+.sitio-barca .proximo-ancla .proximo { width: 100%; }
+}
+/* Fuentes del sitio (next/font): */
+.sitio-barca { --display: var(--fuente-display), "Avenir Next", system-ui, sans-serif; --lectura: var(--fuente-lectura), Georgia, serif; font-family: var(--lectura); }

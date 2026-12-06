@@ -140,6 +140,7 @@
   }
 
   function horizonte(svg) {
+    if (svg.__detenerBarcas) return svg.__detenerBarcas;
     const caja = svg.parentElement;
     const el = (tag, attrs) => {
       const n = document.createElementNS(NS, tag);
@@ -189,7 +190,7 @@
     }
 
     function dibujar(t) {
-      const cierre = ` L${W + 600} ${H + 40} L-600 ${H + 40} Z`;
+      const cierre = ` L${W + 600} ${H + 2} L-600 ${H + 2} Z`;
       for (const k of [1, 2, 3]) {
         const o = OLAS[k];
         const d = onda(yOla - o.arriba * e, o.seg * e, o.amp * e, o.deriva * e * t, W);
@@ -210,18 +211,41 @@
     medir();
     crearFlota();
     dibujar(0);
-    new ResizeObserver(() => { medir(); dibujar(0); }).observe(caja);
+    const obsTam = new ResizeObserver(() => { medir(); dibujar(0); });
+    obsTam.observe(caja);
 
-    if (reducido) return;
-    let visible = true;
-    new IntersectionObserver((en) => { visible = en[0].isIntersecting; }).observe(caja);
-    const t0 = performance.now();
-    (function cuadro(ahora) {
-      requestAnimationFrame(cuadro);
-      if (visible) dibujar((ahora - t0) / 1000);
-    })(t0);
+    let idCuadro = 0, vivo = true, obsVisible = null;
+    if (!reducido) {
+      let visible = true;
+      obsVisible = new IntersectionObserver((en) => { visible = en[0].isIntersecting; });
+      obsVisible.observe(caja);
+      const t0 = performance.now();
+      (function cuadro(ahora) {
+        if (!vivo) return;
+        idCuadro = requestAnimationFrame(cuadro);
+        if (visible) dibujar((ahora - t0) / 1000);
+      })(t0);
+    }
+
+    function detener() {
+      vivo = false;
+      cancelAnimationFrame(idCuadro);
+      obsTam.disconnect();
+      if (obsVisible) obsVisible.disconnect();
+      svg.replaceChildren();
+      delete svg.__detenerBarcas;
+    }
+    svg.__detenerBarcas = detener;
+    return detener;
   }
 
-  ponerDefs();
-  document.querySelectorAll("svg.horizonte-barcas").forEach(horizonte);
+  // Se puede iniciar y detener (la portada en Next lo monta y desmonta al navegar)
+  window.Barcas = {
+    iniciar(svg) { ponerDefs(); return horizonte(svg); },
+  };
+  // En las páginas estáticas arranca solo; en Next lo inicia la portada (window.HERO_MANUAL)
+  if (!window.HERO_MANUAL) {
+    ponerDefs();
+    document.querySelectorAll("svg.horizonte-barcas").forEach(horizonte);
+  }
 })();

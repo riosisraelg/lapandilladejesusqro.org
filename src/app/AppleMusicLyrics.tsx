@@ -16,6 +16,8 @@ interface AppleMusicLyricsProps {
   onNext?: () => void;
   onPrev?: () => void;
   langToggle?: React.ReactNode;
+  /** Dentro de ModalPantalla: el botón de cerrar lo pone la barra del modal. */
+  sinCerrar?: boolean;
   
   // UX Improvements
   className?: string;
@@ -193,6 +195,7 @@ export default function AppleMusicLyrics({
   onNext,
   onPrev,
   langToggle,
+  sinCerrar = false,
   className = '',
   style = {},
   onTouchStart,
@@ -315,15 +318,17 @@ export default function AppleMusicLyrics({
               )}
             </div>
           )}
-          <button 
-            type="button"
-            className="apple-music-close-btn" 
-            onClick={onClose}
-            aria-label="Cerrar letras"
-            title="Cerrar"
-          >
-            ✕
-          </button>
+          {!sinCerrar && (
+            <button 
+              type="button"
+              className="apple-music-close-btn" 
+              onClick={onClose}
+              aria-label="Cerrar letras"
+              title="Cerrar"
+            >
+              ✕
+            </button>
+          )}
         </div>
       </div>
 

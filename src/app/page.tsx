@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import LandingClient from './LandingClient';
+import PortadaBarca from '../components/PortadaBarca';
 
 export const metadata = {
   title: 'La Pandilla de Jesús - Grupo Juvenil Católico · Querétaro',
@@ -11,8 +12,12 @@ export const metadata = {
 
 export default function Page() {
   return (
-    <Suspense fallback={null}>
-      <LandingClient />
-    </Suspense>
+    <>
+      {/* La portada se renderiza en el servidor (buscadores); los recursos en modal dependen de ?modal= */}
+      <PortadaBarca />
+      <Suspense fallback={null}>
+        <LandingClient />
+      </Suspense>
+    </>
   );
 }

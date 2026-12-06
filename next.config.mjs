@@ -2,10 +2,12 @@
 const nextConfig = {
   reactStrictMode: true,
   serverExternalPackages: ['catholic-mass-readings', 'spanish-mass-readings', 'impit'],
-  // Rediseño "La barca" (sitio estático en public/rework/): /rework lleva a su portada,
-  // con la URL completa para que sus rutas relativas (styles.css, calendario.html…) resuelvan bien
+  // El rediseño "La barca" ya es la portada: los enlaces viejos a /rework llevan al inicio
   async redirects() {
-    return [{ source: '/rework', destination: '/rework/index.html', permanent: false }];
+    return [
+      { source: '/rework', destination: '/', permanent: true },
+      { source: '/rework/:ruta*', destination: '/', permanent: true },
+    ];
   },
   webpack: (config) => {
     config.resolve.extensionAlias = {

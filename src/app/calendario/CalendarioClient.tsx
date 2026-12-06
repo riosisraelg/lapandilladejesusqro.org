@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect, useMemo, useCallback } from "react";
 import Link from "next/link";
-import GlobalModal from "../../components/GlobalModal";
+import ModalPantalla from "../../components/ModalPantalla";
 import { useSearchParams } from "next/navigation";
 import { fetchICalFeed, cleanDescription } from "../../utils/icalParser";
 import { ICAL_FEED_URL } from "../../config";
@@ -1124,9 +1124,10 @@ export default function Calendario() {
       </footer>
 
       {/* ── ADD TO CALENDAR MODAL (GOOGLE CALENDAR STYLE LAYOUT) ── */}
-      <GlobalModal
-        isOpen={!!selectedEvent}
-        onClose={() => setSelectedEvent(null)}
+      <ModalPantalla
+        abierto={!!selectedEvent}
+        onCerrar={() => setSelectedEvent(null)}
+        titulo="Evento"
       >
         {selectedEvent && (
           <div className="gcal-modal-wrapper">
@@ -1264,12 +1265,13 @@ export default function Calendario() {
             </div>
           </div>
         )}
-      </GlobalModal>
+      </ModalPantalla>
 
       {/* ── SUBSCRIBE TO CALENDAR FEED MODAL ── */}
-      <GlobalModal
-        isOpen={showSubscribeModal}
-        onClose={() => setShowSubscribeModal(false)}
+      <ModalPantalla
+        abierto={showSubscribeModal}
+        onCerrar={() => setShowSubscribeModal(false)}
+        titulo="Suscribirse al calendario"
       >
         <div className="recursos-modal-body" style={{ marginTop: 0, paddingRight: 0 }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', paddingTop: '0.5rem' }}>
@@ -1315,7 +1317,7 @@ export default function Calendario() {
             </div>
           </div>
         </div>
-      </GlobalModal>
+      </ModalPantalla>
     </>
   );
 }
