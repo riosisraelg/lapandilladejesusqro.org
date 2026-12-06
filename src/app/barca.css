@@ -476,6 +476,11 @@
 .sitio-barca .etiqueta[data-tipo="Retiro"] { background: #e9cfc6; color: #6b2f1c; }
 .sitio-barca .etiqueta[data-tipo="Colecta"] { background: #d9e3d2; color: #2f5a2a; }
 .sitio-barca .nota-fuente { margin-top: 16px; font-size: 0.9rem; color: var(--tinta-suave); }
+.sitio-barca .etiqueta[data-tipo="Precepto"] { background: #ecd9b0; color: #6d4a10; }
+.sitio-barca .suscribir { margin-top: 28px; padding: 20px; border-radius: var(--radio-grande); background: var(--papel); border: 1px solid var(--triplay-borde); }
+.sitio-barca .suscribir h3 { font-size: 1.15rem; margin: 0 0 6px; }
+.sitio-barca .suscribir p { margin: 0 0 14px; color: var(--tinta-suave); font-size: 0.95rem; }
+.sitio-barca .suscribir-botones { display: flex; flex-wrap: wrap; gap: 10px; }
 .sitio-barca .recursos-rejilla {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -705,6 +710,7 @@
 .sitio-barca .cabecera-pagina h1 { font-size: clamp(2.4rem, 6vw, 4.2rem); }
 .sitio-barca .cabecera-pagina p { margin-top: 12px; color: var(--tinta-suave); max-width: 36em; }
 .sitio-barca .cabecera-pagina .horizonte { height: clamp(130px, 14vw, 190px); margin-top: 0; }
+.sitio-barca .cabecera-pagina + .seccion { padding-top: clamp(28px, 4vw, 48px); }
 .sitio-barca .cal-rejilla {
   display: grid;
   grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);

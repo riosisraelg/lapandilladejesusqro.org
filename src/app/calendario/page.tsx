@@ -1,6 +1,6 @@
-import { Suspense } from 'react';
 import type { Metadata } from 'next';
-import CalendarioClient from './CalendarioClient';
+import PortadaBarca, { type EventoExtra } from '../../components/PortadaBarca';
+import { CALENDARIO_HTML } from '../../components/paginasHtml';
 import { getMisasDePrecepto } from '../../data/preceptoData';
 import { POSADA_EVENT } from '../../data/featuredEvents';
 
@@ -133,10 +133,17 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
   };
 }
 
+// Calendario con el diseño "La barca" (rework/d/calendario.html → src/components/paginasHtml.ts).
+// Las Misas de precepto se calculan aquí y el calendario del prototipo las suma a sus eventos.
 export default function Page() {
-  return (
-    <Suspense fallback={<div className="loading-spinner" style={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>Cargando calendario...</div>}>
-      <CalendarioClient />
-    </Suspense>
-  );
+  const año = new Date().getFullYear();
+  const preceptos: EventoExtra[] = [...getMisasDePrecepto(año), ...getMisasDePrecepto(año + 1)].map((p) => ({
+    titulo: p.title,
+    tipo: 'Precepto',
+    fecha: p.date,
+    hora: p.time,
+    lugar: p.location,
+    nota: p.isPrecepto ? 'Misa de precepto: los católicos participamos en la Misa este día.' : undefined,
+  }));
+  return <PortadaBarca html={CALENDARIO_HTML} eventosExtra={preceptos} />;
 }

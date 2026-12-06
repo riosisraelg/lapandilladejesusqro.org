@@ -6,13 +6,25 @@ import { PORTADA_HTML } from './portadaHtml';
 import '../app/barca.css';
 
 /**
- * Portada "La barca": el diseño del rework (rework/) con el hero del día en Querétaro.
+ * Páginas "La barca": el diseño del rework (rework/) montado en el sitio.
+ *   - Portada (por defecto): hero del día en Querétaro, barcas, "Para hoy", recursos…
+ *   - Calendario y Donar: <PortadaBarca html={CALENDARIO_HTML} /> (src/components/paginasHtml.ts)
  *
  * El HTML y los estilos se generan desde el prototipo con `python3 rework/d/publicar.py --next`
- * (portadaHtml.ts, barca.css y public/barca/*.js), así el prototipo sigue siendo la única fuente.
- * Este componente solo lo monta, arranca los scripts (cielo WebGL, barcas, agenda) y los detiene
- * al salir, y hace que los enlaces internos (/?modal=…, /calendario…) naveguen sin recargar.
+ * (portadaHtml.ts, paginasHtml.ts, barca.css y public/barca/*.js): el prototipo es la única fuente.
+ * Este componente solo lo monta, arranca los scripts (cielo WebGL, barcas, agenda, calendario)
+ * y los detiene al salir, y hace que los enlaces internos naveguen sin recargar.
  */
+
+/** Eventos que la página agrega al calendario del prototipo (p. ej. Misas de precepto) */
+export interface EventoExtra {
+  titulo: string;
+  tipo?: string;
+  fecha: string; // YYYY-MM-DD
+  hora?: string; // HH:MM
+  lugar?: string;
+  nota?: string;
+}
 
 declare global {
   interface Window {
@@ -21,6 +33,7 @@ declare global {
     Barcas?: { iniciar: (svg: Element) => (() => void) | undefined };
     PandillaApp?: { iniciar: () => void };
     WidgetsDia?: { iniciar: (raiz: Element | null) => (() => void) | undefined };
+    EVENTOS_EXTRA?: EventoExtra[];
     __cargasBarca?: Record<string, Promise<void>>;
   }
 }
@@ -40,12 +53,13 @@ function cargar(src: string): Promise<void> {
   return window.__cargasBarca[src];
 }
 
-function PortadaBarca() {
+function PortadaBarca({ html = PORTADA_HTML, eventosExtra = [] }: { html?: string; eventosExtra?: EventoExtra[] }) {
   const raiz = useRef<HTMLDivElement>(null);
   const router = useRouter();
 
   useEffect(() => {
     window.HERO_MANUAL = true; // los scripts no arrancan solos: los inicia la portada
+    window.EVENTOS_EXTRA = eventosExtra; // app.js los suma a la agenda y al calendario
     let vivo = true;
     const detener: Array<() => void> = [];
 
@@ -89,7 +103,7 @@ function PortadaBarca() {
       ref={raiz}
       className="sitio-barca"
       onClick={alClic}
-      dangerouslySetInnerHTML={{ __html: PORTADA_HTML }}
+      dangerouslySetInnerHTML={{ __html: html }}
     />
   );
 }
