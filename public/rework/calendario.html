@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calendario · La Pandilla de Jesús</title>
+  <meta name="description" content="Misas, formación, retiros y colectas de La Pandilla de Jesús en la Parroquia de La Sagrada Familia, Querétaro.">
+  <meta name="theme-color" content="#2d1d13">
+  <link rel="icon" href="assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;600;700&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+  <header class="encabezado">
+    <div class="contenedor encabezado-fila">
+      <a class="marca" href="index.html" aria-label="La Pandilla de Jesús, inicio">
+        <img src="assets/logo-pandilla.png" alt="" width="40" height="40">
+        <span class="marca-nombre">La Pandilla de Jesús<span class="marca-lugar">Grupo juvenil católico en Querétaro</span></span>
+      </a>
+      <nav aria-label="Principal">
+        <ul class="nav-enlaces">
+          <li><a href="index.html#horario">Horario</a></li>
+          <li><a href="index.html#recursos">Para orar</a></li>
+          <li><a href="calendario.html" aria-current="page">Calendario</a></li>
+          <li><a href="donaciones.html">Donar</a></li>
+        </ul>
+      </nav>
+      <a class="boton boton-whatsapp boton-whatsapp-nav" href="https://wa.me/5214422497485" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3zM12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4C2.7 15.6 2.2 13.8 2.2 12 2.2 6.6 6.6 2.2 12 2.2S21.8 6.6 21.8 12 17.4 21.8 12 21.8zM12 .2C5.5.2.2 5.5.2 12c0 2.1.5 4.1 1.6 5.9L.1 23.9l6.2-1.6c1.7.9 3.7 1.4 5.7 1.4 6.5 0 11.8-5.3 11.8-11.8S18.5.2 12 .2z"/></svg>
+        WhatsApp
+      </a>
+      <button class="menu-boton" type="button" aria-expanded="false" aria-controls="menu-movil" aria-label="Abrir menú"><span></span></button>
+    </div>
+    <div class="menu-movil" id="menu-movil">
+      <ul>
+        <li><a href="index.html#horario">Horario <small>Misa, formación y pláticas</small></a></li>
+        <li><a href="index.html#recursos">Para orar <small>Misa, Rosario, cantos</small></a></li>
+        <li><a href="calendario.html">Calendario <small>Todo el mes</small></a></li>
+        <li><a href="index.html#preguntas">Preguntas <small>Antes de tu primera vez</small></a></li>
+        <li><a href="donaciones.html">Donar <small>Misiones y retiros</small></a></li>
+      </ul>
+      <a class="boton boton-whatsapp" href="https://wa.me/5214422497485" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3zM12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4C2.7 15.6 2.2 13.8 2.2 12 2.2 6.6 6.6 2.2 12 2.2S21.8 6.6 21.8 12 17.4 21.8 12 21.8zM12 .2C5.5.2.2 5.5.2 12c0 2.1.5 4.1 1.6 5.9L.1 23.9l6.2-1.6c1.7.9 3.7 1.4 5.7 1.4 6.5 0 11.8-5.3 11.8-11.8S18.5.2 12 .2z"/></svg>
+        Escríbenos por WhatsApp
+      </a>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <section class="cabecera-pagina" aria-labelledby="cal-titulo">
+      <div class="contenedor">
+        <h1 id="cal-titulo">Calendario</h1>
+        <p>Misas, formación, retiros y colectas de la comunidad. Elige un día para ver qué hay y agrégalo a tu calendario.</p>
+      </div>
+      <!-- Transición del encabezado a la página: las barcas navegan sobre las olas del prototipo (barcas.js) -->
+      <div class="horizonte">
+        <svg class="horizonte-barcas" aria-hidden="true" focusable="false"></svg>
+      </div>
+    </section>
+
+    <section class="seccion seccion-triplay">
+      <div class="contenedor">
+        <div class="filtros" data-filtros role="group" aria-label="Filtrar por tipo de evento"></div>
+        <div class="cal-rejilla">
+          <div class="cal-mes" data-calendario>
+            <div class="cal-control">
+              <h2 data-mes-titulo aria-live="polite">—</h2>
+              <div class="cal-flechas">
+                <button type="button" class="cal-hoy" data-hoy>Hoy</button>
+                <button type="button" data-anterior aria-label="Mes anterior">‹</button>
+                <button type="button" data-siguiente aria-label="Mes siguiente">›</button>
+              </div>
+            </div>
+            <div class="cal-semana" aria-hidden="true">
+              <span>lun</span><span>mar</span><span>mié</span><span>jue</span><span>vie</span><span>sáb</span><span>dom</span>
+            </div>
+            <div class="cal-dias" data-dias></div>
+          </div>
+
+          <div class="agenda">
+            <h2 data-agenda-titulo>Cargando…</h2>
+            <ul class="agenda-lista" data-agenda aria-busy="true" aria-live="polite"></ul>
+            <p class="nota-fuente" data-fuente></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor">
+      <div class="pie-rejilla">
+        <div>
+          <div class="marca-nombre">La Pandilla de Jesús</div>
+          <p class="pie-texto">Grupo juvenil católico de la Parroquia de La Sagrada Familia, Diócesis de Querétaro.</p>
+          <div class="redes">
+            <a href="https://instagram.com/lapandilladejesusqro" target="_blank" rel="noopener" aria-label="Instagram">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+            </a>
+            <a href="https://threads.net/@lapandilladejesusqro" target="_blank" rel="noopener" aria-label="Threads">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M16.5 11.2c-.3-2.7-2-4.2-4.6-4.2-2.2 0-3.7 1.1-4.3 2.6"/><path d="M15.8 11.5c-3.6-.9-7 .1-7 2.7 0 1.6 1.4 2.6 3.2 2.5 2.6-.1 3.9-2.2 3.9-5.4"/><path d="M19.5 8C18.2 4.8 15.6 3 12 3 6.9 3 4 6.6 4 12s2.9 9 8 9c4.3 0 7.5-2.4 7.5-6"/></svg>
+            </a>
+            <a href="https://facebook.com/lapandilladejesusqro" target="_blank" rel="noopener" aria-label="Facebook">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 8h3V4h-3c-2.8 0-4.5 1.8-4.5 4.6V11H7v4h2.5v7h4v-7h3l.5-4h-3.5V9c0-.6.4-1 1-1z"/></svg>
+            </a>
+          </div>
+        </div>
+        <div>
+          <h3>Comunidad</h3>
+          <ul>
+            <li><a href="index.html#horario">Horario</a></li>
+            <li><a href="calendario.html">Calendario</a></li>
+            <li><a href="index.html#preguntas">Preguntas</a></li>
+            <li><a href="donaciones.html">Donar</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Parroquia</h3>
+          <ul>
+            <li><a href="https://lasagradafamiliaqro.org/" target="_blank" rel="noopener">La Sagrada Familia</a></li>
+            <li><a href="https://maps.google.com/?q=Parroquia+de+La+Sagrada+Familia+Blvd+Jardines+de+la+Hacienda+710+Queretaro" target="_blank" rel="noopener">Cómo llegar</a></li>
+            <li><a href="https://wa.me/5214422497485" target="_blank" rel="noopener">WhatsApp</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="pie-legal">© <span data-anio></span> La Pandilla de Jesús, Querétaro.</p>
+    </div>
+  </footer>
+
+  <script src="app.js" defer></script>
+  <script src="barcas.js" defer></script>
+</body>
+</html>

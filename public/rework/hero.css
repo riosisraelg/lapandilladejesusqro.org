@@ -1,0 +1,151 @@
+/* Hero D: el día en Querétaro, pintado al óleo */
+
+
+.hero-dia {
+  --texto-hero: #4a3424;
+  --titulo-hero: #161412;
+  --oro-hero: #a4702e;
+  --t-tinta: #141110;
+  --t-oro: #a8722b;
+  --t-cafe: #5e3520;
+
+  position: relative;
+  isolation: isolate;
+  height: 100svh;
+  min-height: 600px;
+  max-height: 1200px;
+  overflow: hidden;
+  background: linear-gradient(#e9dcc0, #a9c6e3 55%, #8c8a52 70%, #56622f);
+}
+
+.hero-lienzo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+.hero-dia.lista .hero-lienzo { opacity: 1; }
+
+/* ── Transición a la página: olas y barcas (barcas.js) ── */
+.horizonte-hero {
+  height: clamp(150px, 15vw, 210px);
+  margin-top: calc(-1 * clamp(100px, 10vw, 140px));
+  z-index: 3;
+}
+.seccion-nota { margin-top: 12px; color: var(--tinta-suave); }
+
+/* ── Título, como en los prototipos ──────────── */
+.hero-contenido {
+  position: relative;
+  z-index: 2;
+  padding-top: clamp(48px, 12svh, 140px);
+}
+.titulo { margin: 0; }
+.titulo-letras {
+  display: block;
+  width: clamp(290px, 52vw, 680px);
+  height: auto;
+  overflow: visible;
+}
+.titulo-letras g, .titulo-letras path { transition: fill 0.6s linear, stroke 0.6s linear; }
+.solo-lector {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.lema {
+  margin-top: 20px;
+  max-width: 34em;
+  font-size: 1.15rem;
+  color: var(--texto-hero);
+  transition: color 0.6s linear;
+}
+.hero-botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+}
+.hero-botones .boton-linea { color: var(--titulo-hero); }
+@media (max-width: 480px) {
+  .hero-botones .boton { flex: 1 1 220px; }
+}
+
+/* ── Reloj del prototipo ────────────────────────── */
+.reloj {
+  position: fixed;
+  z-index: 10;
+  top: 12px;
+  right: 12px;
+  width: min(270px, calc(100vw - 24px));
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: rgba(22, 20, 18, 0.72);
+  color: #f1efea;
+  font-family: var(--display);
+  font-size: 0.85rem;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.reloj summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  list-style: none;
+}
+.reloj summary::-webkit-details-marker { display: none; }
+.reloj-etiqueta { opacity: 0.7; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.reloj output { font-weight: 700; font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+.reloj-cuerpo { display: grid; gap: 8px; margin-top: 8px; }
+.reloj input[type="range"] { width: 100%; accent-color: var(--oro); }
+.reloj-botones { display: flex; gap: 6px; }
+.reloj button {
+  flex: 1;
+  padding: 6px 8px;
+  border: 1px solid rgba(241, 239, 234, 0.35);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.reloj button[aria-pressed="true"] { background: var(--oro); border-color: var(--oro); color: var(--casco-hondo); }
+.reloj-nota { margin: 0; opacity: 0.7; font-size: 0.75rem; }
+
+/* Cuadrícula de la ciudad (solo prototipo) */
+.hero-cuadricula {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 4;
+  pointer-events: none;
+  overflow: visible;
+}
+.hero-cuadricula line { stroke: #ffe14d; }
+.hero-cuadricula line.fina { stroke-width: 0.75; stroke-dasharray: 3 4; opacity: 0.7; }
+.hero-cuadricula line.guia { stroke-width: 1.5; stroke-dasharray: 8 4; }
+.hero-cuadricula text {
+  fill: #ffe14d;
+  font: 700 11px/1 var(--display);
+  paint-order: stroke;
+  stroke: rgba(0, 0, 0, 0.8);
+  stroke-width: 2.5px;
+}
+.reloj-casilla { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; cursor: pointer; }
+.reloj-casilla input { accent-color: var(--oro); }
+
+/* ── En el sitio: bajo el encabezado fijo y con la tarjeta del próximo encuentro ── */
+.encabezado ~ main .hero-dia { height: calc(100svh - 68px); }
+.proximo-banda { background: var(--triplay); padding-top: clamp(8px, 2vw, 24px); }
+.proximo-ancla { display: flex; justify-content: flex-end; }
+.proximo-ancla .proximo { width: min(100%, 440px); }
+@media (max-width: 860px) { .proximo-ancla { justify-content: stretch; } .proximo-ancla .proximo { width: 100%; } }
