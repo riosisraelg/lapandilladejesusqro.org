@@ -85,7 +85,7 @@ jobs:
             git diff --stat -- src/data | tail -5
           fi
 
-      # 8. Abrir el PR con los datos nuevos (con el resumen de la verificación en la descripción)
+      # 8. Subir los datos nuevos a una rama y abrir el PR (con el resumen de la verificación)
       - name: Abrir pull request
         if: steps.cambios.outputs.hay == 'true'
         env:
@@ -107,6 +107,11 @@ jobs:
             echo "Fuentes: eBible.org (Biblia, dominio público), cpbjr/catholic-readings-api (citas, MIT) y Liturgical Calendar API (calendario)."
             echo "Revisa el diff y acepta el PR para publicarlo; Vercel despliega al llegar a main."
           } > cuerpo.md
-          gh pr create --base main --head "$RAMA" \
-            --title "Datos abiertos: actualización de $(date -u +%Y-%m)" \
-            --body-file cuerpo.md
+          # Abrir el PR necesita que el repo permita a las Actions crear PRs
+          # (Settings → Actions → General → "Allow GitHub Actions to create and approve pull requests").
+          # Si no está activado, la rama ya quedó subida: se deja un aviso con el enlace para abrirlo a mano.
+          if ! gh pr create --base main --head "$RAMA" \
+                 --title "Datos abiertos: actualización de $(date -u +%Y-%m)" \
+                 --body-file cuerpo.md; then
+            echo "::warning title=PR no creado::La rama $RAMA ya está subida. Abre el PR aquí: ${{ github.server_url }}/${{ github.repository }}/compare/main...$RAMA?expand=1"
+          fi
