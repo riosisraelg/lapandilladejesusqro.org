@@ -136,8 +136,22 @@ async function cargarEventosIcs() {
   return null;
 }
 
+/* Eventos que la página agrega por su cuenta, en window.EVENTOS_EXTRA (el sitio Next calcula las
+   Misas de precepto: src/data/preceptoData.ts). Formato: { titulo, tipo, fecha: "YYYY-MM-DD",
+   hora?: "HH:MM", lugar?, nota? } */
+function eventosExtra(desde, hasta) {
+  return (window.EVENTOS_EXTRA || [])
+    .map((x) => {
+      const [a, m, d] = x.fecha.split("-").map(Number);
+      const [h, min] = (x.hora || "").split(":").map(Number);
+      const conHora = Number.isFinite(h);
+      return { titulo: x.titulo, tipo: x.tipo || tipoPorTitulo(x.titulo), inicio: new Date(a, m - 1, d, conHora ? h : 0, conHora ? min || 0 : 0), conHora, lugar: x.lugar || LUGAR, nota: x.nota };
+    })
+    .filter((e) => e.inicio >= inicioDelDia(desde) && e.inicio <= hasta);
+}
+
 async function eventosEntre(desde, hasta) {
-  const fijos = encuentrosFijos(desde, hasta);
+  const fijos = [...encuentrosFijos(desde, hasta), ...eventosExtra(desde, hasta)];
   const ics = await cargarEventosIcs();
   const externos = (ics || []).filter((e) => e.inicio >= inicioDelDia(desde) && e.inicio <= hasta);
   // Si el calendario ya trae la misa o la reunión de ese día, no la duplicamos
@@ -178,7 +192,7 @@ function htmlEvento(e, { acciones = false } = {}) {
         <p><span class="sr-only">${DIAS[e.inicio.getDay()]} ${e.inicio.getDate()} de ${MESES[e.inicio.getMonth()]}, </span>${cuando} en ${escapar(lugar)}</p>
         ${e.nota ? `<p>${escapar(e.nota)}</p>` : ""}
         <span class="etiqueta" data-tipo="${escapar(e.tipo)}">${escapar(e.tipo)}</span>
-        ${acciones ? `<div class="evento-acciones"><a href="${enlaceGoogle(e)}" target="_blank" rel="noopener">Agregar a mi calendario</a>${e.conHora ? "" : `<a href="https://wa.me/5214422497485?text=${encodeURIComponent(`Hola, ¿a qué hora es "${e.titulo}" el ${e.inicio.getDate()} de ${MESES[e.inicio.getMonth()]}?`)}" target="_blank" rel="noopener">Preguntar la hora</a>`}</div>` : ""}
+        ${acciones ? `<div class="evento-acciones"><a href="${enlaceGoogle(e)}" target="_blank" rel="noopener" data-evento="${escapar(JSON.stringify({ titulo: e.titulo, tipo: e.tipo, fecha: claveDia(e.inicio), hora: e.conHora ? `${String(e.inicio.getHours()).padStart(2, "0")}:${String(e.inicio.getMinutes()).padStart(2, "0")}` : null, lugar: e.lugar, nota: e.nota }))}">Ver y agregar a mi calendario</a>${e.conHora ? "" : `<a href="https://wa.me/5214422497485?text=${encodeURIComponent(`Hola, ¿a qué hora es "${e.titulo}" el ${e.inicio.getDate()} de ${MESES[e.inicio.getMonth()]}?`)}" target="_blank" rel="noopener">Preguntar la hora</a>`}</div>` : ""}
       </div>
     </li>`;
 }
@@ -369,6 +383,15 @@ function iniciarCalendario() {
     pintarAgenda();
     dias.querySelector(`[data-fecha="${b.dataset.fecha}"]`)?.focus();
   });
+  // "Ver y agregar": el sitio abre la ventana del evento (Google, Apple, Outlook, Yahoo, copiar
+  // enlace) escuchando "pandilla:evento"; si nadie la atiende (prototipo solo), sigue el enlace a Google
+  agenda.addEventListener("click", (ev) => {
+    const a = ev.target.closest("a[data-evento]");
+    if (!a) return;
+    const aviso = new CustomEvent("pandilla:evento", { detail: JSON.parse(a.dataset.evento), cancelable: true });
+    if (!window.dispatchEvent(aviso)) ev.preventDefault();
+  });
+
   filtros.addEventListener("click", (ev) => {
     const b = ev.target.closest(".filtro");
     if (!b) return;
