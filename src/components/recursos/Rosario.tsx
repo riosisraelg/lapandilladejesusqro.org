@@ -20,11 +20,16 @@ type Idioma = 'es' | 'en';
 
 const MISTERIOS_ORDEN: MysteryType[] = ['gozosos', 'luminosos', 'dolorosos', 'gloriosos'];
 
+// Cada tradición, con su origen (revisado contra sus fuentes):
+//  mexicana  · Arquidiócesis de México (desdelafe.mx): «Señor, abre mis labios», jaculatorias, 3 Ave Marías a la Trinidad, Salve, letanías
+//  misionera · Venerable Fulton J. Sheen, 1951 (Obras Misionales Pontificias): un continente y un color por decena
+//  universal · USCCB / Rosarium Virginis Mariae: Credo, Padre Nuestro, 3 Ave Marías, Gloria; Salve y oración final
+//  latin     · las mismas oraciones en latín (Pater Noster, Ave Maria, Gloria Patri, Salve Regina, «Deus, cuius Unigenitus»)
 const TRADICIONES: Array<{ id: RosaryVariant; es: string; en: string; detEs: string; detEn: string }> = [
-  { id: 'mexicana', es: 'Tradición mexicana', en: 'Mexican tradition', detEs: 'Con las jaculatorias de siempre', detEn: 'With the traditional aspirations' },
-  { id: 'misionera', es: 'Rosario misionero', en: 'Missionary rosary', detEs: 'Un continente en cada misterio', detEn: 'One continent per mystery' },
-  { id: 'universal', es: 'Universal / romano', en: 'Universal / Roman', detEs: 'Con la oración de Fátima', detEn: 'With the Fatima prayer' },
-  { id: 'latin', es: 'Latín clásico', en: 'Traditional Latin', detEs: 'Las oraciones en latín', detEn: 'The prayers in Latin' },
+  { id: 'mexicana', es: 'Tradición mexicana', en: 'Mexican tradition', detEs: 'Como en la Arquidiócesis de México: jaculatorias, ofrecimiento y letanías', detEn: 'As in the Archdiocese of Mexico: aspirations, offering and litany' },
+  { id: 'misionera', es: 'Rosario misionero', en: 'Missionary rosary', detEs: 'De Fulton Sheen (1951): un continente y un color en cada misterio', detEn: 'By Fulton Sheen (1951): one continent and color per decade' },
+  { id: 'universal', es: 'Universal / romano', en: 'Universal / Roman', detEs: 'La forma común de la Iglesia: Credo, Salve y oración final', detEn: 'The Church’s common form: Creed, Hail Holy Queen and closing prayer' },
+  { id: 'latin', es: 'Latín clásico', en: 'Traditional Latin', detEs: 'Las mismas oraciones en latín, la lengua de la Iglesia', detEn: 'The same prayers in Latin, the language of the Church' },
 ];
 
 export const nombreTradicion = (v: RosaryVariant, idioma: Idioma) => {
@@ -124,6 +129,12 @@ export function RosarioMisterio({
           {nombreMisterios} · {en ? `Mystery ${oracion.mysteryNumber} of 5` : `${oracion.mysteryNumber}.º de 5`}
         </p>
         <h3 className="rc-carta-titulo">{titulo}</h3>
+        {/* Rosario misionero: el continente y el color de esta decena */}
+        {oracion.category === 'Santo Rosario Misionero' && oracion.subtitle && (
+          <p className="rc-misterio-continente">
+            {(en && oracion.subtitleEn ? oracion.subtitleEn : oracion.subtitle).split(' • ')[0]}
+          </p>
+        )}
       </header>
 
       {oracion.image && (

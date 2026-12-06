@@ -25,7 +25,7 @@ import {
 import MysteryArtworkIcon from '../components/RosarioArtworkIcons';
 import { calculateDeckHSL } from '../utils/deckColors';
 import GuiaConfesion, { PASOS_CONFESION, type PasoConfesion } from '../components/recursos/GuiaConfesion';
-import { BotonIdioma, Segmentado, NavegadorPasos, Encabezado, Tarjeta, Etiqueta, Boton, Pasaje, Biblia, IconoActualizar, IconoCruz } from '../components/recursos';
+import { BotonIdioma, BotonPresentar, Segmentado, NavegadorPasos, Encabezado, Tarjeta, Etiqueta, Boton, Pasaje, Biblia, IconoActualizar, IconoCruz } from '../components/recursos';
 import { RosarioInicio, RosarioMisterio, ContadorDecena, nombreTradicion } from '../components/recursos/Rosario';
 
 // ── SVG Icon Components ──
@@ -519,6 +519,45 @@ const triggerHaptic = (type: 'light' | 'medium' | 'success' = 'light') => {
   }
 };
 
+// En modo presentación, las tarjetas se muestran de una en una con "Anterior / Siguiente"
+function PorPartes({ presentar, indice, onIndice, idioma, children }: {
+  presentar: boolean;
+  indice: number;
+  onIndice: (i: number) => void;
+  idioma: 'es' | 'en';
+  children: React.ReactNode;
+}) {
+  const partes = React.Children.toArray(children).filter((c) => React.isValidElement(c) && c.type === Tarjeta);
+  const resto = React.Children.toArray(children).filter((c) => !(React.isValidElement(c) && c.type === Tarjeta));
+  const total = partes.length;
+  const i = Math.min(indice, Math.max(0, total - 1));
+  useEffect(() => {
+    if (!presentar) return;
+    const alTeclear = (e: KeyboardEvent) => {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === 'ArrowRight' && i < total - 1) onIndice(i + 1);
+      else if (e.key === 'ArrowLeft' && i > 0) onIndice(i - 1);
+    };
+    window.addEventListener('keydown', alTeclear);
+    return () => window.removeEventListener('keydown', alTeclear);
+  }, [presentar, i, total, onIndice]);
+  if (!presentar) return <div className="rc-pila">{children}</div>;
+  return (
+    <>
+      <div className="rc-pila rc-pila--presentar" key={i}>{partes[i]}</div>
+      <NavegadorPasos
+        indice={i}
+        total={total}
+        onAnterior={() => onIndice(Math.max(0, i - 1))}
+        onSiguiente={() => onIndice(Math.min(total - 1, i + 1))}
+        textos={idioma === 'en' ? { anterior: 'Previous', siguiente: 'Next', de: 'of' } : { anterior: 'Anterior', siguiente: 'Siguiente', de: 'de' }}
+        ariaLabel={idioma === 'en' ? 'Readings' : 'Lecturas'}
+      />
+      {resto.length > 0 && <div className="rc-oculto">{resto}</div>}
+    </>
+  );
+}
+
 // Aviso cuando una lectura no trae texto (p. ej. una cita que la Biblia abierta no puede resolver)
 const sinTexto = (idioma: 'es' | 'en') =>
   idioma === 'en'
@@ -675,6 +714,17 @@ export default function Landing() {
   };
   const [showOraciones, setShowOraciones] = useState(false);
   const [showGuiaMisa, setShowGuiaMisa] = useState(false);
+  // Modo "compartir pantalla" (Rosario y Lecturas): letra grande, una parte a la vez
+  const [modoPresentar, setModoPresentar] = useState(false);
+  const [lecturaIdx, setLecturaIdx] = useState(0);
+  useEffect(() => {
+    try { setModoPresentar(localStorage.getItem('modo_presentar') === '1'); } catch {}
+  }, []);
+  const cambiarPresentar = useCallback((v: boolean) => {
+    setModoPresentar(v);
+    setLecturaIdx(0);
+    try { localStorage.setItem('modo_presentar', v ? '1' : '0'); } catch {}
+  }, []);
   // Biblia católica abierta (?modal=biblia&libro=JHN&cap=1)
   const [showBiblia, setShowBiblia] = useState(false);
   const [bibliaLibro, setBibliaLibro] = useState<string | null>(null);
@@ -1492,7 +1542,12 @@ export default function Landing() {
           ? `${activeLang === 'en' ? MISTERIOS_DATA[selectedMysteryType].nameEn : MISTERIOS_DATA[selectedMysteryType].name} · ${nombreTradicion(selectedRosaryVariant, activeLang)}`
           : undefined}
         className="deck-modal-layout"
+        presentar={modoPresentar && activeOracionDeck === 'rosario'}
         acciones={
+          <>
+          {activeOracionDeck === 'rosario' && (
+            <BotonPresentar activo={modoPresentar} onCambiar={cambiarPresentar} idioma={activeLang} />
+          )}
           <BotonIdioma
             idioma={activeLang}
             onCambiar={() => {
@@ -1509,6 +1564,7 @@ export default function Landing() {
               });
             }}
           />
+          </>
         }
       >
         <div className="rc-flujo rc-oraciones">
@@ -1649,7 +1705,10 @@ export default function Landing() {
         onCerrar={() => closeModalWithAnimation('guia')}
         titulo={guiaLang === 'en' ? 'Daily readings' : 'Lecturas del día'}
         subtitulo={dailyReadings?.liturgicalDay}
+        presentar={modoPresentar}
         acciones={
+          <>
+          <BotonPresentar activo={modoPresentar} onCambiar={cambiarPresentar} idioma={guiaLang} />
           <BotonIdioma
             idioma={guiaLang}
             onCambiar={() => {
@@ -1659,6 +1718,7 @@ export default function Landing() {
               setModalUrl('guia', { lang: nextLang });
             }}
           />
+          </>
         }
       >
         <div className="recursos-modal-body rc-lecturas">
@@ -1700,7 +1760,7 @@ export default function Landing() {
                   {guiaLang === 'en' ? 'Loading today’s Liturgy of the Word…' : 'Cargando la Liturgia de la Palabra de hoy…'}
                 </p>
               ) : (
-                <div className="rc-pila">
+                <PorPartes presentar={modoPresentar} indice={lecturaIdx} onIndice={setLecturaIdx} idioma={guiaLang}>
                   <Tarjeta
                     antetitulo={guiaLang === 'en' ? 'First reading' : 'Primera lectura'}
                     titulo={dailyReadings?.firstReading?.citation || (guiaLang === 'en' ? 'First reading' : 'Primera lectura')}
@@ -1767,7 +1827,7 @@ export default function Landing() {
                       <p className="rc-lectura rc-cursiva">«{dailyReadings.meditation.text}»</p>
                     </Tarjeta>
                   )}
-                </div>
+                </PorPartes>
               )}
             </div>
           )}

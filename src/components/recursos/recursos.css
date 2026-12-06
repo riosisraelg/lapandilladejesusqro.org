@@ -1022,3 +1022,121 @@
 .modal-pantalla .rc-atenuado { opacity: 0.55; transition: opacity 0.2s ease; }
 /* En la Biblia elegir un libro es navegar, no seleccionar: sin el círculo de marca */
 .modal-pantalla .rc-biblia .rc-seg--tarjetas .rc-seg-marca { display: none; }
+
+/* ══ Modo "Compartir pantalla" (Rosario y Lecturas) ═════════════════════════
+   Quien comparte su pantalla de computadora en una llamada; casi todos lo ven en
+   un teléfono, así que la pantalla compartida llega muy reducida. Aquí: letra
+   enorme, solo texto e imagen, una parte a la vez y alto contraste. */
+.rc-presentar-boton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(226, 192, 138, 0.55);
+  background: transparent;
+  color: var(--oro-claro, #e2c08a);
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: 0.92rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.rc-presentar-boton:hover { background: rgba(226, 192, 138, 0.12); }
+.rc-presentar-boton.activo { background: var(--oro, #d2a86a); color: var(--casco-hondo, #2d1d13); border-color: var(--oro, #d2a86a); }
+.rc-presentar-boton:focus-visible { outline: 3px solid var(--oro-claro, #e2c08a); outline-offset: 2px; }
+/* Solo en escritorio: es para quien comparte pantalla desde su computadora */
+@media (max-width: 899px) { .rc-presentar-boton { display: none; } }
+
+.modal-pantalla.presentar {
+  --p-letra: clamp(1.9rem, 2.7vw, 3.1rem);
+  --p-titulo: clamp(2.2rem, 3.4vw, 3.8rem);
+  --p-ancho: min(1320px, 94vw);
+  background: #fbf8f1;
+}
+.modal-pantalla.presentar .modal-pantalla-titulo { font-size: clamp(1.3rem, 1.8vw, 1.9rem); }
+.modal-pantalla.presentar .modal-pantalla-subtitulo { font-size: clamp(1rem, 1.3vw, 1.35rem); }
+
+/* Fuera lo que distrae */
+.modal-pantalla.presentar .rc-flujo-cabeza,
+.modal-pantalla.presentar .rc-lecturas .rc-encabezado,
+.modal-pantalla.presentar .rc-fuente-biblia,
+.modal-pantalla.presentar .rc-misterio-oraciones,
+.modal-pantalla.presentar .rc-verso,
+.modal-pantalla.presentar .stacked-card.rc-carta.next,
+.modal-pantalla.presentar .stacked-card.rc-carta.next-behind { display: none !important; }
+
+/* Texto: grande, ancho y con buen interlineado */
+.modal-pantalla.presentar .rc-pasaje-texto,
+.modal-pantalla.presentar .rc-oracion,
+.modal-pantalla.presentar .rc-carta-oracion .rc-oracion,
+.modal-pantalla.presentar .rc-respuesta,
+.modal-pantalla.presentar .rc-lectura {
+  font-size: var(--p-letra) !important;
+  line-height: 1.5 !important;
+  color: #120f0d;
+}
+.modal-pantalla.presentar .rc-pasaje--cita .rc-pasaje-texto { font-style: normal; border-left-width: 6px; padding-left: 0.7em; }
+.modal-pantalla.presentar .rc-carta-titulo,
+.modal-pantalla.presentar .rc-tarjeta-titulo,
+.modal-pantalla.presentar .rc-encabezado-titulo { font-size: var(--p-titulo) !important; line-height: 1.1; }
+.modal-pantalla.presentar .rc-antetitulo,
+.modal-pantalla.presentar .rc-etiqueta { font-size: clamp(1rem, 1.3vw, 1.4rem) !important; }
+.modal-pantalla.presentar .rc-misterio-fruto > p:last-child { font-size: clamp(1.4rem, 2vw, 2.2rem); }
+
+/* Lecturas: una a la vez, a todo lo ancho */
+.modal-pantalla.presentar .rc-lecturas .rc-contenido { max-width: var(--p-ancho); }
+.modal-pantalla.presentar .rc-pila--presentar { animation: rc-aparecer 0.25s ease; }
+.modal-pantalla.presentar .rc-pila--presentar > * { padding: clamp(28px, 3vw, 56px) !important; }
+.modal-pantalla.presentar .rc-lecturas .rc-pasos { position: sticky; bottom: 0; background: #fbf8f1; padding: 12px 0; }
+
+/* Rosario: tarjeta a toda la pantalla; imagen grande junto al texto */
+.modal-pantalla.presentar .deck-modal-layout .stacked-deck-container { max-width: var(--p-ancho) !important; }
+.modal-pantalla.presentar .deck-modal-layout .stacked-card.rc-carta { padding: clamp(28px, 3vw, 56px) !important; box-shadow: none !important; }
+@media (min-width: 900px) {
+  .modal-pantalla.presentar .rc-misterio {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    grid-template-areas: "imagen cabeza" "imagen texto" "imagen fruto";
+    grid-template-rows: auto auto 1fr;
+    column-gap: clamp(28px, 3vw, 56px);
+    row-gap: 22px;
+    align-items: start;
+  }
+  .modal-pantalla.presentar .rc-misterio-cabeza { grid-area: cabeza; }
+  .modal-pantalla.presentar .rc-misterio-imagen {
+    grid-area: imagen;
+    max-height: calc(100dvh - 300px);
+    height: 100%;
+    min-height: 420px;
+    object-fit: cover;
+    position: sticky;
+    top: 0;
+  }
+  .modal-pantalla.presentar .rc-misterio-bloque { grid-area: texto; }
+  .modal-pantalla.presentar .rc-misterio-fruto { grid-area: fruto; align-self: start; }
+}
+/* La cuenta de la decena, visible para todos */
+.modal-pantalla.presentar .rc-decena-cuentas span { width: clamp(22px, 2vw, 34px); height: clamp(22px, 2vw, 34px); }
+.modal-pantalla.presentar .rc-decena-boton { min-height: 64px; font-size: clamp(1.1rem, 1.5vw, 1.5rem); }
+
+@keyframes rc-aparecer { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .modal-pantalla.presentar .rc-pila--presentar { animation: none; } }
+/* Presentación: usar todo el ancho (el modal normal se limita a 880px) */
+.modal-pantalla.presentar .modal-pantalla-cuerpo > .recursos-modal-card,
+.modal-pantalla.presentar .recursos-modal-card { max-width: var(--p-ancho) !important; width: 100% !important; }
+.modal-pantalla.presentar .rc-flujo-pie,
+.modal-pantalla.presentar .rc-decena,
+.modal-pantalla.presentar .rc-pasos { max-width: var(--p-ancho) !important; }
+.modal-pantalla.presentar .rc-decena-cuentas { gap: clamp(8px, 0.8vw, 14px); }
+.modal-pantalla.presentar .rc-decena-cuentas span { flex: none; border-width: 3px; border-radius: 50%; }
+.modal-pantalla.presentar .rc-decena { justify-content: center; }
+.modal-pantalla.presentar .rc-decena-cuentas {
+  flex: 0 1 auto;
+  max-width: none;
+  grid-template-columns: repeat(10, clamp(22px, 2vw, 34px));
+}
+.modal-pantalla.presentar .rc-decena-cuentas span { max-width: none; width: 100%; height: auto; aspect-ratio: 1; }
+.modal-pantalla .rc-misterio-continente { margin: 0; font-family: var(--f-display); font-weight: 700; font-size: 1.05rem; color: var(--casco); }
+.modal-pantalla.presentar .rc-misterio-continente { font-size: clamp(1.3rem, 1.8vw, 2rem); }

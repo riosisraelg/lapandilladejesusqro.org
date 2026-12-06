@@ -4,6 +4,7 @@
  */
 export { default as Boton } from './Boton';
 export { default as BotonIdioma } from './BotonIdioma';
+export { default as BotonPresentar } from './BotonPresentar';
 export { default as Etiqueta } from './Etiqueta';
 export { default as Encabezado } from './Encabezado';
 export { default as Tarjeta } from './Tarjeta';

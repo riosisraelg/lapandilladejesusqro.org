@@ -1326,11 +1326,13 @@ export interface RosaryContinentInfo {
   intentionEn: string;
 }
 
+// Orden y colores del Rosario Misionero Mundial (Fulton J. Sheen, 1951; Obras Misionales Pontificias):
+// verde África, azul las islas del Pacífico, blanco Europa, rojo América, amarillo Asia.
 export const CONTINENTES_MISIONEROS: RosaryContinentInfo[] = [
   { continent: "África", continentEn: "Africa", color: "Verde", colorEn: "Green", emoji: "🟢", intention: "Por la paz, sus selvas y la fe naciente de sus comunidades cristianas.", intentionEn: "For peace, its forests, and the blossoming faith of its Christian communities." },
-  { continent: "América", continentEn: "America", color: "Rojo", colorEn: "Red", emoji: "🔴", intention: "Por la sangre de los mártires, la justicia y la fe de todos nuestros pueblos.", intentionEn: "For the blood of martyrs, social justice, and the living faith of all our peoples." },
-  { continent: "Europa", continentEn: "Europe", color: "Blanco", colorEn: "White", emoji: "⚪", intention: "Por el Santo Padre, la unidad de la Iglesia y el renacer espiritual de sus raíces.", intentionEn: "For the Holy Father, the unity of the Church, and the spiritual renewal of its Christian roots." },
   { continent: "Oceanía", continentEn: "Oceania", color: "Azul", colorEn: "Blue", emoji: "🔵", intention: "Por las islas y mares lejanos que esperan la luz del Evangelio.", intentionEn: "For the distant islands and vast seas that await the bright light of the Gospel." },
+  { continent: "Europa", continentEn: "Europe", color: "Blanco", colorEn: "White", emoji: "⚪", intention: "Por el Santo Padre, la unidad de la Iglesia y el renacer espiritual de sus raíces.", intentionEn: "For the Holy Father, the unity of the Church, and the spiritual renewal of its Christian roots." },
+  { continent: "América", continentEn: "America", color: "Rojo", colorEn: "Red", emoji: "🔴", intention: "Por la sangre de los mártires, la justicia y la fe de todos nuestros pueblos.", intentionEn: "For the blood of martyrs, social justice, and the living faith of all our peoples." },
   { continent: "Asia", continentEn: "Asia", color: "Amarillo", colorEn: "Yellow", emoji: "🟡", intention: "Por los miles de millones de hermanos en la cuna de las grandes culturas.", intentionEn: "For the billions of brothers and sisters in the cradle of ancient cultures and religions." }
 ];
 
@@ -1404,7 +1406,7 @@ export const PRAYERS_CANONICAL = {
   fatima: {
     es: `¡Oh Jesús mío, perdona nuestros pecados, líbranos del fuego del infierno, lleva al cielo a todas las almas, especialmente a las más necesitadas de tu misericordia. Amén!`,
     en: `O my Jesus, forgive us our sins, save us from the fires of hell, and lead all souls to heaven, especially those in most need of Thy mercy. Amen.`,
-    la: `O mi Iesu, dimitte nobis debita nostra, libera nos ab igne inferni, perduc in caelum omnes animas, praesertim eas quae misericordiae tuae maxime indigent. Amen.`
+    la: `O mi Iesu, dimitte nobis debita nostra, salva nos ab igne inferni, perduc in caelum omnes animas, praesertim eas quae misericordiae tuae maxime indigent. Amen.`
   },
   credo: {
     es: `Creo en Dios, Padre Todopoderoso, Creador del cielo y de la tierra. Creo en Jesucristo, su único Hijo, Nuestro Señor, que fue concebido por obra y gracia del Espíritu Santo, nació de Santa María Virgen, padeció bajo el poder de Poncio Pilato, fue crucificado, muerto y sepultado, descendió a los infiernos, al tercer día resucitó de entre los muertos, subió a los cielos y está sentado a la derecha de Dios, Padre todopoderoso. Desde allí ha de venir a juzgar a vivos y muertos. Creo en el Espíritu Santo, la santa Iglesia católica, la comunión de los santos, el perdón de los pecados, la resurrección de la carne y la vida eterna. Amén.`,
@@ -1435,21 +1437,25 @@ export function getRosarioOpeningDeck(variant: RosaryVariant = 'mexicana', manua
         subDeck: 'opening',
         text: `El Rosario Misionero es una oración universal que abraza a toda la humanidad a través de los 5 colores simbólicos:
 
-🟢 1er Misterio: Verde por África (selvas y fe naciente)
-🔴 2do Misterio: Rojo por América (sangre de mártires e indígenas)
-⚪ 3er Misterio: Blanco por Europa (sede de Pedro y unidad)
-🔵 4to Misterio: Azul por Oceanía (islas y mares)
-🟡 5to Misterio: Amarillo por Asia (pueblos y culturas milenarias)
+🟢 1er Misterio: Verde por África (sus selvas y praderas)
+🔵 2do Misterio: Azul por Oceanía (el océano que rodea las islas del Pacífico)
+⚪ 3er Misterio: Blanco por Europa (sede del Santo Padre, pastor del mundo)
+🔴 4to Misterio: Rojo por América (el fuego de la fe que llevaron los misioneros)
+🟡 5to Misterio: Amarillo por Asia (la luz de la mañana en Oriente)
+
+Lo creó el Venerable Fulton J. Sheen en 1951 para rezar «no por nosotros, sino por el mundo».
 
 En cada misterio rezamos: 1 Padre Nuestro, 10 Ave Marías, 1 Gloria y la jaculatoria misionera:
 "¡Santa María, Reina de las Misiones; ruega al Señor Jesús por nosotros!"`,
         textEn: `The Missionary Rosary is a universal prayer that embraces all humanity through 5 symbolic colors:
 
-🟢 1st Mystery: Green for Africa (its forests and blossoming faith)
-🔴 2nd Mystery: Red for America (the blood of martyrs and its peoples)
-⚪ 3rd Mystery: White for Europe (the Holy See and Christian unity)
-🔵 4th Mystery: Blue for Oceania (the islands and vast oceans)
-🟡 5th Mystery: Yellow for Asia (the ancient cradle of cultures)
+🟢 1st Mystery: Green for Africa (its forests and grasslands)
+🔵 2nd Mystery: Blue for Oceania (the ocean around the Pacific islands)
+⚪ 3rd Mystery: White for Europe (seat of the Holy Father, shepherd of the world)
+🔴 4th Mystery: Red for the Americas (the fire of faith that brought the missionaries)
+🟡 5th Mystery: Yellow for Asia (the morning light of the East)
+
+Created by Venerable Fulton J. Sheen in 1951 to pray "not for ourselves, but for the world".
 
 In each mystery we pray: 1 Our Father, 10 Hail Marys, 1 Glory Be, and the missionary aspiration:
 "Holy Mary, Queen of the Missions; pray to the Lord Jesus for us!"`
@@ -1714,41 +1720,43 @@ ${PRAYERS_CANONICAL.gloria.en}`
       isConfigCard: true,
       subDeck: 'opening',
       text: `Estructura del Santo Rosario en la Tradición Mexicana:
-1. Señal de la Cruz, Acto de Contrición y Ofrecimiento
+1. Señal de la Cruz, «Señor, abre mis labios» y Acto de Contrición
 2. Credo de los Apóstoles
 3. Padre Nuestro y 3 Ave Marías Iniciales + Gloria
 4. 5 Misterios del día con jaculatorias tradicionales mexicanas
-5. Las Tres Últimas Ave Marías a las Tres Divinas Personas
+5. Ofrecimiento y las Tres Ave Marías a las Tres Divinas Personas
 6. La Salve Regina, Letanías Lauretanas y Bajo tu Amparo`,
       textEn: `Structure of the Holy Rosary in the Mexican Tradition:
-1. Sign of the Cross, Act of Contrition, and Offering
+1. Sign of the Cross, "O Lord, open my lips" and Act of Contrition
 2. Apostles' Creed
 3. Our Father and 3 Initial Hail Marys + Glory Be
 4. 5 Mysteries of the day with traditional Mexican aspirations
-5. The Three Final Hail Marys to the Most Holy Trinity
+5. Offering and the Three Hail Marys to the Most Holy Trinity
 6. Hail Holy Queen, Litany of Loreto, and Sub Tuum Praesidium`
     },
     {
       id: 'rosario-mexicana-cruz-contricion',
-      title: '1. Señal de la Cruz y Ofrecimiento',
-      titleEn: '1. Sign of the Cross and Offering',
-      subtitle: 'Por estos misterios santos...',
-      subtitleEn: 'By these holy mysteries...',
+      title: '1. Señal de la Cruz y Acto de Contrición',
+      titleEn: '1. Sign of the Cross and Act of Contrition',
+      subtitle: 'Señor, abre mis labios…',
+      subtitleEn: 'O Lord, open my lips…',
       category: 'Santo Rosario',
       categoryEn: 'Holy Rosary',
       subDeck: 'opening',
-      text: `Por la señal de la Santa Cruz, de nuestros enemigos líbranos Señor, Dios nuestro. En el nombre del Padre, y del Hijo, y del Espíritu Santo. Amén.
+      text: `Por la señal de la Santa Cruz, de nuestros enemigos líbranos, Señor, Dios nuestro. En el nombre del Padre, y del Hijo, y del Espíritu Santo. Amén.
 
-Ofrecimiento:
-Por estos misterios santos de que hemos hecho memoria, te pedimos, ¡oh María!, de la fe santa el aumento, la exaltación de la Iglesia, del Papa el mejor acierto, de nuestra Patria la paz y del pecador la conversión.
+V. Señor, abre mis labios.
+R. Y mi boca proclamará tu alabanza.
 
-Señor mío Jesucristo, Dios y Hombre verdadero, Creador, Padre y Redentor mío; por ser Vos quien sois, bondad infinita, me pesa de todo corazón haberte ofendido. Propongo firmemente nunca más pecar. Amén.`,
+Acto de contrición:
+Señor mío Jesucristo, Dios y Hombre verdadero, Creador, Padre y Redentor mío; por ser Vos quien sois, bondad infinita, y porque os amo sobre todas las cosas, me pesa de todo corazón haberos ofendido; también me pesa porque podéis castigarme con las penas del infierno. Ayudado de vuestra divina gracia, propongo firmemente nunca más pecar, confesarme y cumplir la penitencia que me fuere impuesta. Amén.`,
       textEn: `By the sign of the Holy Cross, deliver us from our enemies, O Lord our God. In the name of the Father, and of the Son, and of the Holy Spirit. Amen.
 
-Offering:
-Through these holy mysteries which we commemorate, we ask Thee, O Mary, for the increase of holy faith, the exaltation of the Church, guidance for the Pope, peace for our homeland, and conversion for all sinners.
+V. O Lord, open my lips.
+R. And my mouth shall proclaim your praise.
 
-O my Jesus Christ, true God and true Man, my Creator, Father, and Redeemer; because Thou art who Thou art, infinite goodness, I am heartily sorry for having offended Thee. I firmly resolve never to sin again. Amen.`
+Act of contrition:
+O my Lord Jesus Christ, true God and true Man, my Creator, Father and Redeemer; because you are who you are, infinite goodness, and because I love you above all things, I am heartily sorry for having offended you; I am also sorry because you could punish me with the pains of hell. Helped by your divine grace, I firmly resolve never to sin again, to go to confession and to fulfil the penance imposed on me. Amen.`
     },
     {
       id: 'rosario-mexicana-credo',
@@ -1965,7 +1973,10 @@ export function getRosarioConcludingDeck(variant: RosaryVariant = 'mexicana'): P
         category: 'Santo Rosario Misionero',
         categoryEn: 'Missionary Holy Rosary',
         subDeck: 'concluding',
-        text: `Padre Nuestro:
+        text: `Ofrecimiento:
+Por estos misterios santos de que hemos hecho memoria, te pedimos, ¡oh María!, de la fe santa el aumento, la exaltación de la Iglesia, del Papa el mejor acierto, de nuestra Patria la paz y del pecador la conversión.
+
+Padre Nuestro:
 ${PRAYERS_CANONICAL.padreNuestro.es}
 
 1.- Dios te salve María, Hija de Dios Padre; en Tus Manos ponemos nuestra Fe para que la ilumines:

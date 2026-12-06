@@ -26,6 +26,8 @@ interface ModalPantallaProps {
   acciones?: React.ReactNode;
   /** Para vistas de fondo oscuro (letras tipo Apple Music). */
   oscuro?: boolean;
+  /** Modo presentación (compartir pantalla): letra grande y solo lo esencial. */
+  presentar?: boolean;
   /** Clase del contenido (layout propio de cada recurso). */
   className?: string;
   style?: React.CSSProperties;
@@ -40,6 +42,7 @@ export default function ModalPantalla({
   subtitulo,
   acciones,
   oscuro = false,
+  presentar = false,
   className = '',
   style,
   children,
@@ -74,7 +77,7 @@ export default function ModalPantalla({
 
   return createPortal(
     <div
-      className={`modal-pantalla${oscuro ? ' oscuro' : ''}${cerrando ? ' cerrando' : ''}`}
+      className={`modal-pantalla${oscuro ? ' oscuro' : ''}${presentar ? ' presentar' : ''}${cerrando ? ' cerrando' : ''}`}
       role="dialog"
       aria-modal="true"
       aria-label={titulo}
