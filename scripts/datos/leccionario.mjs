@@ -80,7 +80,7 @@ async function anio(año) {
     if (!porDia[d] || (e.grade ?? 0) > (porDia[d].grade ?? 0)) porDia[d] = e;
   }
 
-  const salida = { _fuentes: { citas: 'cpbjr/catholic-readings-api (MIT)', calendario: 'Liturgical Calendar API (Apache-2.0)' }, generado: new Date().toISOString(), dias: {} };
+  const salida = { _fuentes: { citas: 'cpbjr/catholic-readings-api (MIT)', calendario: 'Liturgical Calendar API (Apache-2.0)' }, dias: {} };
   let conCitas = 0;
   process.stdout.write('lecturas… ');
   for (let f = new Date(Date.UTC(año, 0, 1)); f.getUTCFullYear() === año; f.setUTCDate(f.getUTCDate() + 1)) {

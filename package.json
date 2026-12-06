@@ -12,7 +12,8 @@
     "datos:biblia": "node scripts/datos/biblia.mjs",
     "datos:leccionario": "node scripts/datos/leccionario.mjs",
     "datos:rosario": "npx --yes tsx scripts/datos/rosario.mts",
-    "datos:actualizar": "npm run datos:biblia && npm run datos:leccionario && npm run datos:rosario"
+    "datos:verificar": "npx --yes tsx scripts/datos/verificar.mts",
+    "datos:actualizar": "npm run datos:biblia && npm run datos:leccionario && npm run datos:rosario && npm run datos:verificar"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",

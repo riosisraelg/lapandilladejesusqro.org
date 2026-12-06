@@ -157,7 +157,8 @@ async function fechaActualizacion(id) {
 
 async function main() {
   const temp = mkdtempSync(join(tmpdir(), 'biblia-'));
-  const meta = { generado: new Date().toISOString(), versiones: {} };
+  // Sin marca de tiempo propia: así el archivo solo cambia cuando cambia la fuente
+  const meta = { versiones: {} };
   try {
     for (const [idioma, v] of Object.entries(VERSIONES)) {
       process.stdout.write(`${idioma}: descargando ${v.id}… `);

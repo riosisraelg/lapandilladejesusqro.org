@@ -1,0 +1,112 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Datos abiertos: Biblia católica, leccionario y pasajes del Rosario
+#
+# Las lecturas del día y el texto bíblico del sitio salen de datos guardados en el repo
+# (USCCB bloquea a los servidores desde diciembre de 2026):
+#   - src/data/biblia/{es,en}/   Biblia católica de dominio público (eBible.org)
+#   - src/data/leccionario/      citas de cada día + nombre, color y tiempo litúrgico
+#   - src/data/biblia/rosario.json  pasaje de cada misterio del Rosario
+#
+# Esta Action los mantiene al día sola:
+#   - el día 1 de cada mes descarga la versión más reciente de cada fuente,
+#   - regenera el leccionario del año en curso y del siguiente (así nunca se acaba el calendario),
+#   - verifica que todas las citas se resuelvan en español e inglés,
+#   - y, si algo cambió, abre (o actualiza) un pull request para revisarlo antes de publicar.
+# Nada se publica sin que alguien acepte el PR: Vercel despliega solo lo que llega a main.
+#
+# También se puede correr a mano: pestaña Actions → "Datos abiertos" → Run workflow,
+# o desde la terminal: gh workflow run datos-abiertos.yml
+# ─────────────────────────────────────────────────────────────────────────────
+name: Datos abiertos
+
+on:
+  schedule:
+    # 09:00 UTC = 03:00 en Querétaro, el día 1 de cada mes
+    - cron: '0 9 1 * *'
+  workflow_dispatch: {}
+
+# Solo lo necesario: escribir la rama de la actualización y abrir el PR
+permissions:
+  contents: write
+  pull-requests: write
+
+# Si se dispara dos veces seguidas, la segunda espera a la primera (no se pisan)
+concurrency:
+  group: datos-abiertos
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # Una rama nueva por corrida (el número de corrida la hace única)
+      RAMA: datos/actualizacion-${{ github.run_id }}
+    steps:
+      # 1. Traer el código de main
+      - name: Traer el repositorio
+        uses: actions/checkout@v4
+
+      # 2. Node 22: los scripts usan fetch, módulos ES y tsx (no hace falta npm install)
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # 3. Biblia: descarga los USFM más recientes de eBible.org y los convierte a JSON
+      #    (es: spabll con "Yahvé" → "el Señor"; en: eng-web-c). Ver scripts/datos/biblia.mjs
+      - name: Actualizar la Biblia
+        run: node scripts/datos/biblia.mjs
+
+      # 4. Leccionario del año en curso y del siguiente. Ver scripts/datos/leccionario.mjs
+      - name: Actualizar el leccionario
+        run: node scripts/datos/leccionario.mjs
+
+      # 5. Pasajes de los 20 misterios, tomados de la Biblia recién descargada
+      - name: Actualizar los pasajes del Rosario
+        run: npx --yes tsx scripts/datos/rosario.mts
+
+      # 6. Control de calidad: si menos del 99 % de las citas se resuelven, la Action falla
+      #    y no se abre ningún PR (los datos rotos nunca llegan al sitio)
+      - name: Verificar los datos
+        run: npx --yes tsx scripts/datos/verificar.mts
+
+      # 7. ¿Cambió algo? Los scripts no guardan marcas de tiempo, así que un diff vacío
+      #    significa que las fuentes no cambiaron y no hace falta PR. También cuenta un año
+      #    nuevo de leccionario (archivo sin seguimiento todavía).
+      - name: Revisar si hay cambios
+        id: cambios
+        run: |
+          if git diff --quiet -- src/data && [ -z "$(git ls-files --others --exclude-standard -- src/data)" ]; then
+            echo "hay=false" >> "$GITHUB_OUTPUT"
+            echo "Sin cambios en los datos."
+          else
+            echo "hay=true" >> "$GITHUB_OUTPUT"
+            git diff --stat -- src/data | tail -5
+          fi
+
+      # 8. Abrir el PR con los datos nuevos (con el resumen de la verificación en la descripción)
+      - name: Abrir pull request
+        if: steps.cambios.outputs.hay == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$RAMA"
+          git add src/data
+          git commit -m "chore(datos): actualizar Biblia, leccionario y pasajes del Rosario"
+          git push origin "$RAMA"
+          {
+            echo "Actualización automática de los datos abiertos del sitio."
+            echo
+            echo '```'
+            npx --yes tsx scripts/datos/verificar.mts
+            echo '```'
+            echo
+            echo "Fuentes: eBible.org (Biblia, dominio público), cpbjr/catholic-readings-api (citas, MIT) y Liturgical Calendar API (calendario)."
+            echo "Revisa el diff y acepta el PR para publicarlo; Vercel despliega al llegar a main."
+          } > cuerpo.md
+          gh pr create --base main --head "$RAMA" \
+            --title "Datos abiertos: actualización de $(date -u +%Y-%m)" \
+            --body-file cuerpo.md
