@@ -100,6 +100,8 @@
     .horizonte-barcas { overflow: visible; }
     .ola-orilla { fill: var(--papel); }
     .horizonte-barcas .nave { filter: drop-shadow(0 4px 3px rgba(20, 12, 6, 0.2)); }
+    /* En teléfonos la sombra se recalcula en cada cuadro y calienta el equipo: sin sombra */
+    @media (pointer: coarse) { .horizonte-barcas .nave { filter: none; } }
   `;
 
   function ponerDefs() {
@@ -124,6 +126,10 @@
     3: { seg: 100, amp: 4, arriba: 72, deriva: -200 / 30, rumbo: 7, tam: 0.52 },
   };
   const reducido = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // ~30 cuadros por segundo bastan para un vaivén lento (la mitad de trabajo que a 60)
+  const CADA_MS = 33;
+  // Nada que mover si hay una ventana abierta encima o la pestaña no se ve
+  const tapado = () => document.hidden || document.querySelector(".modal-pantalla") !== null;
 
   function onda(y, seg, amp, corrimiento, W) {
     const ciclo = 2 * seg;
@@ -220,10 +226,13 @@
       obsVisible = new IntersectionObserver((en) => { visible = en[0].isIntersecting; });
       obsVisible.observe(caja);
       const t0 = performance.now();
+      let ultimo = -1e9;
       (function cuadro(ahora) {
         if (!vivo) return;
         idCuadro = requestAnimationFrame(cuadro);
-        if (visible) dibujar((ahora - t0) / 1000);
+        if (!visible || tapado() || ahora - ultimo < CADA_MS) return;
+        ultimo = ahora;
+        dibujar((ahora - t0) / 1000);
       })(t0);
     }
 

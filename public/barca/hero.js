@@ -13,6 +13,11 @@ function iniciar(hero) {
   const contenido = hero.querySelector(".hero-contenido");
   const reloj = document.querySelector(".reloj");
   const reducido = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Teléfonos y tabletas: el cielo es un shader pesado; se pinta a menos resolución y menos
+  // cuadros por segundo para que el teléfono no se caliente (en la vista casi no se nota)
+  const ligero = matchMedia("(pointer: coarse)").matches;
+  // Nada que pintar si hay una ventana abierta encima (Rosario, Lecturas…) o la pestaña no se ve
+  const tapado = () => document.hidden || document.querySelector(".modal-pantalla") !== null;
 
   const ESCENA_ALTO = 1120; // unidades de escena que caben en la altura del hero
   const DEMO_SEG = 75;      // un día completo en modo "ver el día"
@@ -85,7 +90,7 @@ function iniciar(hero) {
   function medir() {
     const r = hero.getBoundingClientRect();
     W = r.width; H = r.height;
-    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    dpr = Math.min(window.devicePixelRatio || 1, ligero ? 1 : 1.5);
     esc = Math.max(H / ESCENA_ALTO, W / 2400);
     xa = 800 - W / 2 / esc; xb = 800 + W / 2 / esc;
     fondoTexto = contenido ? contenido.getBoundingClientRect().bottom - r.top : 0;
@@ -405,12 +410,13 @@ function iniciar(hero) {
   function cuadro(ahora) {
     if (!vivo) return;
     idCuadro = requestAnimationFrame(cuadro);
-    if (!visible) return;
+    if (!visible || tapado()) return;
     const t = reducido ? 0 : (ahora - t0) / 1000;
     const h = horaActual(ahora);
     const pal = paleta(h);
-    // el cielo se pinta a ~30 cuadros; con movimiento reducido, una vez por minuto
-    const cada = reducido && estado.modo === "real" ? 60000 : 33;
+    // el cielo se pinta a ~24 cuadros (computadora) o ~10 (teléfono); con movimiento reducido,
+    // una vez por minuto
+    const cada = reducido && estado.modo === "real" ? 60000 : ligero ? 100 : 42;
     if (ahora - ultimoGL >= cada) {
       ultimoGL = ahora;
       if (gl) { uniformes(h, t, pal); gl.viewport(0, 0, lienzo.width, lienzo.height); gl.drawArrays(gl.TRIANGLES, 0, 3); }
