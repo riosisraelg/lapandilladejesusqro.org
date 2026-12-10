@@ -23,7 +23,8 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "rrule": "^2.8.1",
-    "spanish-mass-readings": "file:./subprojects/spanish-mass-readings"
+    "spanish-mass-readings": "file:./subprojects/spanish-mass-readings",
+    "stripe": "^23.3.0"
   },
   "workspaces": [
     "subprojects/*"
