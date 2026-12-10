@@ -62,6 +62,32 @@ function Formulario({ tarifas }: { tarifas: TarifasDonativo }) {
   const raiz = useRef<HTMLDivElement>(null);
 
   // De regreso de Stripe: /donaciones?donativo=<sesión> o ?donativo=cancelado
+  const sesion = useRef<string | null>(null);
+  const espera = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [revisando, setRevisando] = useState(false);
+
+  // Pide el resumen. Si ya se pagó pero Stripe aún no reporta la comisión real,
+  // vuelve a preguntar unas veces (a los 2, 4 y 8 segundos) antes de dejar el estimado.
+  function revisar(intento = 0) {
+    const id = sesion.current;
+    if (!id) return;
+    setRevisando(true);
+    fetch(`/api/donaciones/resumen?sesion=${encodeURIComponent(id)}`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((resumen: ResumenDonativo) => {
+        setVuelta({ tipo: 'resumen', resumen });
+        if (resumen.estado === 'pagado' && !resumen.real && intento < 3) {
+          espera.current = setTimeout(() => revisar(intento + 1), 2000 * 2 ** intento);
+        } else {
+          setRevisando(false);
+        }
+      })
+      .catch(() => {
+        setRevisando(false);
+        setVuelta((v) => (v.tipo === 'resumen' ? v : { tipo: 'error' }));
+      });
+  }
+
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get('donativo');
     if (!id) return;
@@ -70,11 +96,13 @@ function Formulario({ tarifas }: { tarifas: TarifasDonativo }) {
       setVuelta({ tipo: 'cancelado' });
       return;
     }
+    sesion.current = id;
     setVuelta({ tipo: 'cargando' });
-    fetch(`/api/donaciones/resumen?sesion=${encodeURIComponent(id)}`)
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-      .then((resumen: ResumenDonativo) => setVuelta({ tipo: 'resumen', resumen }))
-      .catch(() => setVuelta({ tipo: 'error' }));
+    revisar();
+    return () => {
+      if (espera.current) clearTimeout(espera.current);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Si la persona regresa con "atrás" desde Stripe, el botón vuelve a funcionar
@@ -111,6 +139,9 @@ function Formulario({ tarifas }: { tarifas: TarifasDonativo }) {
   }
 
   function otraVez() {
+    if (espera.current) clearTimeout(espera.current);
+    sesion.current = null;
+    setRevisando(false);
     window.history.replaceState(null, '', '/donaciones');
     setVuelta({ tipo: 'nada' });
   }
@@ -142,11 +173,18 @@ function Formulario({ tarifas }: { tarifas: TarifasDonativo }) {
                 : 'El pago no se completó. Este sería el reparto:'}
           </p>
           <TablaDesglose desglose={vuelta.resumen.desglose} real={vuelta.resumen.real} tarifas={tarifas} />
-          <p className="donar-nota">
+          <p className="donar-nota" role="status">
             {vuelta.resumen.real
               ? 'Cifras reales que reporta Stripe para este pago.'
-              : 'Estimado: Stripe aún no reporta las cifras finales de este pago.'}
+              : revisando
+                ? 'Estimado. Pidiendo a Stripe las cifras reales…'
+                : 'Estimado: Stripe aún no reporta las cifras finales de este pago.'}
           </p>
+          {!vuelta.resumen.real && !revisando && vuelta.resumen.estado !== 'sin-pagar' && (
+            <button type="button" className="boton boton-casco" onClick={() => revisar(3)}>
+              Ver cifras reales
+            </button>
+          )}
           <button type="button" className="boton boton-linea boton-linea-casco" onClick={otraVez}>
             Hacer otro donativo
           </button>

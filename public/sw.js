@@ -13,6 +13,7 @@
  *   - /api/mass-readings:           red primero → copia guardada del mismo día e idioma
  *   - /api/biblia?libro=&cap=:      se arma el capítulo con el libro guardado; si no está, red
  *   - /api/calendar y otras /api:   red primero → última copia guardada
+ *   - /api/donaciones/*:            no se toca (siempre red, sin copia: son pagos)
  *
  * Se registra como /sw.js?v=<versión> (src/components/AppSinConexion.tsx): cada deploy trae
  * una versión nueva, así que el navegador instala este worker otra vez y renueva el shell.
@@ -194,6 +195,9 @@ self.addEventListener('fetch', (evento) => {
   // Datos internos de Next para navegar sin recargar: si falla, Next recarga la página
   // completa y entonces sí respondemos con la copia guardada
   if (peticion.headers.get('RSC') || url.searchParams.has('_rsc')) return;
+
+  // Donativos (Stripe): siempre a la red y sin copia guardada
+  if (url.pathname.startsWith('/api/donaciones/')) return;
 
   if (peticion.mode === 'navigate') return evento.respondWith(pagina(peticion, url));
   if (url.pathname === '/api/mass-readings') return evento.respondWith(lecturas(peticion, url));

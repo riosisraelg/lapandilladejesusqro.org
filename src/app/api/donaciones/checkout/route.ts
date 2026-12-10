@@ -46,6 +46,9 @@ export async function POST(req: Request) {
           },
         },
       ],
+      // Cobro inmediato: con 'automatic_async' (lo normal en la API nueva) la comisión e IVA
+      // reales (balance_transaction) llegan después y al volver solo habría estimado.
+      payment_intent_data: { capture_method: 'automatic' },
       success_url: `${sitio}/donaciones?donativo={CHECKOUT_SESSION_ID}`,
       cancel_url: `${sitio}/donaciones?donativo=cancelado`,
       metadata: { origen: 'donaciones' },
