@@ -25,7 +25,8 @@ import {
 import MysteryArtworkIcon from '../components/RosarioArtworkIcons';
 import { calculateDeckHSL } from '../utils/deckColors';
 import GuiaConfesion, { PASOS_CONFESION, type PasoConfesion } from '../components/recursos/GuiaConfesion';
-import { BotonIdioma, BotonPresentar, Segmentado, NavegadorPasos, Encabezado, Tarjeta, Etiqueta, Boton, Pasaje, Biblia, IconoActualizar, IconoCruz } from '../components/recursos';
+import { BotonIdioma, BotonPresentar, BotonAcordes, PanelAcordes, Segmentado, NavegadorPasos, Encabezado, Tarjeta, Etiqueta, Boton, Pasaje, Biblia, IconoActualizar, IconoCruz } from '../components/recursos';
+import { acordesDe, soloAcordes, type Notacion } from '../lib/acordes';
 import { RosarioInicio, RosarioMisterio, ContadorDecena, nombreTradicion } from '../components/recursos/Rosario';
 
 // ── SVG Icon Components ──
@@ -235,7 +236,20 @@ const FAQ_DATA: Array<{ q: string; a: React.ReactNode }> = [
   }
 ];
 
-const defaultSongs = [
+interface Cancion {
+  id: string;
+  title: string;
+  artist: string;
+  /** Tono, cejilla… (se ve con los acordes) */
+  nota?: string;
+  lyrics: string;
+}
+
+// Cancionero. Los acordes van entre corchetes antes de la sílaba donde caen ("Cami[C]nando");
+// sin el botón "Acordes" se quitan (ver src/lib/acordes.ts). `nota`: tono, cejilla…
+// Fuentes de los acordes: LaCuerda (Caminando Juntos, La Guadalupana, Gloria de M. Valverde),
+// cancionero oficial de Hakuna 2026 (Noche), GuitarTabsExplorer (Tú el único Rey).
+const defaultSongs: Cancion[] = [
   {
     id: "lema",
     title: "Coro RUAH (Lema)",
@@ -248,18 +262,19 @@ Siempre que me mires quiero que me encuentres con fuego en el corazón.
     id: "gloria_martin_valverde",
     title: "Gloria",
     artist: "Martín Valverde",
-    lyrics: `Gloria,  Gloria,
-Gloria, Gloria.
-A Jesús El Señor,
-al Cordero de Dios.
-Al Nombre sobre todo nombre. (x2)
-Gloria, Glo- ria,
-Gloria, Glo- ria,
-A Jesús El Señor,
-al Cordero de Dios.
-Al Nombre sobre todo nombre. (x2)
-Al Nombre sobre
-todo nombre.`
+    nota: "Tono: Mi menor",
+    lyrics: `[Em]Gloria, [B7]Gloria,
+[Em]Gloria, [B7]Gloria.
+A Je[C]sús El Se[D]ñor,
+al [G]Cordero de [Em]Dios.
+Al [Am]Nombre sobre [Bm]todo [Em]nombre. (x2)
+[Em]Gloria, [B7]Glo- ria,
+[Em]Gloria, [B7]Glo- ria,
+A Je[C]sús El Se[D]ñor,
+al [G]Cordero de [Em]Dios.
+Al [Am]Nombre sobre [Bm]todo [Em]nombre. (x2)
+Al [Am]Nombre sobre
+[Bm]todo [Em]nombre.`
   },
   {
     id: "surge_valentia_berit",
@@ -309,9 +324,11 @@ Surge valentiiiiiiiiaaaaa.`
     id: "noche_hakuna",
     title: "Noche",
     artist: "Hakuna",
-    lyrics: `Por tu iglesia, que te espera a oscuras
-Por tu pueblo, que te reza guardando la
-aurora.
+    nota: "Cejilla en el 1.er traste · Los versos se recitan sobre C♯m A E G♯m",
+    lyrics: `[C#m] [A] [E] [G#m]
+Por tu igle[C#m]sia, que te espera a oscuras [A]
+Por tu pueblo, [E]que te reza guardando la
+[G#m]aurora.
 Te rogamos, te rogamos.
 Por las naciones paganas
 que tienen sed de ti sin saberlo,
@@ -337,10 +354,10 @@ Por todos los que sufren la tentación del
 suicidio.
 Por los dispuestos a dejar ganar al mal.
 Por aquellos cuyas noches son interminables
-Y a los que en la angustia les ha quitado la
-paz.
-Kyrie Eleison, Kyrie Eleison,
-Kyrie Eleison, Kyrie Eleison, Kyrie Eleison.
+Y a los que en la angustia les ha qui[G#m]tado la
+paz. [G#] [C#m]
+[A]Kyrie Eleison, Kyrie [E]Eleison, [G#m]
+[C#m]Kyrie Eleison, Kyrie [A]Eleison, Kyrie [E]Eleison. [G#m] [G#]
 Por aquellos que trabajan
 en la prostitución
 y se ven obligados a vender su amor.
@@ -352,8 +369,8 @@ Por aquellos a los que torturan.
 Por criminales, por los ladrones,
 por los que erran en soledad.
 Por los que sufren
-a indiferencia de los demás.
-Kyrie Eleison, Kyrie Eleison.
+[G#m]a indiferencia de los [G#]demás. [C#m]
+[A]Kyrie Eleison, Kyrie [E]Eleison. [G#m]
 Por la ciudad, por todos sus habitantes,
 que en sus sueños, solo existas Tú.
 Por nuestros difuntos,
@@ -363,10 +380,10 @@ Por los niños que descansan
 en el seno de su madre.
 Por las mujeres que van a dar a luz.
 Para que reine tu paz en cada hogar.
-Por los que quieren saciar tu sed de amar
-Kyrie Eleison, Kyrie Eleison Kyrie Eleison,
-Kyrie Eleison, Kyrie Eleison, Kyrie Eleison,
-Ten piedad, ten piedad, ten piedad.
+Por los que quieren sa[G#m]ciar tu sed de a[G#]mar [C#m]
+[A]Kyrie Eleison, Kyrie [E]Eleison [G#m]Kyrie Eleison,
+[C#m]Kyrie Eleison, Kyrie [A]Eleison, Kyrie [E]Eleison, [G#m] [G#]
+[C#m]Ten piedad, ten piedad, ten piedad.
 Ten piedad, ten piedad, ten piedad.
 Ten piedad, ten piedad, ten piedad
 Ten piedad, Señor, ten piedad.`
@@ -384,43 +401,66 @@ Aqua lateris Christi, lava me.`
     id: "tu_el_unico_rey_tuyo",
     title: "TÚ el único REY",
     artist: "Tuyo",
-    lyrics: `Tú, el Único Rey que tiene que reinar,
-El Único Señor al que voy a alabar.
-Hoy levanto el corazón al que lo conquistó,
-simplemente porque Tú eres Dios.
-Tú, el Único Rey que tiene que reinar,
-El Único Señor al que voy a alabar.
-Hoy levanto el corazón al que lo conquistó,
-simplemente porque Tú eres Dios.`
+    nota: "Posiciones de Sol · Tono original: Si♭ (cejilla en el 3.er traste)",
+    lyrics: `[G]Tú, el [D/F#]Único [Em]Rey que tiene que rei[C]nar,
+El Único Se[D]ñor al que voy a ala[G]bar.
+[G]Hoy [D/F#]levanto [Em]el corazón al que lo conquis[C]tó,
+simple[D]mente porque Tú eres [G]Dios.
+[G]Tú, el [D/F#]Único [Em]Rey que tiene que rei[C]nar,
+El Único Se[D]ñor al que voy a ala[G]bar.
+[G]Hoy [D/F#]levanto [Em]el corazón al que lo conquis[C]tó,
+simple[D]mente porque Tú eres [G]Dios.`
   },
   {
     id: "la_guadalupana",
     title: "La Guadalupana",
     artist: "M. Esperón, E. Cortázar",
-    lyrics: `Desde el cielo, una hermosa mañana
-desde el cielo, una hermosa mañana,
-la Guadalupana, la Guadalupana,
-la Guadalupana bajó al Tepeyac.
-La Guadalupana, la Guadalupana,
-la Guadalupana bajó al Tepeyac.
-Suplicante, juntaba sus manos
-Suplicante, juntaba sus manos.
-Y eran mexicanos, y eran mexicanos
-Y eran mexicanos, su porte y su faz.
-Y eran mexicanos, y eran mexicanos
-Y eran mexicanos, su porte y su faz.
-Su llegada llenó de alegría,
-su llegada llenó de alegría.
-De luz y armonía, de luz y armonía,
-de luz y armonía todo el Anáhuac
-de luz y armonía, de luz y armonía
-de luz y armonía todo el Anáhuac.
-Desde entonces, para el mexicano,
-desde entonces, para el mexicano.
-Ser Guadalupano, ser Guadalupano,
-ser Guadalupano es algo esencial.
-Ser Guadalupano, ser Guadalupano,
-ser Guadalupano es algo esencial.`
+    nota: "Tono: Sol",
+    lyrics: `[G]Desde el cielo, una hermosa mañana
+[G]desde el cielo, una hermosa mañana,
+la Guadalu[C]pana, la Guadalu[G]pana,
+la Guadalu[D7]pana bajó al Tepe[G]yac.
+La Guadalu[C]pana, la Guadalu[G]pana,
+la Guadalu[D7]pana bajó al Tepe[G]yac.
+[G]Suplicante, juntaba sus manos
+[G]Suplicante, juntaba sus manos.
+Y eran mexi[C]canos, y eran mexi[G]canos
+Y eran mexi[D7]canos, su porte y su [G]faz.
+Y eran mexi[C]canos, y eran mexi[G]canos
+Y eran mexi[D7]canos, su porte y su [G]faz.
+[G]Su llegada llenó de alegría,
+[G]su llegada llenó de alegría.
+De luz y armo[C]nía, de luz y armo[G]nía,
+de luz y armo[D7]nía todo el A[G]náhuac
+de luz y armo[C]nía, de luz y armo[G]nía
+de luz y armo[D7]nía todo el A[G]náhuac.
+[G]Desde entonces, para el mexicano,
+[G]desde entonces, para el mexicano.
+Ser Guadalu[C]pano, ser Guadalu[G]pano,
+ser Guadalu[D7]pano es algo esen[G]cial.
+Ser Guadalu[C]pano, ser Guadalu[G]pano,
+ser Guadalu[D7]pano es algo esen[G]cial.`
+  },
+  {
+    // Eduardo de Zayas (1964). Acordes: LaCuerda (Música Católica), tono de Do como en Flor y Canto
+    id: "caminando_juntos",
+    title: "Caminando Juntos",
+    artist: "Eduardo de Zayas",
+    nota: "Tono: Do",
+    lyrics: `Cami[C]nando juntos, vamos a [G7]salir,
+y nos despedimos con un breve adi[C]ós. [C7]
+A[Am]diós quiere decir, [F]vaya usted con [C]Dios,
+mi corazón se a[G7]legra, contigo voy Se[C]ñor.
+Vamos [C]siempre a obscuras, si nos [G7]falta el sol,
+vamos siempre solos, si nos falta [C]Dios. [C7]
+Dios es [C]buen amigo, para ca[G7]minar,
+si Él viene conmigo, qué seguro an[C]dar. [C7]
+A[Am]diós quiere decir, [F]vaya usted con [C]Dios,
+mi corazón se a[G7]legra, contigo voy Se[C]ñor.
+No ca[C]mino solo, porque voy [G7]con Dios,
+y saludo a todos, con un gran adi[C]ós. [C7]
+A[Am]diós quiere decir, [F]vaya usted con [C]Dios,
+mi corazón se a[G7]legra, contigo voy Se[C]ñor.`
   }
 ];
 
@@ -725,6 +765,23 @@ export default function Landing() {
     setLecturaIdx(0);
     try { localStorage.setItem('modo_presentar', v ? '1' : '0'); } catch {}
   }, []);
+  // Cancionero: acordes encima de la letra (botón "Acordes" de la barra) y su notación; se recuerdan
+  const [verAcordes, setVerAcordes] = useState(false);
+  const [notacion, setNotacion] = useState<Notacion>('americana');
+  useEffect(() => {
+    try {
+      setVerAcordes(localStorage.getItem('cancionero_acordes') === '1');
+      if (localStorage.getItem('cancionero_notacion') === 'latina') setNotacion('latina');
+    } catch {}
+  }, []);
+  const cambiarAcordes = useCallback((v: boolean) => {
+    setVerAcordes(v);
+    try { localStorage.setItem('cancionero_acordes', v ? '1' : '0'); } catch {}
+  }, []);
+  const cambiarNotacion = useCallback((n: Notacion) => {
+    setNotacion(n);
+    try { localStorage.setItem('cancionero_notacion', n); } catch {}
+  }, []);
   // Biblia católica abierta (?modal=biblia&libro=JHN&cap=1)
   const [showBiblia, setShowBiblia] = useState(false);
   const [bibliaLibro, setBibliaLibro] = useState<string | null>(null);
@@ -741,7 +798,7 @@ export default function Landing() {
   };
 
   // Cancionero state
-  const [songs] = useState<Array<{ id: string; title: string; artist: string; lyrics: string }>>(defaultSongs);
+  const [songs] = useState<Cancion[]>(defaultSongs);
 
   // Oraciones state & Deck Architecture
   const [activeOracionDeck, setActiveOracionDeck] = useState<'comunidad' | 'basicas' | 'alimentos' | 'rosario'>('comunidad');
@@ -1494,6 +1551,7 @@ export default function Landing() {
         titulo="Cancionero"
         oscuro
         className="apple-music-mode"
+        acciones={<BotonAcordes activo={verAcordes} onCambiar={cambiarAcordes} />}
       >
         <AppleMusicLyrics
           sinCerrar
@@ -1502,7 +1560,18 @@ export default function Landing() {
           onClose={() => setModalUrl(null)}
           onPrev={() => handleSongNav(activeSongIdx - 1)}
           onNext={() => handleSongNav(activeSongIdx + 1)}
-          lines={songs[activeSongIdx]?.lyrics.split('\n').map(l => ({ text: l, isLeft: true })) || []}
+          notacionAcordes={verAcordes ? notacion : null}
+          antes={verAcordes && songs[activeSongIdx] ? (
+            <PanelAcordes
+              acordes={acordesDe(songs[activeSongIdx].lyrics)}
+              nota={songs[activeSongIdx].nota}
+              notacion={notacion}
+              onNotacion={cambiarNotacion}
+            />
+          ) : undefined}
+          lines={(songs[activeSongIdx]?.lyrics.split('\n') || [])
+            .filter((l) => verAcordes || !soloAcordes(l)) // la introducción (solo acordes) no se ve sin acordes
+            .map(l => ({ text: l, isLeft: true }))}
         />
       </ModalPantalla>
 

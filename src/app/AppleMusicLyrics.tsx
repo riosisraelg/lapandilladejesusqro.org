@@ -2,6 +2,8 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { IconoAnterior, IconoSiguiente } from '../components/recursos/Iconos';
+import { LineaConAcordes } from '../components/recursos/Acordes';
+import { quitarAcordes, type Notacion } from '../lib/acordes';
 
 interface LyricLineProps {
   text: string;
@@ -31,6 +33,11 @@ interface AppleMusicLyricsProps {
   // Deep Linking
   onSectionChange?: (section: string) => void;
   initialSection?: string | null;
+
+  /** Cancionero: dibujar los acordes ([C]…) encima de la letra; null = solo la letra */
+  notacionAcordes?: Notacion | null;
+  /** Algo arriba de la letra, dentro del área que se desplaza (p. ej. el panel de acordes) */
+  antes?: React.ReactNode;
 }
 
 // ── Dynamic Gradient Palette System ──
@@ -204,7 +211,9 @@ export default function AppleMusicLyrics({
   onTouchEnd,
   onTouchCancel,
   onSectionChange,
-  initialSection
+  initialSection,
+  notacionAcordes = null,
+  antes,
 }: AppleMusicLyricsProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [activeLine, setActiveLine] = useState<number>(0);
@@ -333,7 +342,8 @@ export default function AppleMusicLyrics({
         </div>
       </div>
 
-      <div className="lyric-scroll-container" ref={containerRef}>
+      <div className={`lyric-scroll-container${notacionAcordes ? ' con-acordes' : ''}`} ref={containerRef}>
+        {antes}
         {lines.map((line, idx) => {
           if (line.text.startsWith('---SECTION---')) {
             return (
@@ -358,8 +368,8 @@ export default function AppleMusicLyrics({
           else if (line.speaker !== undefined && !line.isLeft) lineClass += " duet-right";
 
           return (
-            <p key={idx} data-index={idx} data-text={line.text} className={lineClass}>
-              {line.text}
+            <p key={idx} data-index={idx} data-text={quitarAcordes(line.text)} className={lineClass}>
+              {notacionAcordes ? <LineaConAcordes texto={line.text} notacion={notacionAcordes} /> : quitarAcordes(line.text)}
             </p>
           );
         })}

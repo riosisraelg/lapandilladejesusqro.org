@@ -1033,7 +1033,7 @@
    Quien comparte su pantalla de computadora en una llamada; casi todos lo ven en
    un teléfono, así que la pantalla compartida llega muy reducida. Aquí: letra
    enorme, solo texto e imagen, una parte a la vez y alto contraste. */
-.rc-presentar-boton {
+:is(.rc-presentar-boton, .rc-acordes-boton) {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -1049,9 +1049,9 @@
   cursor: pointer;
   white-space: nowrap;
 }
-.rc-presentar-boton:hover { background: rgba(226, 192, 138, 0.12); }
-.rc-presentar-boton.activo { background: var(--oro, #d2a86a); color: var(--casco-hondo, #2d1d13); border-color: var(--oro, #d2a86a); }
-.rc-presentar-boton:focus-visible { outline: 3px solid var(--oro-claro, #e2c08a); outline-offset: 2px; }
+:is(.rc-presentar-boton, .rc-acordes-boton):hover { background: rgba(226, 192, 138, 0.12); }
+:is(.rc-presentar-boton, .rc-acordes-boton).activo { background: var(--oro, #d2a86a); color: var(--casco-hondo, #2d1d13); border-color: var(--oro, #d2a86a); }
+:is(.rc-presentar-boton, .rc-acordes-boton):focus-visible { outline: 3px solid var(--oro-claro, #e2c08a); outline-offset: 2px; }
 /* Solo en escritorio: es para quien comparte pantalla desde su computadora */
 @media (max-width: 899px) { .rc-presentar-boton { display: none; } }
 
@@ -1175,3 +1175,70 @@
 }
 .modal-pantalla.presentar .rc-decena-cuentas span { flex: none; max-width: none; width: 100%; height: auto; aspect-ratio: 1; border-width: 3px; border-radius: 50%; }
 .modal-pantalla .rc-misterio-continente { margin: 0; font-family: var(--f-display); font-weight: 700; font-size: 1.05rem; color: var(--casco); }
+
+/* ══ Cancionero: acordes (botón "Acordes" de la barra) ══════════════════════
+   Los acordes van encima de su sílaba (src/components/recursos/Acordes.tsx).
+   El botón se ve también en el teléfono; en pantallas muy angostas, solo el ícono. */
+@media (max-width: 359px) { .rc-acordes-boton { padding: 0 12px; } .rc-acordes-boton span { display: none; } }
+
+.modal-pantalla .con-acordes .lyric-line { margin: 0.7rem 0; line-height: 1.15; }
+.ac-palabra { white-space: nowrap; }
+.ac-trozo { display: inline-block; }
+.ac-acorde {
+  display: block;
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: 0.52em;
+  line-height: 1.35;
+  letter-spacing: 0.01em;
+  color: var(--oro-claro, #e2c08a);
+  white-space: nowrap;
+}
+.lyric-line:not(.active) .ac-acorde { opacity: 0.75; }
+.ac-trozo--solo .ac-acorde { padding-right: 0.7em; }
+
+.ac-panel {
+  margin: 0 0 1.6rem;
+  padding: 14px;
+  border-radius: 16px;
+  background: rgba(241, 239, 234, 0.06);
+  border: 1px solid rgba(241, 239, 234, 0.14);
+}
+.ac-panel-cabeza { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-bottom: 12px; }
+.ac-nota { margin: 0; font-family: var(--f-display); font-weight: 600; font-size: 0.95rem; line-height: 1.35; color: var(--oro-claro, #e2c08a); }
+.ac-panel > .ac-nota { color: rgba(241, 239, 234, 0.75); }
+.ac-notacion { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; border: 1px solid rgba(241, 239, 234, 0.3); }
+.ac-notacion button {
+  min-height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--papel, #f1efea);
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.ac-notacion button[aria-pressed='true'] { background: var(--oro, #d2a86a); color: var(--casco-hondo, #2d1d13); }
+.ac-notacion button:focus-visible { outline: 3px solid var(--oro-claro, #e2c08a); outline-offset: 2px; }
+.ac-diagramas { display: flex; flex-wrap: wrap; gap: 10px; }
+.ac-diagrama {
+  flex: none;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 6px 4px;
+  border-radius: 12px;
+  background: rgba(241, 239, 234, 0.94);
+  color: var(--casco-hondo, #2d1d13);
+}
+.ac-diagrama figcaption { font-family: var(--f-display); font-weight: 700; font-size: 1rem; line-height: 1.2; }
+.ac-diagrama--sin { justify-content: center; min-width: 70px; min-height: 60px; }
+.ac-cuerda, .ac-linea-traste { stroke: #5c4a3d; stroke-width: 1; }
+.ac-cejuela, .ac-dedo { fill: #2d1d13; }
+.ac-aire { fill: none; stroke: #2d1d13; stroke-width: 1.4; }
+.ac-marca { font: 700 11px system-ui, sans-serif; fill: #2d1d13; text-anchor: middle; }
+.ac-traste-num { font: 700 10px system-ui, sans-serif; fill: #2d1d13; }

@@ -15,6 +15,7 @@ export { default as Acordeon } from './Acordeon';
 export { default as Marcable } from './Marcable';
 export { default as Pasaje } from './Pasaje';
 export { default as Biblia } from './Biblia';
+export { BotonAcordes, LineaConAcordes, PanelAcordes, DiagramaGuitarra } from './Acordes';
 export type { VersoPasaje } from './Pasaje';
 export * from './Iconos';
 
