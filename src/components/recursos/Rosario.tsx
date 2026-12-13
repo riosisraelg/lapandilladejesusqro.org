@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { MISTERIOS_DATA, type MysteryType, type RosaryVariant, type PrayerCard } from '../../data/oracionesData';
 import Segmentado from './Segmentado';
 import Encabezado from './Encabezado';
@@ -122,8 +122,13 @@ export function RosarioMisterio({
   const fruto = (en ? oracion.frutoEn : oracion.fruto) ||
     (en ? oracion.reflectionQuestionEn : oracion.reflectionQuestion)?.replace(/^\s*(Fruto del misterio|Fruit of the mystery)\s*:\s*/i, '');
 
+  const [proporcion, setProporcion] = useState<number | null>(null);
+
   return (
-    <article className="rc-misterio">
+    <article
+      className={`rc-misterio${proporcion && proporcion > 1.05 ? ' rc-misterio--horizontal' : ''}`}
+      style={proporcion ? ({ '--proporcion-imagen': proporcion.toFixed(3) } as React.CSSProperties) : undefined}
+    >
       <header className="rc-misterio-cabeza">
         <p className="rc-antetitulo">
           {nombreMisterios} · {en ? `Mystery ${oracion.mysteryNumber} of 5` : `${oracion.mysteryNumber}.º de 5`}
@@ -138,12 +143,18 @@ export function RosarioMisterio({
       </header>
 
       {oracion.image && (
+        // El marco toma la forma de cada imagen (vertical u horizontal): se ve completa, sin recortes.
+        // La proporción se lee al cargar; en modo presentación decide el ancho de la columna de la imagen.
         <img
           className="rc-misterio-imagen"
-          src={`/rosary-art/${oracion.image}.png`}
+          src={`/rosary-art/${/\.(png|jpe?g|webp)$/i.test(oracion.image) ? oracion.image : `${oracion.image}.png`}`}
           alt=""
           loading="lazy"
           draggable={false}
+          onLoad={(e) => {
+            const { naturalWidth: w, naturalHeight: h } = e.currentTarget;
+            if (w && h) setProporcion(w / h);
+          }}
         />
       )}
 

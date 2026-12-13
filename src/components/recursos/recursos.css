@@ -717,12 +717,15 @@
 /* Rosario: misterio */
 .rc-misterio { display: flex; flex-direction: column; gap: 18px; }
 .rc-misterio-cabeza { display: flex; flex-direction: column; gap: 6px; }
+/* La imagen se ve completa (vertical u horizontal): el marco es la imagen misma, sin recortes */
 .modal-pantalla .rc-misterio-imagen {
   display: block;
-  width: 100%;
+  width: auto;
+  max-width: 100%;
   height: auto;
-  max-height: min(38vh, 340px);
-  object-fit: cover;
+  max-height: min(56vh, 520px);
+  margin-inline: auto;
+  object-fit: contain;
   border-radius: var(--r);
   background: var(--triplay);
   -webkit-user-drag: none;
@@ -1118,9 +1121,11 @@
 .modal-pantalla.presentar .deck-modal-layout .stacked-deck-container { max-width: var(--p-ancho) !important; }
 .modal-pantalla.presentar .deck-modal-layout .stacked-card.rc-carta { padding: clamp(24px, 1.2vw + 1.6vh, 64px) !important; box-shadow: none !important; container-type: size; }
 @media (min-width: 900px) {
-  /* La imagen (vertical, 410×564) mide lo que permite el alto; el texto se queda con el resto del ancho */
+  /* La imagen, completa, mide lo que permite el alto; el texto se queda con el resto del ancho */
   .modal-pantalla.presentar .rc-misterio {
-    --p-imagen: min(40%, calc(100cqh * 0.727)); /* cqh: alto útil de la tarjeta */
+    /* Columna de la imagen: lo que permite el alto útil de la tarjeta (cqh) según la proporción
+       de la imagen (vertical ~0.7, horizontal ~1.8), sin pasar de la mitad del ancho */
+    --p-imagen: min(50%, calc(100cqh * var(--proporcion-imagen, 0.727)));
     display: grid;
     grid-template-columns: var(--p-imagen) minmax(0, 1fr);
     grid-template-areas: "imagen cabeza" "imagen texto" "imagen fruto";
@@ -1135,8 +1140,8 @@
     width: 100%;
     height: auto;
     max-height: 100cqh;
-    aspect-ratio: 410 / 564;
-    object-fit: cover;
+    margin: 0;
+    object-fit: contain;
     position: sticky;
     top: 0;
   }

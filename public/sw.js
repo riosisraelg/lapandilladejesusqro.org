@@ -175,10 +175,21 @@ async function guardarBiblia(idioma) {
   await guardarTodas(CACHE_BIBLIA, ['/biblia/libros.json', '/biblia/meta.json', ...datos.biblia[idioma]], `biblia-${idioma}`);
 }
 
+/** Imágenes del Rosario que ya no están en la lista (p. ej. una que se reemplazó): se borran del teléfono */
+async function quitarImagenesViejas(vigentes) {
+  const cache = await caches.open(CACHE_IMAGENES);
+  const lista = new Set(vigentes);
+  for (const peticion of await cache.keys()) {
+    const ruta = new URL(peticion.url).pathname;
+    if (ruta.startsWith('/rosary-art/') && !lista.has(ruta)) await cache.delete(peticion);
+  }
+}
+
 async function prepararPaquete(idioma, completo) {
   const datos = await oferta();
   await guardarLecturasDeLaSemana();
   await guardarTodas(CACHE_IMAGENES, datos.rosario, 'rosario');
+  await quitarImagenesViejas(datos.rosario);
   await guardarBiblia(idioma);
   if (completo) await guardarBiblia(idioma === 'es' ? 'en' : 'es');
   avisar({ tipo: 'listo', version: VERSION });

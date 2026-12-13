@@ -87,6 +87,7 @@ export interface MysteryItem {
   meditationEn: string;
   reflectionQuestion: string;
   reflectionQuestionEn: string;
+  /** Archivo en public/rosary-art: con extensión (`x.jpg`) o sin ella (se asume `.png`) */
   image: string;
 }
 
@@ -1126,7 +1127,9 @@ export const MISTERIOS_DATA: Record<MysteryType, MysteryInfo> = {
         number: 1,
         title: 'La Resurrección del Señor',
         titleEn: 'The Resurrection of the Lord',
-        image: 'icon-resurrection',
+        // Carl Bloch, «La Resurrección» (1881), dominio público (Wikimedia Commons).
+        // Antes: un «Varón de Dolores» (Cristo en el sepulcro con corona de espinas), que es de la Pasión.
+        image: 'resurreccion-bloch.jpg',
         biblicalRef: "Lc 24, 1-8",
         meditation: 'Cristo triunfa sobre la muerte y el pecado resucitando glorioso al tercer día.',
         meditationEn: 'Christ triumphs over death and sin, rising gloriously on the third day.',
@@ -1178,7 +1181,9 @@ export const MISTERIOS_DATA: Record<MysteryType, MysteryInfo> = {
         number: 5,
         title: 'La Coronación de María como Reina de Cielos y Tierra',
         titleEn: 'The Coronation of Mary as Queen of Heaven and Earth',
-        image: 'icon-coronation',
+        // Diego Velázquez, «La Coronación de la Virgen» (1635-36, Prado), dominio público.
+        // Antes: «La Inmaculada Concepción» de Guido Reni (María sobre la luna, sin corona).
+        image: 'coronacion-velazquez.jpg',
         biblicalRef: "Ap 12, 1",
         meditation: 'María es coronada por la Santísima Trinidad como Reina del Cielo y de la Tierra.',
         meditationEn: 'Mary is crowned by the Most Holy Trinity as Queen of Heaven and Earth.',
@@ -1226,7 +1231,8 @@ export const MISTERIOS_DATA: Record<MysteryType, MysteryInfo> = {
         number: 3,
         title: 'El Anuncio del Reino de Dios y llamado a la Conversión',
         titleEn: 'The Proclamation of the Kingdom of God and Call to Conversion',
-        image: 'icon-kingdom',
+        // Carl Bloch, «El Sermón del Monte» (1877), dominio público: Jesús anuncia el Reino.
+        image: 'reino-sermon-monte-bloch.jpg',
         biblicalRef: "Mc 1, 14-15",
         meditation: 'Jesús proclama la llegada del Reino de Dios e invita a todos a la conversión.',
         meditationEn: 'Jesus proclaims the coming of the Kingdom of God and invites all to conversion.',
