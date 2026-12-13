@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useAjustePresentacion } from './recursos/ajustePresentacion';
 
 /**
  * Modal a pantalla completa: el mismo para todos los recursos del sitio
@@ -12,6 +13,9 @@ import { createPortal } from 'react-dom';
  *   propias de cada recurso (idioma, flechas…) y el botón de cerrar.
  * - Respeta las zonas seguras del celular (notch, barra de gestos).
  * - Se cierra con Escape; al abrir pone el foco en "Cerrar" y al cerrar lo regresa.
+ *
+ * - En modo presentación (`presentar`), la letra y las columnas se ajustan solas al tamaño
+ *   de la pantalla, de laptop a ultrawide (ver recursos/ajustePresentacion.ts).
  *
  * El contenido va dentro de `.recursos-modal-card` para que los estilos propios de cada
  * recurso (deck-modal-layout, confesion-modal-layout, apple-music-mode…) sigan aplicando.
@@ -50,6 +54,7 @@ export default function ModalPantalla({
   const [montado, setMontado] = useState(false);
   const cuerpoRef = useRef<HTMLDivElement>(null);
   const cerrarRef = useRef<HTMLButtonElement>(null);
+  const raizRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => setMontado(true), []);
 
@@ -73,10 +78,13 @@ export default function ModalPantalla({
     return () => window.removeEventListener('keydown', alTeclear);
   }, [abierto, onCerrar]);
 
+  useAjustePresentacion(raizRef, presentar && abierto && montado);
+
   if (!abierto || !montado) return null;
 
   return createPortal(
     <div
+      ref={raizRef}
       className={`modal-pantalla${oscuro ? ' oscuro' : ''}${presentar ? ' presentar' : ''}${cerrando ? ' cerrando' : ''}`}
       role="dialog"
       aria-modal="true"

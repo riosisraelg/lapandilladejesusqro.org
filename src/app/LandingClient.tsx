@@ -1672,7 +1672,10 @@ export default function Landing() {
                         </header>
                         {oracion.isRosaryGuide && <RosaryVisualDiagram />}
                         <div className="rc-oracion oracion-card-body-text">
-                          {(oracion.textEn && enIngles ? oracion.textEn : oracion.text)}
+                          {/* Un párrafo por bloque: en columnas (modo presentación) no quedan renglones en blanco arriba */}
+                          {(oracion.textEn && enIngles ? oracion.textEn : oracion.text)
+                            .split(/\n\s*\n/)
+                            .map((parrafo, i) => <p key={i}>{parrafo.trim()}</p>)}
                         </div>
                       </article>
                     )}
