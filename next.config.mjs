@@ -11,7 +11,7 @@ const nextConfig = {
     '/api/mass-readings': ['./src/data/biblia/**/*.json', './src/data/leccionario/*.json'],
     '/api/biblia': ['./src/data/biblia/**/*.json'],
     // Imagen para compartir eventos: fuentes del sitio y el ícono
-    '/api/og': ['./src/app/api/og/fuentes/*.woff', './public/icons/icon-192.png'],
+    '/api/og': ['./src/app/api/og/fuentes/*.woff', './public/icons/icon-512.png'],
   },
   // App sin conexión: el service worker y su lista siempre se revisan contra el servidor
   async headers() {

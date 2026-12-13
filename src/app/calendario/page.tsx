@@ -31,9 +31,9 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
         url: 'https://lapandilladejesusqro.org/calendario',
         images: [
           {
-            url: '/api/og?title=Calendario+de+eventos&v=2',
+            url: '/api/og?title=Calendario+de+eventos&v=3',
             width: 1200,
-            height: 630,
+            height: 1200,
             alt: 'Calendario de La Pandilla de Jesús',
           },
         ],
@@ -42,7 +42,7 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
         card: 'summary_large_image',
         title: baseTitle,
         description: baseDescription,
-        images: ['/api/og?title=Calendario+de+eventos&v=2'],
+        images: ['/api/og?title=Calendario+de+eventos&v=3'],
       },
     };
   }
@@ -100,12 +100,12 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
   const eventTime = found && found.time ? found.time : '';
   const eventLocation = found && found.location ? found.location : 'Parroquia de la Sagrada Familia, Querétaro';
 
-  // v=2: diseño del boleto (cambia la URL para que WhatsApp y compañía no usen la imagen vieja)
+  // v=3: boleto cuadrado 1200×1200 (cambia la URL para que WhatsApp y compañía no usen la imagen vieja)
   const ogImageUrl = `/api/og?title=${encodeURIComponent(eventTitle)}&category=${encodeURIComponent(
     eventTypes.join('|')
   )}&date=${encodeURIComponent(eventDate)}&time=${encodeURIComponent(eventTime)}&location=${encodeURIComponent(
     eventLocation
-  )}&v=2`;
+  )}&v=3`;
 
   const pageTitle = `${eventTitle} • La Pandilla de Jesús`;
 
@@ -123,7 +123,7 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
         {
           url: ogImageUrl,
           width: 1200,
-          height: 630,
+          height: 1200,
           alt: eventTitle,
         },
       ],
