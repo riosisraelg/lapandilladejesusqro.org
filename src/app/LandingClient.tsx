@@ -25,7 +25,7 @@ import {
 import MysteryArtworkIcon from '../components/RosarioArtworkIcons';
 import { calculateDeckHSL } from '../utils/deckColors';
 import GuiaConfesion, { PASOS_CONFESION, type PasoConfesion } from '../components/recursos/GuiaConfesion';
-import { BotonIdioma, BotonPresentar, BotonAcordes, PanelAcordes, Segmentado, NavegadorPasos, Encabezado, Tarjeta, Etiqueta, Boton, Pasaje, Biblia, IconoActualizar, IconoCruz } from '../components/recursos';
+import { BotonIdioma, BotonPresentar, BotonAcordes, PanelAcordes, Segmentado, NavegadorPasos, Encabezado, Tarjeta, Etiqueta, Boton, Pasaje, Biblia, Estampitas, buscarEstampita, IconoActualizar, IconoCruz } from '../components/recursos';
 import { acordesDe, soloAcordes, type Notacion } from '../lib/acordes';
 import { RosarioInicio, RosarioMisterio, ContadorDecena, nombreTradicion } from '../components/recursos/Rosario';
 
@@ -719,6 +719,7 @@ export default function Landing() {
       lang?: string | null;
       libro?: string | null;
       cap?: number | null;
+      santo?: string | null;
     }
   ) => {
     const params = new URLSearchParams();
@@ -735,6 +736,7 @@ export default function Landing() {
       if (extraParams?.lang) params.set('lang', extraParams.lang);
       if (extraParams?.libro) params.set('libro', extraParams.libro);
       if (extraParams?.cap) params.set('cap', String(extraParams.cap));
+      if (extraParams?.santo) params.set('santo', extraParams.santo);
     }
     const query = params.toString();
     const url = query ? `${pathname}?${query}` : pathname;
@@ -787,6 +789,9 @@ export default function Landing() {
   const [bibliaLibro, setBibliaLibro] = useState<string | null>(null);
   const [bibliaCap, setBibliaCap] = useState(1);
   const [showConfesion, setShowConfesion] = useState(false);
+  // Estampitas de santos y vírgenes (?modal=estampitas&santo=virgen-del-carmen)
+  const [showEstampitas, setShowEstampitas] = useState(false);
+  const [estampitaId, setEstampitaId] = useState<string | null>(null);
   const [activeConfesionTab, setActiveConfesionTab] = useState<PasoConfesion>('preparar');
 
   // Cambiar de paso en la guía de confesión (queda en la URL: ?modal=confesion&seccion=…)
@@ -1041,6 +1046,7 @@ export default function Landing() {
     setShowConfesion(false);
     setShowAppleMusicGuia(false);
     setShowBiblia(false);
+    setShowEstampitas(false);
 
     if (lang && (lang === 'es' || lang === 'en')) {
       setActiveLang(lang);
@@ -1101,6 +1107,9 @@ export default function Landing() {
       const cap = parseInt(searchParams.get('cap') || '1', 10);
       setBibliaLibro(libro && /^[0-9A-Z]{3}$/i.test(libro) ? libro.toUpperCase() : null);
       setBibliaCap(Number.isFinite(cap) && cap > 0 ? cap : 1);
+    } else if (modal === 'estampitas') {
+      setShowEstampitas(true);
+      setEstampitaId(buscarEstampita(searchParams.get('santo'))?.id ?? null);
     } else if (modal === 'confesion') {
       setShowConfesion(true);
       // Enlaces viejos con ?seccion=oraciones caen en "Prepárate"
@@ -1936,6 +1945,27 @@ export default function Landing() {
             }}
           />
         </div>
+      </ModalPantalla>
+
+      {/* Estampitas de santos y vírgenes */}
+      <ModalPantalla
+        abierto={showEstampitas}
+        cerrando={isClosingModal === 'estampitas'}
+        onCerrar={() => closeModalWithAnimation('estampitas')}
+        titulo="Estampitas"
+        subtitulo={buscarEstampita(estampitaId)?.nombre ?? 'Santos y vírgenes'}
+      >
+        <Estampitas
+          santoId={estampitaId}
+          onAbrir={(id) => {
+            triggerHaptic('light');
+            setModalUrl('estampitas', { santo: id });
+          }}
+          onAbrirBiblia={(libro, cap) => {
+            triggerHaptic('light');
+            setModalUrl('biblia', { libro, cap });
+          }}
+        />
       </ModalPantalla>
 
       {/* Guía de Confesión Modal */}

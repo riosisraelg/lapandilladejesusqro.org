@@ -1,5 +1,6 @@
 import './global.css';
 import '../components/recursos/recursos.css';
+import '../components/recursos/estampitas.css';
 import { Analytics } from "@vercel/analytics/next";
 import AppSinConexion from '../components/AppSinConexion';
 import { Josefin_Sans, Literata } from 'next/font/google';

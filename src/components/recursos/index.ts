@@ -1,6 +1,7 @@
 /**
  * Piezas compartidas de los recursos (todo lo que se abre en ModalPantalla).
- * Estilos en ./recursos.css (importado en app/layout.tsx), todos con prefijo `rc-`.
+ * Estilos en ./recursos.css (importado en app/layout.tsx), todos con prefijo `rc-`;
+ * las estampitas, en ./estampitas.css (prefijo `es-`).
  */
 export { default as Boton } from './Boton';
 export { default as BotonIdioma } from './BotonIdioma';
@@ -16,6 +17,8 @@ export { default as Marcable } from './Marcable';
 export { default as Pasaje } from './Pasaje';
 export { default as Biblia } from './Biblia';
 export { BotonAcordes, LineaConAcordes, PanelAcordes, DiagramaGuitarra } from './Acordes';
+export { default as Estampitas, buscarEstampita } from './Estampitas';
+export { default as Estampita } from './Estampita';
 export type { VersoPasaje } from './Pasaje';
 export * from './Iconos';
 
