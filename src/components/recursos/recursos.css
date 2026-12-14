@@ -1033,7 +1033,7 @@
    Quien comparte su pantalla de computadora en una llamada; casi todos lo ven en
    un teléfono, así que la pantalla compartida llega muy reducida. Aquí: letra
    enorme, solo texto e imagen, una parte a la vez y alto contraste. */
-:is(.rc-presentar-boton, .rc-acordes-boton) {
+:is(.rc-presentar-boton, .rc-acordes-boton, .rc-giroscopio-boton) {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -1049,9 +1049,11 @@
   cursor: pointer;
   white-space: nowrap;
 }
-:is(.rc-presentar-boton, .rc-acordes-boton):hover { background: rgba(226, 192, 138, 0.12); }
-:is(.rc-presentar-boton, .rc-acordes-boton).activo { background: var(--oro, #d2a86a); color: var(--casco-hondo, #2d1d13); border-color: var(--oro, #d2a86a); }
-:is(.rc-presentar-boton, .rc-acordes-boton):focus-visible { outline: 3px solid var(--oro-claro, #e2c08a); outline-offset: 2px; }
+:is(.rc-presentar-boton, .rc-acordes-boton, .rc-giroscopio-boton):hover { background: rgba(226, 192, 138, 0.12); }
+:is(.rc-presentar-boton, .rc-acordes-boton, .rc-giroscopio-boton).activo { background: var(--oro, #d2a86a); color: var(--casco-hondo, #2d1d13); border-color: var(--oro, #d2a86a); }
+:is(.rc-presentar-boton, .rc-acordes-boton, .rc-giroscopio-boton):focus-visible { outline: 3px solid var(--oro-claro, #e2c08a); outline-offset: 2px; }
+/* Estampitas: mover con el celular (giroscopio), solo el ícono */
+.rc-giroscopio-boton { width: 44px; padding: 0; justify-content: center; }
 /* Solo en escritorio: es para quien comparte pantalla desde su computadora */
 @media (max-width: 899px) { .rc-presentar-boton { display: none; } }
 

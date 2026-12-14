@@ -149,7 +149,18 @@
 /* ── Escena del detalle ───────────────────────────────────────────────── */
 .es-escena { display: grid; place-items: center; padding: 8px 0 0; perspective: 1400px; }
 .es-pista { margin: -8px 0 0; text-align: center; font-family: var(--f-display, sans-serif); font-size: 0.85rem; color: var(--tinta-suave, #5c4a3d); }
-.es-giroscopio { display: flex; justify-content: center; margin: -12px 0 0; }
+.es-pista-giro { display: block; margin-top: 4px; }
+/* El mismo ícono que el botón de la barra de arriba (fondo café, ícono dorado) */
+.es-pista-icono {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--casco-hondo, #2d1d13);
+  color: var(--oro-claro, #e2c08a);
+  vertical-align: -6px;
+}
 .es-acciones { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .es-centro { text-align: center; margin: -8px 0 0; }
 .es-barra-detalle { display: flex; align-items: center; justify-content: space-between; gap: 12px; }

@@ -25,7 +25,7 @@ import {
 import MysteryArtworkIcon from '../components/RosarioArtworkIcons';
 import { calculateDeckHSL } from '../utils/deckColors';
 import GuiaConfesion, { PASOS_CONFESION, type PasoConfesion } from '../components/recursos/GuiaConfesion';
-import { BotonIdioma, BotonPresentar, BotonAcordes, PanelAcordes, Segmentado, NavegadorPasos, Encabezado, Tarjeta, Etiqueta, Boton, Pasaje, Biblia, Estampitas, buscarEstampita, IconoActualizar, IconoCruz } from '../components/recursos';
+import { BotonIdioma, BotonPresentar, BotonAcordes, PanelAcordes, Segmentado, NavegadorPasos, Encabezado, Tarjeta, Etiqueta, Boton, Pasaje, Biblia, Estampitas, BotonGiroscopio, buscarEstampita, useGiroscopio, IconoActualizar, IconoCruz } from '../components/recursos';
 import { acordesDe, soloAcordes, type Notacion } from '../lib/acordes';
 import { RosarioInicio, RosarioMisterio, ContadorDecena, nombreTradicion } from '../components/recursos/Rosario';
 
@@ -792,6 +792,9 @@ export default function Landing() {
   // Estampitas de santos y vírgenes (?modal=estampitas&santo=virgen-del-carmen)
   const [showEstampitas, setShowEstampitas] = useState(false);
   const [estampitaId, setEstampitaId] = useState<string | null>(null);
+  const estampitaAbierta = showEstampitas && !!buscarEstampita(estampitaId);
+  // Inclinar la estampita con el celular: su botón va en la barra de la ventana
+  const giroscopio = useGiroscopio(estampitaAbierta);
   const [activeConfesionTab, setActiveConfesionTab] = useState<PasoConfesion>('preparar');
 
   // Cambiar de paso en la guía de confesión (queda en la URL: ?modal=confesion&seccion=…)
@@ -1954,6 +1957,7 @@ export default function Landing() {
         onCerrar={() => closeModalWithAnimation('estampitas')}
         titulo="Estampitas"
         subtitulo={buscarEstampita(estampitaId)?.nombre ?? 'Santos y vírgenes'}
+        acciones={estampitaAbierta && giroscopio.disponible ? <BotonGiroscopio giroscopio={giroscopio} /> : undefined}
       >
         <Estampitas
           santoId={estampitaId}
@@ -1965,6 +1969,7 @@ export default function Landing() {
             triggerHaptic('light');
             setModalUrl('biblia', { libro, cap });
           }}
+          giroscopio={giroscopio}
         />
       </ModalPantalla>
 
