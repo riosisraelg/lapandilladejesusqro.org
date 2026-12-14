@@ -80,6 +80,12 @@ export default function ModalPantalla({
 
   useAjustePresentacion(raizRef, presentar && abierto && montado);
 
+  // Avisa a la portada (cielo y barcas, public/barca/) que se abrió o cerró una ventana: con una
+  // encima, sus animaciones se detienen del todo y con este aviso se reanudan
+  useEffect(() => {
+    if (montado) window.dispatchEvent(new Event('modal-pantalla'));
+  }, [abierto, montado]);
+
   if (!abierto || !montado) return null;
 
   return createPortal(

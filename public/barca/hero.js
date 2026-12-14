@@ -403,14 +403,22 @@ function iniciar(hero) {
 
   // ── Bucle ─────────────────────────────────────────
   let visible = true, ultimoGL = -1e9, t0 = performance.now();
-  const obsVisible = new IntersectionObserver((e) => { visible = e[0].isIntersecting; });
-  obsVisible.observe(hero);
   let idCuadro = 0, vivo = true;
+  // Sin nada que mostrar (fuera de pantalla, pestaña oculta o una ventana encima) el bucle se
+  // detiene del todo, sin despertar 60 veces por segundo; lo reanudan el observador, el cambio de
+  // pestaña o el aviso "modal-pantalla" que manda la ventana al abrirse o cerrarse
+  function despertar() {
+    if (vivo && !idCuadro && visible && !tapado()) idCuadro = requestAnimationFrame(cuadro);
+  }
+  const obsVisible = new IntersectionObserver((e) => { visible = e[0].isIntersecting; despertar(); });
+  obsVisible.observe(hero);
+  document.addEventListener("visibilitychange", despertar);
+  window.addEventListener("modal-pantalla", despertar);
 
   function cuadro(ahora) {
-    if (!vivo) return;
+    idCuadro = 0;
+    if (!vivo || !visible || tapado()) return;
     idCuadro = requestAnimationFrame(cuadro);
-    if (!visible || tapado()) return;
     const t = reducido ? 0 : (ahora - t0) / 1000;
     const h = horaActual(ahora);
     const pal = paleta(h);
@@ -469,13 +477,15 @@ function iniciar(hero) {
   hero.classList.add("lista");
   // el alto del texto cambia cuando cargan las fuentes
   if (document.fonts) document.fonts.ready.then(() => { if (vivo) alCambiarTamano(); });
-  idCuadro = requestAnimationFrame(cuadro);
+  despertar();
 
   function detener() {
     vivo = false;
     cancelAnimationFrame(idCuadro);
     clearTimeout(espera);
     obsVisible.disconnect();
+    document.removeEventListener("visibilitychange", despertar);
+    window.removeEventListener("modal-pantalla", despertar);
     obsTam.disconnect();
     if (gl) { const ext = gl.getExtension("WEBGL_lose_context"); if (ext) ext.loseContext(); gl = null; }
     hero.classList.remove("lista");

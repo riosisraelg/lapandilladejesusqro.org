@@ -220,20 +220,29 @@
     const obsTam = new ResizeObserver(() => { medir(); dibujar(0); });
     obsTam.observe(caja);
 
-    let idCuadro = 0, vivo = true, obsVisible = null;
+    let idCuadro = 0, vivo = true, obsVisible = null, despertar = null;
     if (!reducido) {
       let visible = true;
-      obsVisible = new IntersectionObserver((en) => { visible = en[0].isIntersecting; });
-      obsVisible.observe(caja);
       const t0 = performance.now();
       let ultimo = -1e9;
-      (function cuadro(ahora) {
-        if (!vivo) return;
+      // Sin nada que mostrar (fuera de pantalla, pestaña oculta o una ventana encima) el bucle se
+      // detiene del todo; lo reanudan el observador, el cambio de pestaña o el aviso "modal-pantalla"
+      const cuadro = (ahora) => {
+        idCuadro = 0;
+        if (!vivo || !visible || tapado()) return;
         idCuadro = requestAnimationFrame(cuadro);
-        if (!visible || tapado() || ahora - ultimo < CADA_MS) return;
+        if (ahora - ultimo < CADA_MS) return;
         ultimo = ahora;
         dibujar((ahora - t0) / 1000);
-      })(t0);
+      };
+      despertar = () => {
+        if (vivo && !idCuadro && visible && !tapado()) idCuadro = requestAnimationFrame(cuadro);
+      };
+      obsVisible = new IntersectionObserver((en) => { visible = en[0].isIntersecting; despertar(); });
+      obsVisible.observe(caja);
+      document.addEventListener("visibilitychange", despertar);
+      window.addEventListener("modal-pantalla", despertar);
+      despertar();
     }
 
     function detener() {
@@ -241,6 +250,10 @@
       cancelAnimationFrame(idCuadro);
       obsTam.disconnect();
       if (obsVisible) obsVisible.disconnect();
+      if (despertar) {
+        document.removeEventListener("visibilitychange", despertar);
+        window.removeEventListener("modal-pantalla", despertar);
+      }
       svg.replaceChildren();
       delete svg.__detenerBarcas;
     }

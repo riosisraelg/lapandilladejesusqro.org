@@ -16,12 +16,15 @@ import Etiqueta from './Etiqueta';
 import Acordeon from './Acordeon';
 import Pasaje, { type VersoPasaje } from './Pasaje';
 import Estampita from './Estampita';
-import { IconoAnterior, IconoCalendario, IconoLibro, IconoEnlace, IconoExterno } from './Iconos';
+import { IconoAnterior, IconoCalendario, IconoLibro, IconoEnlace, IconoExterno, IconoCelular } from './Iconos';
 import { generateGoogleCalendarUrl, downloadICSFile } from '../../utils/calendarExport';
 import { ESTAMPITAS, type Santo } from '../../data/estampitasData';
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const CLAVE_GUARDADAS = 'estampitas_guardadas';
+const CLAVE_GIROSCOPIO = 'estampitas_giroscopio';
+
+type ConPermiso = { requestPermission?: () => Promise<'granted' | 'denied'> };
 
 /** La estampita con ese id (o null si no existe) */
 export const buscarEstampita = (id: string | null | undefined) => ESTAMPITAS.find((s) => s.id === id) ?? null;
@@ -136,6 +139,40 @@ function Detalle({
   const [aviso, setAviso] = useState('');
   const [versos, setVersos] = useState<VersoPasaje[] | null>(null);
   const [abiertos, setAbiertos] = useState<Record<number, boolean>>({ 0: true });
+  // Giroscopio: solo en celular/tableta, si no pidieron "reducir movimiento", y lo enciende la persona
+  const [hayGiroscopio, setHayGiroscopio] = useState(false);
+  const [giroscopio, setGiroscopio] = useState(false);
+
+  useEffect(() => {
+    if (typeof DeviceOrientationEvent === 'undefined') return;
+    if (!matchMedia('(pointer: coarse)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    setHayGiroscopio(true);
+    // Si ya lo había encendido, se vuelve a encender cuando el permiso ya está dado (en iPhone hay
+    // que volver a tocar el botón: ahí el permiso solo se puede pedir al tocar)
+    try { if (localStorage.getItem(CLAVE_GIROSCOPIO) !== '1') return; } catch { return; }
+    const pedir = (DeviceOrientationEvent as unknown as ConPermiso).requestPermission;
+    if (!pedir) return setGiroscopio(true);
+    pedir.call(DeviceOrientationEvent).then((r) => r === 'granted' && setGiroscopio(true)).catch(() => {});
+  }, []);
+
+  const recordarGiroscopio = (v: boolean) => {
+    setGiroscopio(v);
+    try { localStorage.setItem(CLAVE_GIROSCOPIO, v ? '1' : '0'); } catch {}
+  };
+  const alternarGiroscopio = async () => {
+    if (giroscopio) return recordarGiroscopio(false);
+    // iPhone y iPad piden permiso, y solo se puede pedir al tocar un botón
+    const pedir = (DeviceOrientationEvent as unknown as ConPermiso).requestPermission;
+    if (pedir) {
+      try {
+        if ((await pedir.call(DeviceOrientationEvent)) !== 'granted') return setAviso('Sin permiso para usar el movimiento del celular.');
+      } catch {
+        return setAviso('No se pudo usar el movimiento del celular.');
+      }
+    }
+    setAviso('');
+    recordarGiroscopio(true);
+  };
 
   // La lectura sale de la Biblia católica abierta del sitio (/api/biblia; sin red, del service worker)
   useEffect(() => {
@@ -178,9 +215,28 @@ function Detalle({
       </div>
 
       <div className="es-escena">
-        <Estampita santo={santo} volteada={volteada} onVoltear={() => setVolteada((v) => !v)} />
+        <Estampita
+          santo={santo}
+          volteada={volteada}
+          onVoltear={() => setVolteada((v) => !v)}
+          giroscopio={giroscopio}
+          onSinSensor={() => {
+            setGiroscopio(false);
+            setHayGiroscopio(false);
+            setAviso('Este dispositivo no tiene giroscopio.');
+          }}
+        />
       </div>
-      <p className="es-pista" aria-live="polite">{volteada ? 'Tócala otra vez para ver la imagen' : 'Tócala para voltearla'}</p>
+      <p className="es-pista" aria-live="polite">
+        {volteada ? 'Tócala o deslízala para ver la imagen' : 'Tócala o deslízala de lado para voltearla'}
+      </p>
+      {hayGiroscopio && (
+        <div className="es-giroscopio">
+          <Boton variante="fantasma" chico icono={<IconoCelular />} aria-pressed={giroscopio} onClick={alternarGiroscopio}>
+            {giroscopio ? 'Dejarla quieta' : 'Moverla con el celular'}
+          </Boton>
+        </div>
+      )}
 
       <div className="es-acciones">
         <Boton variante={guardada ? 'oro' : 'casco'} onClick={onGuardar} aria-pressed={guardada}>
