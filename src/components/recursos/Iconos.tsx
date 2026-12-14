@@ -68,6 +68,11 @@ export const IconoEnlace = ({ tam = 18, className }: IconoProps) => (
   <svg {...base(tam, className)}><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1" /><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1" /></svg>
 );
 
+/** Marcador (guardar en la colección) */
+export const IconoGuardar = ({ tam = 18, className }: IconoProps) => (
+  <svg {...base(tam, className)}><path d="M6.5 3.5h11v17l-5.5-4-5.5 4z" /></svg>
+);
+
 /** Celular que se mueve (giroscopio) */
 export const IconoCelular = ({ tam = 18, className }: IconoProps) => (
   <svg {...base(tam, className)}><rect x="7.5" y="3" width="9" height="18" rx="2" /><path d="M11 18h2" /><path d="M4 9.5c-.8 1.6-.8 3.4 0 5M20 9.5c.8 1.6.8 3.4 0 5" /></svg>

@@ -19,7 +19,7 @@ import Etiqueta from './Etiqueta';
 import Acordeon from './Acordeon';
 import Pasaje, { type VersoPasaje } from './Pasaje';
 import Estampita from './Estampita';
-import { IconoAnterior, IconoCalendario, IconoLibro, IconoEnlace, IconoExterno, IconoCelular } from './Iconos';
+import { IconoAnterior, IconoCalendario, IconoLibro, IconoEnlace, IconoExterno, IconoCelular, IconoGuardar, IconoPalomita } from './Iconos';
 import { generateGoogleCalendarUrl, downloadICSFile } from '../../utils/calendarExport';
 import { ESTAMPITAS, type Santo } from '../../data/estampitasData';
 
@@ -285,11 +285,20 @@ function Detalle({
         )}
       </p>
 
+      {/* Guardar y Compartir: dos botones lado a lado */}
       <div className="es-acciones">
-        <Boton variante={guardada ? 'oro' : 'casco'} onClick={onGuardar} aria-pressed={guardada}>
-          {guardada ? 'En tu colección' : 'Guardar en mi colección'}
+        <Boton
+          variante={guardada ? 'oro' : 'casco'}
+          bloque
+          icono={guardada ? <IconoPalomita /> : <IconoGuardar />}
+          onClick={onGuardar}
+          aria-pressed={guardada}
+          aria-label="Guardar en mi colección"
+          title={guardada ? 'Está en tu colección (toca para quitarla)' : 'Guardar en mi colección'}
+        >
+          {guardada ? 'Guardada' : 'Guardar'}
         </Boton>
-        <Boton variante="linea" icono={<IconoEnlace />} onClick={compartir}>Compartir</Boton>
+        <Boton variante="linea" bloque icono={<IconoEnlace />} onClick={compartir}>Compartir</Boton>
       </div>
       {(aviso || giroscopio.aviso) && <p className="rc-texto-suave es-centro" role="status">{aviso || giroscopio.aviso}</p>}
 
