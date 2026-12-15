@@ -27,7 +27,7 @@ const normalizar = (s: string) =>
 export function primeraLinea(letra: string): string {
   for (const l of letra.split('\n')) {
     const t = quitarAcordes(l).trim();
-    if (t && !soloAcordes(l) && !/^coro:?$/i.test(t)) return t;
+    if (t && !soloAcordes(l) && !/^(coro|mujeres|hombres|todos|solista):?$/i.test(t) && !/^\(.*\)$/.test(t)) return t;
   }
   return '';
 }

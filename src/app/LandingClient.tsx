@@ -1658,8 +1658,13 @@ export default function Landing() {
           ) : undefined}
           lines={(songs[activeSongIdx]?.lyrics.split('\n') || [])
             .filter((l) => verAcordes || !soloAcordes(l)) // la introducción (solo acordes) no se ve sin acordes
-            // "Coro:" en su propio renglón se ve como el título de esa parte
-            .map(l => (/^coro:?$/i.test(quitarAcordes(l).trim()) ? { text: '---SECTION---Coro' } : { text: l, isLeft: true }))}
+            // "Coro:", "Mujeres:", "Hombres:"… en su propio renglón se ven como el título de esa parte
+            .map(l => {
+              const parte = /^(coro|mujeres|hombres|todos|solista):?$/i.exec(quitarAcordes(l).trim());
+              return parte
+                ? { text: `---SECTION---${parte[1][0].toUpperCase()}${parte[1].slice(1).toLowerCase()}` }
+                : { text: l, isLeft: true };
+            })}
         />
         )}
       </ModalPantalla>

@@ -7,7 +7,8 @@
  *
  * Formato de cada canto (el mismo de las canciones de la Pandilla en LandingClient.tsx):
  *   - `lyrics`: un renglón por línea; los acordes van entre corchetes antes de su sílaba
- *     ("Ve[A]nid y [E]ved", ver src/lib/acordes.ts); un renglón "Coro:" marca el coro.
+ *     ("Ve[A]nid y [E]ved", ver src/lib/acordes.ts); un renglón "Coro:" (o "Mujeres:", "Hombres:")
+ *     marca esa parte y se ve como su título.
  *   - `codigo`: el del libro (A1, K23, B.1…); `seccion`: la letra de la sección (A = Entrada…).
  *   - `artist` solo si el libro lo trae; `nota`: tono o aclaraciones (se ven con los acordes).
  */
