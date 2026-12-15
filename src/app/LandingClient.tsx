@@ -25,8 +25,9 @@ import {
 import MysteryArtworkIcon from '../components/RosarioArtworkIcons';
 import { calculateDeckHSL } from '../utils/deckColors';
 import GuiaConfesion, { PASOS_CONFESION, type PasoConfesion } from '../components/recursos/GuiaConfesion';
-import { BotonIdioma, BotonPresentar, BotonAcordes, PanelAcordes, Segmentado, NavegadorPasos, Encabezado, Tarjeta, Etiqueta, Boton, Pasaje, Biblia, Estampitas, BotonGiroscopio, buscarEstampita, useGiroscopio, IconoActualizar, IconoCruz } from '../components/recursos';
-import { acordesDe, soloAcordes, type Notacion } from '../lib/acordes';
+import { BotonIdioma, BotonPresentar, BotonAcordes, PanelAcordes, BotonIndice, IndiceCanciones, type GrupoIndice, Segmentado, NavegadorPasos, Encabezado, Tarjeta, Etiqueta, Boton, Pasaje, Biblia, Estampitas, BotonGiroscopio, buscarEstampita, useGiroscopio, IconoActualizar, IconoCruz } from '../components/recursos';
+import { acordesDe, soloAcordes, quitarAcordes, type Notacion } from '../lib/acordes';
+import { cargarCancionero, SECCION_PANDILLA, type Cancion, type SeccionCancionero } from '../data/cancionero';
 import { RosarioInicio, RosarioMisterio, ContadorDecena, nombreTradicion } from '../components/recursos/Rosario';
 
 // ── SVG Icon Components ──
@@ -236,16 +237,9 @@ const FAQ_DATA: Array<{ q: string; a: React.ReactNode }> = [
   }
 ];
 
-interface Cancion {
-  id: string;
-  title: string;
-  artist: string;
-  /** Tono, cejilla… (se ve con los acordes) */
-  nota?: string;
-  lyrics: string;
-}
-
-// Cancionero. Los acordes van entre corchetes antes de la sílaba donde caen ("Cami[C]nando");
+// Cancionero: los cantos del grupo (van primero, sección "De la Pandilla"); los cientos del libro
+// de la parroquia están en public/cancionero.json y se cargan al abrirlo (src/data/cancionero.ts).
+// Los acordes van entre corchetes antes de la sílaba donde caen ("Cami[C]nando");
 // sin el botón "Acordes" se quitan (ver src/lib/acordes.ts). `nota`: tono, cejilla…
 // Fuentes de los acordes: LaCuerda (Caminando Juntos, La Guadalupana, Gloria de M. Valverde),
 // cancionero oficial de Hakuna 2026 (Noche), GuitarTabsExplorer (Tú el único Rey).
@@ -805,8 +799,48 @@ export default function Landing() {
     setModalUrl('confesion', { seccion: paso, lang: activeLang });
   };
 
-  // Cancionero state
-  const [songs] = useState<Cancion[]>(defaultSongs);
+  // Cancionero: los del grupo + los del libro (se piden al abrir el cancionero)
+  const [cantosLibro, setCantosLibro] = useState<Cancion[]>([]);
+  const [seccionesLibro, setSeccionesLibro] = useState<SeccionCancionero[]>([]);
+  const [estadoLibro, setEstadoLibro] = useState<'nada' | 'cargando' | 'listo' | 'error'>('nada');
+  const songs = useMemo<Cancion[]>(() => [...defaultSongs, ...cantosLibro], [cantosLibro]);
+  // Índice con buscador (botón "Índice" de la barra); sin ?cancion= el cancionero abre en el índice
+  const [verIndice, setVerIndice] = useState(false);
+  // Enlace a un canto del libro que todavía se está cargando
+  const [cantoPendiente, setCantoPendiente] = useState<string | null>(null);
+  const pedirLibro = useCallback(() => {
+    setEstadoLibro('cargando');
+    cargarCancionero()
+      .then((libro) => {
+        setSeccionesLibro(libro.secciones);
+        setCantosLibro(libro.canciones);
+        setEstadoLibro('listo');
+      })
+      .catch(() => setEstadoLibro('error'));
+  }, []);
+  useEffect(() => {
+    if (showCancionero && estadoLibro === 'nada') pedirLibro();
+  }, [showCancionero, estadoLibro, pedirLibro]);
+  // Sin conexión y sin copia: el índice avisa y deja reintentar
+  useEffect(() => {
+    if (estadoLibro === 'error' && cantoPendiente) {
+      setCantoPendiente(null);
+      setVerIndice(true);
+    }
+  }, [estadoLibro, cantoPendiente]);
+  // Índice: secciones con sus cantos (los del grupo primero)
+  const gruposIndice = useMemo<GrupoIndice[]>(() => {
+    const grupos: GrupoIndice[] = [{ ...SECCION_PANDILLA, canciones: defaultSongs }];
+    for (const sec of seccionesLibro) {
+      const canciones = cantosLibro.filter((c) => c.seccion === sec.id);
+      if (canciones.length) grupos.push({ ...sec, canciones });
+    }
+    return grupos;
+  }, [cantosLibro, seccionesLibro]);
+  const nombreSeccion = useCallback(
+    (id?: string) => (id ? gruposIndice.find((g) => g.id === id)?.nombre : SECCION_PANDILLA.nombre),
+    [gruposIndice]
+  );
 
   // Oraciones state & Deck Architecture
   const [activeOracionDeck, setActiveOracionDeck] = useState<'comunidad' | 'basicas' | 'alimentos' | 'rosario'>('comunidad');
@@ -1058,10 +1092,12 @@ export default function Landing() {
 
     if (modal === 'cancionero') {
       setShowCancionero(true);
-      if (cancion) {
-        const sIdx = songs.findIndex(s => s.id.toString() === cancion);
-        if (sIdx !== -1) setActiveSongIdx(sIdx);
-      }
+      const sIdx = cancion ? songs.findIndex(s => s.id.toString() === cancion) : -1;
+      if (sIdx !== -1) setActiveSongIdx(sIdx);
+      // Sin canto (o uno que no existe, ya cargado el libro): el índice; si aún carga, se espera
+      if (sIdx !== -1) setVerIndice(false);
+      else if (!cancion || cantosLibro.length) setVerIndice(true);
+      setCantoPendiente(sIdx === -1 && cancion && !cantosLibro.length ? cancion : null);
     } else if (modal === 'kerigma') {
       setShowKerigma(true);
     } else if (modal === 'oraciones') {
@@ -1123,7 +1159,7 @@ export default function Landing() {
           : 'preparar'
       );
     }
-  }, [searchParams, songs]);
+  }, [searchParams, songs, cantosLibro]);
   // Cancionero view states
   const [activeSongIdx, setActiveSongIdx] = useState(0);
   const [songTransition, setSongTransition] = useState<{
@@ -1556,19 +1592,58 @@ export default function Landing() {
     <>
       {/* La portada visible es PortadaBarca (src/components). Aquí solo viven los recursos en modal. */}
 
-      {/* Cancionero Modal */}
+      {/* Cancionero Modal: índice con buscador (por sección) o un canto con anterior/siguiente */}
       <ModalPantalla
         abierto={showCancionero}
         onCerrar={() => setModalUrl(null)}
         titulo="Cancionero"
         oscuro
-        className="apple-music-mode"
-        acciones={<BotonAcordes activo={verAcordes} onCambiar={cambiarAcordes} />}
+        className={`apple-music-mode${verIndice ? ' rc-con-indice' : ''}`}
+        acciones={
+          <>
+            <BotonIndice
+              activo={verIndice}
+              controla="cancionero-indice"
+              onCambiar={(v) => {
+                setVerIndice(v);
+                // Al cerrar el índice sin haber elegido, se queda el canto que estaba
+                if (!v) setModalUrl('cancionero', { cancion: songs[activeSongIdx]?.id });
+              }}
+            />
+            <BotonAcordes activo={verAcordes} onCambiar={cambiarAcordes} />
+          </>
+        }
       >
+        {verIndice ? (
+          <IndiceCanciones
+            id="cancionero-indice"
+            grupos={gruposIndice}
+            actualId={searchParams.get('cancion') ? songs[activeSongIdx]?.id : undefined}
+            cargando={estadoLibro === 'cargando' || estadoLibro === 'nada'}
+            error={estadoLibro === 'error'}
+            onReintentar={pedirLibro}
+            onElegir={(id) => {
+              const i = songs.findIndex((c) => c.id === id);
+              if (i !== -1) setActiveSongIdx(i);
+              setVerIndice(false);
+              setModalUrl('cancionero', { cancion: id });
+            }}
+            onCerrar={() => {
+              setVerIndice(false);
+              setModalUrl('cancionero', { cancion: songs[activeSongIdx]?.id });
+            }}
+          />
+        ) : cantoPendiente ? (
+          <p className="rc-indice-esperando" role="status">Cargando el canto…</p>
+        ) : (
         <AppleMusicLyrics
           sinCerrar
           title={songs[activeSongIdx]?.title || "Cancionero"}
-          subtitle={`de ${songs[activeSongIdx]?.artist || "Desconocido"} (${activeSongIdx + 1} de ${songs.length})`}
+          subtitle={[
+            songs[activeSongIdx]?.artist ? `de ${songs[activeSongIdx].artist}` : nombreSeccion(songs[activeSongIdx]?.seccion),
+            songs[activeSongIdx]?.codigo,
+            `${activeSongIdx + 1} de ${songs.length}`,
+          ].filter(Boolean).join(' · ')}
           onClose={() => setModalUrl(null)}
           onPrev={() => handleSongNav(activeSongIdx - 1)}
           onNext={() => handleSongNav(activeSongIdx + 1)}
@@ -1583,8 +1658,10 @@ export default function Landing() {
           ) : undefined}
           lines={(songs[activeSongIdx]?.lyrics.split('\n') || [])
             .filter((l) => verAcordes || !soloAcordes(l)) // la introducción (solo acordes) no se ve sin acordes
-            .map(l => ({ text: l, isLeft: true }))}
+            // "Coro:" en su propio renglón se ve como el título de esa parte
+            .map(l => (/^coro:?$/i.test(quitarAcordes(l).trim()) ? { text: '---SECTION---Coro' } : { text: l, isLeft: true }))}
         />
+        )}
       </ModalPantalla>
 
       {/* Kerigma Modal */}

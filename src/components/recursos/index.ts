@@ -17,6 +17,8 @@ export { default as Marcable } from './Marcable';
 export { default as Pasaje } from './Pasaje';
 export { default as Biblia } from './Biblia';
 export { BotonAcordes, LineaConAcordes, PanelAcordes, DiagramaGuitarra } from './Acordes';
+export { default as IndiceCanciones, BotonIndice, primeraLinea } from './IndiceCanciones';
+export type { GrupoIndice } from './IndiceCanciones';
 export { default as Estampitas, buscarEstampita, useGiroscopio, BotonGiroscopio } from './Estampitas';
 export type { Giroscopio } from './Estampitas';
 export { default as Estampita } from './Estampita';

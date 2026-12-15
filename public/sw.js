@@ -10,6 +10,7 @@
  * Cómo responde (estrategias):
  *   - páginas (navegación):        red primero (4 s) → si no hay red, la copia guardada
  *   - /_next/static, íconos, etc.:  caché primero (no cambian: llevan hash en el nombre)
+ *   - /cancionero.json:             caché primero (se guarda con el shell de cada deploy)
  *   - /api/mass-readings:           red primero → copia guardada del mismo día e idioma
  *   - /api/biblia?libro=&cap=:      se arma el capítulo con el libro guardado; si no está, red
  *   - /api/calendar y otras /api:   red primero → última copia guardada
@@ -216,6 +217,7 @@ self.addEventListener('fetch', (evento) => {
   if (url.pathname.startsWith('/api/')) return evento.respondWith(redPrimero(peticion, CACHE_API));
   if (url.pathname.startsWith('/biblia/')) return evento.respondWith(cachePrimero(peticion, CACHE_BIBLIA));
   if (url.pathname.startsWith('/rosary-art/')) return evento.respondWith(cachePrimero(peticion, CACHE_IMAGENES));
+  if (url.pathname === '/cancionero.json') return evento.respondWith(cachePrimero(peticion, CACHE_SHELL));
   if (url.pathname.startsWith('/_next/static/') || /\.(png|jpe?g|webp|svg|ico|woff2?|js|css)$/.test(url.pathname)) {
     return evento.respondWith(cachePrimero(peticion, CACHE_SHELL));
   }

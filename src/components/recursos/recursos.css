@@ -1033,7 +1033,7 @@
    Quien comparte su pantalla de computadora en una llamada; casi todos lo ven en
    un teléfono, así que la pantalla compartida llega muy reducida. Aquí: letra
    enorme, solo texto e imagen, una parte a la vez y alto contraste. */
-:is(.rc-presentar-boton, .rc-acordes-boton, .rc-giroscopio-boton) {
+:is(.rc-presentar-boton, .rc-acordes-boton, .rc-giroscopio-boton, .rc-indice-boton) {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -1049,9 +1049,9 @@
   cursor: pointer;
   white-space: nowrap;
 }
-:is(.rc-presentar-boton, .rc-acordes-boton, .rc-giroscopio-boton):hover { background: rgba(226, 192, 138, 0.12); }
-:is(.rc-presentar-boton, .rc-acordes-boton, .rc-giroscopio-boton).activo { background: var(--oro, #d2a86a); color: var(--casco-hondo, #2d1d13); border-color: var(--oro, #d2a86a); }
-:is(.rc-presentar-boton, .rc-acordes-boton, .rc-giroscopio-boton):focus-visible { outline: 3px solid var(--oro-claro, #e2c08a); outline-offset: 2px; }
+:is(.rc-presentar-boton, .rc-acordes-boton, .rc-giroscopio-boton, .rc-indice-boton):hover { background: rgba(226, 192, 138, 0.12); }
+:is(.rc-presentar-boton, .rc-acordes-boton, .rc-giroscopio-boton, .rc-indice-boton).activo { background: var(--oro, #d2a86a); color: var(--casco-hondo, #2d1d13); border-color: var(--oro, #d2a86a); }
+:is(.rc-presentar-boton, .rc-acordes-boton, .rc-giroscopio-boton, .rc-indice-boton):focus-visible { outline: 3px solid var(--oro-claro, #e2c08a); outline-offset: 2px; }
 /* Estampitas: mover con el celular (giroscopio), solo el ícono */
 .rc-giroscopio-boton { width: 44px; padding: 0; justify-content: center; }
 /* Solo en escritorio: es para quien comparte pantalla desde su computadora */
@@ -1244,3 +1244,138 @@
 .ac-aire { fill: none; stroke: #2d1d13; stroke-width: 1.4; }
 .ac-marca { font: 700 11px system-ui, sans-serif; fill: #2d1d13; text-anchor: middle; }
 .ac-traste-num { font: 700 10px system-ui, sans-serif; fill: #2d1d13; }
+
+/* ══ Cancionero: índice con buscador (src/components/recursos/IndiceCanciones.tsx) ══════
+   Cientos de cantos por sección. Sin animaciones: solo una lista que se desplaza.
+   En el teléfono el botón "Índice" de la barra queda solo con su ícono para que quepa el título. */
+@media (max-width: 479px) { .rc-indice-boton { width: 44px; padding: 0; justify-content: center; } .rc-indice-boton span { display: none; } }
+
+.rc-indice {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  color: var(--papel, #f1efea);
+  outline: none;
+}
+.rc-indice-cabeza { flex: none; padding: 14px var(--gutter) 10px; border-bottom: 1px solid rgba(241, 239, 234, 0.12); }
+.rc-indice-etiqueta {
+  display: block;
+  margin: 0 0 8px;
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--oro-claro, #e2c08a);
+}
+.rc-indice-campo { position: relative; display: flex; align-items: center; }
+.rc-indice-campo svg { position: absolute; left: 15px; color: rgba(241, 239, 234, 0.6); pointer-events: none; }
+.modal-pantalla .rc-indice-buscar {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 16px 0 44px;
+  border-radius: 999px;
+  border: 1px solid rgba(241, 239, 234, 0.3);
+  background: rgba(241, 239, 234, 0.08);
+  color: var(--papel, #f1efea);
+  font-family: var(--f-display);
+  font-size: 1.05rem; /* 16px o más: el iPhone no hace zoom al escribir */
+}
+.rc-indice-buscar::placeholder { color: rgba(241, 239, 234, 0.5); }
+.rc-indice-secciones {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin: 12px calc(var(--gutter) * -1) 0;
+  padding: 0 var(--gutter) 2px;
+  scrollbar-width: none;
+}
+.rc-indice-secciones::-webkit-scrollbar { display: none; }
+.rc-indice-secciones button {
+  flex: none;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(226, 192, 138, 0.45);
+  background: transparent;
+  color: var(--oro-claro, #e2c08a);
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.rc-indice-secciones button:hover { background: rgba(226, 192, 138, 0.12); }
+.rc-indice-cuenta { margin: 10px 0 0; font-family: var(--f-display); font-size: 0.85rem; color: rgba(241, 239, 234, 0.65); }
+.rc-indice-aviso { margin: 8px 0 0; font-size: 0.92rem; line-height: 1.4; color: var(--oro-claro, #e2c08a); }
+.rc-indice-aviso button {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  font-family: var(--f-display);
+  font-weight: 700;
+  cursor: pointer;
+}
+.rc-indice-lista {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 0 var(--gutter) calc(32px + env(safe-area-inset-bottom));
+}
+.rc-indice-lista h3 {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 18px 0 8px;
+  background: #120d09;
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: 0.82rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--oro, #d2a86a);
+  outline-offset: -3px;
+}
+.rc-indice-lista h3 span { margin-left: 6px; letter-spacing: 0; font-weight: 600; color: rgba(241, 239, 234, 0.45); }
+.rc-indice-lista ul { list-style: none; margin: 0; padding: 0; }
+.modal-pantalla .rc-indice-canto {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  width: calc(100% + 24px);
+  min-height: 52px;
+  margin: 0 -12px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--papel, #f1efea);
+  font-family: var(--f-display);
+  text-align: left;
+  cursor: pointer;
+}
+.rc-indice-canto:hover { background: rgba(241, 239, 234, 0.07); }
+.rc-indice-canto[aria-current='true'] { background: rgba(210, 168, 106, 0.16); box-shadow: inset 3px 0 0 var(--oro, #d2a86a); }
+.rc-indice-codigo { flex: none; min-width: 3.4em; font-weight: 700; font-size: 0.85rem; color: var(--oro-claro, #e2c08a); font-variant-numeric: tabular-nums; }
+.rc-indice-textos { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.rc-indice-titulo { font-weight: 700; font-size: 1.05rem; line-height: 1.25; }
+.rc-indice-primera {
+  font-family: var(--f-lectura);
+  font-size: 0.9rem;
+  line-height: 1.35;
+  color: rgba(241, 239, 234, 0.6);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rc-indice-esperando { margin: auto; padding: 24px; font-family: var(--f-display); color: rgba(241, 239, 234, 0.7); }

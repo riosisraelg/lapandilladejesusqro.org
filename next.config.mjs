@@ -18,6 +18,8 @@ const nextConfig = {
     return [
       { source: '/sw.js', headers: [{ key: 'Cache-Control', value: 'no-cache' }, { key: 'Service-Worker-Allowed', value: '/' }] },
       { source: '/offline.json', headers: [{ key: 'Cache-Control', value: 'no-cache' }] },
+      // Las letras del cancionero cambian cuando se agregan cantos
+      { source: '/cancionero.json', headers: [{ key: 'Cache-Control', value: 'no-cache' }] },
       // La Biblia estática no cambia entre deploys (solo cuando se actualizan los datos)
       { source: '/biblia/:ruta*', headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }] },
     ];

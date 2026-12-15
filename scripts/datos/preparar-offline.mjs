@@ -49,6 +49,8 @@ const oferta = {
     '/logo-pandilla.png',
     '/biblia/libros.json',
     '/biblia/meta.json',
+    // Las letras del cancionero (src/data/cancionero.ts): cada deploy trae las vigentes
+    '/cancionero.json',
   ],
   // Paquete grande, en segundo plano (respeta "Ahorro de datos")
   rosario: archivosDe('rosary-art', (f) => /\.(png|jpe?g|webp)$/i.test(f)),
