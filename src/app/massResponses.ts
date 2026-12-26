@@ -685,17 +685,19 @@ export function getCanonicalMassLines(
       : `Salmo Responsorial${psalm.shortCitation ? ` (${psalm.shortCitation})` : ''}`;
     lines.push({ text: `---SECTION---${psalmTitle}` });
     
-    const responseText = psalm.response || (lang === 'en' ? 'The Lord is my shepherd; there is nothing I shall want.' : 'El Señor es mi pastor, nada me falta.');
-    lines.push({ 
-      text: `R. ${responseText}`, 
-      speaker: lang === 'en' ? 'Psalmist' : 'Salmista', 
-      isLeft: true 
-    });
-    lines.push({ 
-      text: `R. ${responseText}`, 
-      speaker: lang === 'en' ? 'All' : 'Todos', 
-      isLeft: false 
-    });
+    const responseText = (psalm.response || '').trim();
+    if (responseText) {
+      lines.push({ 
+        text: `R. ${responseText}`, 
+        speaker: lang === 'en' ? 'Psalmist' : 'Salmista', 
+        isLeft: true 
+      });
+      lines.push({ 
+        text: `R. ${responseText}`, 
+        speaker: lang === 'en' ? 'All' : 'Todos', 
+        isLeft: false 
+      });
+    }
 
     const stanzas = psalm.stanzas && psalm.stanzas.length > 0
       ? psalm.stanzas
@@ -707,11 +709,13 @@ export function getCanonicalMassLines(
         speaker: lang === 'en' ? 'Psalmist' : 'Salmista', 
         isLeft: true 
       });
-      lines.push({ 
-        text: `R. ${responseText}`, 
-        speaker: lang === 'en' ? 'All' : 'Todos', 
-        isLeft: false 
-      });
+      if (responseText) {
+        lines.push({ 
+          text: `R. ${responseText}`, 
+          speaker: lang === 'en' ? 'All' : 'Todos', 
+          isLeft: false 
+        });
+      }
     }
   }
 
@@ -837,13 +841,21 @@ export function getCanonicalMassLines(
   const remainingParts = section.parts.slice(5);
   
   if (dailyReadings.meditation && remainingParts.length > 0) {
+    const med = dailyReadings.meditation;
     const homilyPart = { ...remainingParts[0] };
+    const paragraphs = med.text.split(/\n\s*\n+/).map(p => p.trim()).filter(Boolean);
+    const speakerEs = `Homilía · ${med.author}`;
+    const speakerEn = `Homily · ${med.author}`;
+    const introLinesEs: MassResponseLine[] = med.title ? [{ speaker: speakerEs, text: med.title }] : [];
+    const introLinesEn: MassResponseLine[] = med.title ? [{ speaker: speakerEn, text: med.title }] : [];
     homilyPart.lines = {
       en: [
-        { speaker: "Meditation / " + dailyReadings.meditation.author, text: dailyReadings.meditation.text }
+        ...introLinesEn,
+        ...paragraphs.map(text => ({ speaker: speakerEn, text })),
       ],
       es: [
-        { speaker: "Meditación / " + dailyReadings.meditation.author, text: dailyReadings.meditation.text }
+        ...introLinesEs,
+        ...paragraphs.map(text => ({ speaker: speakerEs, text })),
       ]
     };
     remainingParts[0] = homilyPart;
@@ -855,7 +867,7 @@ export function getCanonicalMassLines(
       lines.push({
         text: l.text,
         speaker: l.speaker,
-        isLeft: l.speaker === 'Sacerdote' || l.speaker === 'Celebrant' || l.speaker === 'Priest' || l.speaker === 'Diácono' || l.speaker === 'Priest (quietly)' || l.speaker === 'Sacerdote (en secreto)'
+        isLeft: l.speaker === 'Sacerdote' || l.speaker === 'Celebrant' || l.speaker === 'Priest' || l.speaker === 'Diácono' || l.speaker === 'Priest (quietly)' || l.speaker === 'Sacerdote (en secreto)' || l.speaker.startsWith('Homilía') || l.speaker.startsWith('Homily')
       });
     }
   }
@@ -909,26 +921,29 @@ export function getCanonicalMassSection(
 
   // 2. Salmo Responsorial
   if (psalm) {
-    const respEs = psalm.response || "El Señor es mi pastor, nada me falta.";
-    const respEn = psalm.response || "The Lord is my shepherd; there is nothing I shall want.";
+    const resp = (psalm.response || '').trim();
     const stanzas = psalm.stanzas && psalm.stanzas.length > 0
       ? psalm.stanzas
       : (psalm.text ? psalm.text.split(/\n\s*\n+/).map(s => s.trim()).filter(Boolean) : [psalm.text]);
 
-    const esLines: MassResponseLine[] = [
-      { speaker: "Salmista", text: `R. ${respEs}` },
-      { speaker: "Pueblo", text: `R. ${respEs}` }
-    ];
-    const enLines: MassResponseLine[] = [
-      { speaker: "Psalmist", text: `R. ${respEn}` },
-      { speaker: "People", text: `R. ${respEn}` }
-    ];
+    const esLines: MassResponseLine[] = resp
+      ? [
+          { speaker: "Salmista", text: `R. ${resp}` },
+          { speaker: "Pueblo", text: `R. ${resp}` }
+        ]
+      : [];
+    const enLines: MassResponseLine[] = resp
+      ? [
+          { speaker: "Psalmist", text: `R. ${resp}` },
+          { speaker: "People", text: `R. ${resp}` }
+        ]
+      : [];
 
     for (const stanza of stanzas) {
       esLines.push({ speaker: "Salmista", text: stanza });
-      esLines.push({ speaker: "Pueblo", text: `R. ${respEs}` });
+      if (resp) esLines.push({ speaker: "Pueblo", text: `R. ${resp}` });
       enLines.push({ speaker: "Psalmist", text: stanza });
-      enLines.push({ speaker: "People", text: `R. ${respEn}` });
+      if (resp) enLines.push({ speaker: "People", text: `R. ${resp}` });
     }
 
     parts.push({
@@ -1022,14 +1037,17 @@ export function getCanonicalMassSection(
   const remainingParts = section.parts.slice(5);
   
   if (dailyReadings.meditation && remainingParts.length > 0) {
-    // Override the homily part with the daily meditation
-    const homilyPart = { ...remainingParts[0] }; // Shallow copy Homily
+    const med = dailyReadings.meditation;
+    const homilyPart = { ...remainingParts[0] };
+    const paragraphs = med.text.split(/\n\s*\n+/).map(p => p.trim()).filter(Boolean);
     homilyPart.lines = {
       en: [
-        { speaker: "Meditation / " + dailyReadings.meditation.author, text: dailyReadings.meditation.text }
+        ...(med.title ? [{ speaker: `Homily · ${med.author}`, text: med.title }] : []),
+        ...paragraphs.map(text => ({ speaker: `Homily · ${med.author}`, text })),
       ],
       es: [
-        { speaker: "Meditación / " + dailyReadings.meditation.author, text: dailyReadings.meditation.text }
+        ...(med.title ? [{ speaker: `Homilía · ${med.author}`, text: med.title }] : []),
+        ...paragraphs.map(text => ({ speaker: `Homilía · ${med.author}`, text })),
       ]
     };
     remainingParts[0] = homilyPart;

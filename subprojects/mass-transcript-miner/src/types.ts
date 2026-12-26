@@ -72,12 +72,54 @@ export interface SeguirMisaStep {
   readingsRef?: string;
 }
 
+export type SourcePlatform = 'youtube' | 'facebook';
+
+export type LiturgicalDayKind =
+  | 'feria'
+  | 'memoria'
+  | 'fiesta'
+  | 'domingo'
+  | 'solemnidad'
+  | 'triduo'
+  | 'vigilia_pascual';
+
+export type LiturgicalSeasonCode =
+  | 'ADVENT'
+  | 'CHRISTMAS'
+  | 'LENT'
+  | 'EASTER_TRIDUUM'
+  | 'EASTER'
+  | 'ORDINARY_TIME';
+
+export interface LiturgicalDayProfile {
+  kind: LiturgicalDayKind;
+  season: LiturgicalSeasonCode;
+  readingsCount: number; // 1 on ferias/memorials/feasts, 2 on Sundays/Solemnities, up to 8 on Easter Vigil
+  hasSecondReading: boolean;
+  hasGloria: boolean;
+  hasCreed: boolean;
+  hasAlleluia: boolean; // false during Lent
+  hasSequence: boolean; // Easter, Pentecost, Corpus Christi, Our Lady of Sorrows
+  hasEucharisticAdoration?: boolean; // e.g. Jueves Eucarístico at Basílica de Guadalupe
+}
+
+export interface FacebookCaptionEntry {
+  startMs?: number;
+  endMs?: number;
+  start_time_ms?: number;
+  end_time_ms?: number;
+  text: string;
+}
+
 export interface SeguirMisaCatalog {
   massTitle: string;
   date: string;
   location: string;
   celebrant: string;
   youtubeVideoId: string;
+  sourcePlatform?: SourcePlatform;
+  sourceUrl?: string;
+  liturgicalProfile?: LiturgicalDayProfile;
   steps: SeguirMisaStep[];
 }
 

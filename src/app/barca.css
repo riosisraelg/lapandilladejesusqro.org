@@ -996,6 +996,26 @@
   min-width: 0;
 }
 .sitio-barca .widget-tema { grid-column: 1 / -1; }
+.sitio-barca .widget-santos { grid-column: 1 / -1; }
+.sitio-barca .widget-nota-color { margin: 2px 0 0; font-size: 0.86rem; line-height: 1.4; color: var(--tinta-suave); }
+.sitio-barca .widget-santos-lista {
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sitio-barca .widget-santos-lista li {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--triplay);
+  border: 1px solid var(--triplay-borde);
+  font-family: var(--display);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--tinta);
+}
 .sitio-barca .widget-etiqueta {
   display: inline-flex;
   align-items: center;
@@ -1035,6 +1055,7 @@
 .sitio-barca .widget-tema[data-tono="verde"] { --tema: #4f7a3a; }
 .sitio-barca .widget-tema[data-tono="rojo"] { --tema: #a33a2c; }
 .sitio-barca .widget-tema[data-tono="blanco"] { --tema: #fbf8f1; }
+.sitio-barca .widget-tema[data-tono="rosa"] { --tema: #c97a94; }
 .sitio-barca .widget-tema { border-left: 6px solid var(--tema, var(--triplay-borde)); }
 .sitio-barca .widget-dia.sin-datos .widget-lista, .sitio-barca .widget-tema.sin-datos .widget-texto { opacity: 0.6; }
 @media (max-width: 560px) {

@@ -21,12 +21,18 @@ import {
   isMusicOrSoundCue,
   ingestRawTranscript,
   ingestTranscriptFromFile,
+  parseSubtitleText,
+  ingestFacebookTranscript,
+  detectSourcePlatform,
 } from '../src/ingest.ts';
 import {
   getStepDefinitions,
   classifyCueToStep,
   segmentTranscriptIntoSteps,
   validateStepIntegrity,
+  resolveLiturgicalProfile,
+  getStepDefinitionsForProfile,
+  segmentTranscriptByLiturgicalMarkers,
 } from '../src/segmenter.ts';
 import {
   loadCanonicalDialogues,
@@ -449,6 +455,107 @@ describe('Subproject 2: Mass Transcript Mining & Curation Tool', () => {
         }
       }
       assert.equal(totalTurns, 81);
+    });
+  });
+
+  describe('7. Facebook Live Ingestion & Liturgical Day Complexity Profiles', () => {
+    it('should detect YouTube and Facebook Live source platforms from URLs', () => {
+      assert.equal(detectSourcePlatform('https://www.youtube.com/watch?v=EkoysbFU47c'), 'youtube');
+      assert.equal(detectSourcePlatform('https://youtu.be/EkoysbFU47c'), 'youtube');
+      assert.equal(detectSourcePlatform('https://www.facebook.com/BasilicaDeGuadalupe/videos/123456/'), 'facebook');
+      assert.equal(detectSourcePlatform('https://fb.watch/abc123/'), 'facebook');
+      assert.equal(detectSourcePlatform('https://example.org/video'), null);
+    });
+
+    it('should parse Facebook Live WebVTT (.vtt), SubRip (.srt), and caption JSON formats', () => {
+      const vtt = `WEBVTT
+
+00:01:02.500 --> 00:01:06.000
+<v Celebrante>[Música] El Señor esté con ustedes.</v>
+
+00:01:06.500 --> 00:01:09.000
+Y con tu espíritu.
+`;
+      const vttCues = parseSubtitleText(vtt);
+      assert.equal(vttCues.length, 2);
+      assert.equal(vttCues[0].startSeconds, 62.5);
+      assert.equal(vttCues[0].text, 'El Señor esté con ustedes.');
+
+      const srt = `1
+00:05:00,000 --> 00:05:04,500
+Segunda lectura de la carta de San Pablo.
+
+2
+00:05:05,000 --> 00:05:08,000
+Palabra de Dios.
+`;
+      const srtCues = ingestFacebookTranscript(srt);
+      assert.equal(srtCues.length, 2);
+      assert.equal(srtCues[0].startSeconds, 300);
+
+      const fbJson = ingestFacebookTranscript([
+        { start_time_ms: 12000, end_time_ms: 15000, text: 'Gloria a Dios en el cielo [Aplausos]' },
+      ]);
+      assert.equal(fbJson.length, 1);
+      assert.equal(fbJson[0].startSeconds, 12);
+      assert.equal(fbJson[0].text, 'Gloria a Dios en el cielo');
+    });
+
+    it('should model Roman Missal complexity across Feria, Fiesta, Domingo, Cuaresma, Solemnidad, and Vigilia Pascual', () => {
+      const feria = resolveLiturgicalProfile('feria', 'ORDINARY_TIME');
+      assert.equal(feria.hasSecondReading, false);
+      assert.equal(feria.hasGloria, false);
+      assert.equal(feria.hasCreed, false);
+
+      const fiesta = resolveLiturgicalProfile('fiesta', 'CHRISTMAS'); // e.g. San Esteban
+      assert.equal(fiesta.hasSecondReading, false);
+      assert.equal(fiesta.hasGloria, true);
+      assert.equal(fiesta.hasCreed, false);
+
+      const domingoOrd = resolveLiturgicalProfile('domingo', 'ORDINARY_TIME');
+      assert.equal(domingoOrd.hasSecondReading, true);
+      assert.equal(domingoOrd.hasGloria, true);
+      assert.equal(domingoOrd.hasCreed, true);
+      assert.equal(domingoOrd.hasAlleluia, true);
+
+      const domingoCuaresma = resolveLiturgicalProfile('domingo', 'LENT');
+      assert.equal(domingoCuaresma.hasSecondReading, true);
+      assert.equal(domingoCuaresma.hasGloria, false);
+      assert.equal(domingoCuaresma.hasCreed, true);
+      assert.equal(domingoCuaresma.hasAlleluia, false);
+
+      const vigilia = resolveLiturgicalProfile('vigilia_pascual', 'EASTER_TRIDUUM');
+      assert.equal(vigilia.readingsCount, 8);
+      assert.equal(vigilia.hasGloria, true);
+
+      const domingoDefs = getStepDefinitionsForProfile(domingoOrd);
+      assert.ok(domingoDefs[2].title.es.includes('Himno de Alabanza'));
+      assert.ok(domingoDefs[4].description?.es.includes('Segunda lectura'));
+      assert.ok(domingoDefs[6].title.es.includes('Credo'));
+    });
+
+    it('should segment arbitrary Facebook/YouTube cues dynamically by liturgical markers', () => {
+      const profile = resolveLiturgicalProfile('domingo', 'ORDINARY_TIME');
+      const cues = ingestFacebookTranscript([
+        { startMs: 1000, endMs: 4000, text: 'En el nombre del Padre y del Hijo y del Espíritu Santo.' },
+        { startMs: 30000, endMs: 35000, text: 'Reconozcamos nuestros pecados.' },
+        { startMs: 90000, endMs: 96000, text: 'Gloria a Dios en el cielo.' },
+        { startMs: 150000, endMs: 158000, text: 'Primera lectura del libro de Isaías.' },
+        { startMs: 240000, endMs: 248000, text: 'Segunda lectura de la carta de San Pablo.' },
+        { startMs: 360000, endMs: 368000, text: 'Creo en un solo Dios Padre todopoderoso.' },
+        { startMs: 500000, endMs: 508000, text: 'Levantemos el corazón.' },
+        { startMs: 700000, endMs: 708000, text: 'Padre nuestro que estás en el cielo.' },
+        { startMs: 900000, endMs: 905000, text: 'Pueden ir en paz.' },
+      ]);
+      const segmented = segmentTranscriptByLiturgicalMarkers(cues, profile);
+      assert.equal(segmented.get('sec-1-rito-inicial')?.length, 1);
+      assert.equal(segmented.get('sec-2-acto-penitencial')?.length, 1);
+      assert.equal(segmented.get('sec-3-gloria')?.length, 1);
+      assert.equal(segmented.get('sec-5-liturgia-palabra')?.length, 2);
+      assert.equal(segmented.get('sec-7-oracion-universal')?.length, 1);
+      assert.equal(segmented.get('sec-8-liturgia-eucaristica')?.length, 1);
+      assert.equal(segmented.get('sec-9-rito-comunion')?.length, 1);
+      assert.equal(segmented.get('sec-10-rito-conclusion')?.length, 1);
     });
   });
 });

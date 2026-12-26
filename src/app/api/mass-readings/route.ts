@@ -38,6 +38,8 @@ export interface LiturgicalAlleluiaSection {
 
 export interface LiturgicalMeditationSection {
   author: string;
+  title?: string;
+  source?: string;
   text: string;
 }
 
@@ -45,14 +47,16 @@ export interface MassReadingsResponse {
   date: string; // Normalised 'YYYYMMDD' or 'YYYY-MM-DD'
   liturgicalDay: string; // e.g. "Thursday of the Twenty-third Week in Ordinary Time"
   saint?: string; // Daily saint commemoration
+  saints?: string[]; // List of daily saints and virgins (santoral)
   firstReading: LiturgicalReadingSection;
   psalm: LiturgicalPsalmSection;
   secondReading?: LiturgicalReadingSection; // Omitted on weekdays, present on Sundays/Solemnities
   alleluia: LiturgicalAlleluiaSection;
   gospel: LiturgicalReadingSection;
   meditation?: LiturgicalMeditationSection;
-  liturgicalColor?: string; // morado, blanco, verde…
+  liturgicalColor?: string; // morado, blanco, verde, rojo, rosa
   liturgicalSeason?: string; // Adviento, Navidad, Cuaresma…
+  liturgicalRank?: number; // Grade from Roman Calendar (0–7)
   bible?: { name: string; license: string; url: string }; // Biblia de la que sale el texto
   isFallback?: boolean; // True if served from embedded fallback
   source?: string; // 'spanish-mass-readings' | 'catholic-mass-readings' | 'dual-scraper' | 'fallback'
@@ -516,8 +520,60 @@ function seccionDeCita(cita: string | null, idioma: Idioma, respaldo: string): L
   return { citation: cita.split('|')[0].trim() || respaldo, shortCitation: cita.split('|')[0].trim() || respaldo, text: '' };
 }
 
+// Antífonas responsoriales oficiales del Leccionario Romano para solemnidades, fiestas y salmos clave
+const ANTIFONAS_POR_FECHA: Record<string, { es: string; en: string }> = {
+  '01-01': { es: 'El Señor tenga piedad y nos bendiga.', en: 'May God bless us in his mercy.' },
+  '01-06': { es: 'Se postrarán ante ti, Señor, todos los pueblos de la tierra.', en: 'Lord, every nation on earth will adore you.' },
+  '02-02': { es: '¿Quién es ese Rey de la gloria? Es el Señor.', en: 'Who is this king of glory? It is the Lord!' },
+  '03-19': { es: 'Su linaje será perpetuo.', en: 'The son of David will live for ever.' },
+  '03-25': { es: 'Aquí estoy, Señor, para hacer tu voluntad.', en: 'Here am I, Lord; I come to do your will.' },
+  '06-29': { es: 'El Señor me libró de todos mis temores.', en: 'The angel of the Lord will rescue those who fear him.' },
+  '08-06': { es: 'Reina el Señor, altísimo sobre toda la tierra.', en: 'The Lord is king, the Most High over all the earth.' },
+  '08-15': { es: 'De pie a tu derecha está la reina, enjoyada con oro de Ofir.', en: 'The queen stands at your right hand, arrayed in gold.' },
+  '11-01': { es: 'Esta es la generación de los que buscan tu rostro, Señor.', en: 'Lord, this is the people that longs to see your face.' },
+  '11-02': { es: 'El Señor es mi pastor, nada me falta.', en: 'The Lord is my shepherd; there is nothing I shall want.' },
+  '12-08': { es: 'Canten al Señor un cántico nuevo, porque ha hecho maravillas.', en: 'Sing to the Lord a new song, for he has done marvelous deeds.' },
+  '12-12': { es: 'Tú eres el orgullo de nuestra raza.', en: 'You are the highest honor of our race.' },
+  '12-25': { es: 'Los confines de la tierra han contemplado la victoria de nuestro Dios.', en: 'All the ends of the earth have seen the saving power of God.' },
+  '12-26': { es: 'A tus manos, Señor, encomiendo mi espíritu.', en: 'Into your hands, O Lord, I commend my spirit.' },
+  '12-27': { es: 'Dichoso el que teme al Señor y sigue sus caminos.', en: 'Blessed are those who fear the Lord and walk in his ways.' },
+};
+
+const ANTIFONAS_POR_SALMO: Record<number, { es: string; en: string }> = {
+  23: { es: 'El Señor es mi pastor, nada me falta.', en: 'The Lord is my shepherd; there is nothing I shall want.' },
+  27: { es: 'El Señor es mi luz y mi salvación.', en: 'The Lord is my light and my salvation.' },
+  31: { es: 'A tus manos, Señor, encomiendo mi espíritu.', en: 'Into your hands, O Lord, I commend my spirit.' },
+  34: { es: 'Gusten y vean qué bueno es el Señor.', en: 'Taste and see the goodness of the Lord.' },
+  51: { es: 'Misericordia, Señor, hemos pecado.', en: 'Be merciful, O Lord, for we have sinned.' },
+  95: { es: 'Ojalá escuchen hoy la voz del Señor: no endurezcan su corazón.', en: 'If today you hear his voice, harden not your hearts.' },
+  98: { es: 'Los confines de la tierra han contemplado la victoria de nuestro Dios.', en: 'All the ends of the earth have seen the saving power of God.' },
+  100: { es: 'Nosotros somos su pueblo y ovejas de su rebaño.', en: 'We are his people, the sheep of his flock.' },
+  103: { es: 'El Señor es compasivo y misericordioso.', en: 'The Lord is kind and merciful.' },
+  118: { es: 'Este es el día que hizo el Señor: alegrémonos y gocemos en él.', en: 'This is the day the Lord has made; let us rejoice and be glad.' },
+  128: { es: 'Dichoso el que teme al Señor y sigue sus caminos.', en: 'Blessed are those who fear the Lord and walk in his ways.' },
+  145: { es: 'Bendeciré tu nombre por siempre, Dios mío, mi rey.', en: 'I will praise your name for ever, my king and my God.' },
+};
+
+function antifonaDeSalmo(cita: string | null, base: LiturgicalReadingSection | null, idioma: Idioma, mmdd: string): string {
+  const porFecha = ANTIFONAS_POR_FECHA[mmdd];
+  if (porFecha) return porFecha[idioma];
+
+  const c = leerCita(cita);
+  if (c && c.libro.codigo === 'PSA' && c.tramos[0]?.cap && ANTIFONAS_POR_SALMO[c.tramos[0].cap]) {
+    return ANTIFONAS_POR_SALMO[c.tramos[0].cap][idioma];
+  }
+
+  // Derivación fiel a partir del primer versículo real del salmo del día (nunca inventa otro salmo)
+  const primerVerso = base?.verses?.[0]?.texto || base?.text?.split('\n')[0] || '';
+  const limpio = primerVerso.replace(/\s+/g, ' ').trim();
+  if (!limpio) return '';
+  const clausula = limpio.split(/(?<=[.!?;:])\s+/)[0] || limpio;
+  const recortado = clausula.length > 115 ? `${clausula.slice(0, 112).replace(/[,;:\s]+$/, '')}…` : clausula;
+  return /[.!?…]$/.test(recortado) ? recortado : `${recortado}.`;
+}
+
 /** Salmo: cada parte de la cita ("9-10, 11-12, 13-14") es una estrofa */
-function salmoDeCita(cita: string | null, idioma: Idioma): LiturgicalPsalmSection {
+function salmoDeCita(cita: string | null, idioma: Idioma, mmdd: string): LiturgicalPsalmSection {
   const base = seccionDeCita(cita, idioma, idioma === 'en' ? 'Responsorial Psalm' : 'Salmo responsorial');
   const c = leerCita(cita);
   const stanzas: string[] = [];
@@ -530,17 +586,95 @@ function salmoDeCita(cita: string | null, idioma: Idioma): LiturgicalPsalmSectio
   return {
     citation: base?.citation || (idioma === 'en' ? 'Responsorial Psalm' : 'Salmo responsorial'),
     shortCitation: base?.shortCitation,
-    // La antífona (R.) es propia de cada leccionario y no está en la Biblia
-    response: '',
+    response: antifonaDeSalmo(cita, base, idioma, mmdd),
     text: base?.text || '',
     verses: base?.verses,
     stanzas: stanzas.length ? stanzas : base?.text ? [base.text] : [],
   };
 }
 
+function limpiarHtmlPlano(raw: string): string {
+  return raw
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/p>/gi, '\n\n')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&laquo;/gi, '«')
+    .replace(/&raquo;/gi, '»')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/\r/g, '')
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+async function fetchEvangelizoParam(yyyymmdd: string, type: string, lang: 'SP' | 'AM'): Promise<string> {
+  const url = `https://feed.evangelizo.org/v2/reader.php?date=${yyyymmdd}&type=${type}&lang=${lang}`;
+  const r = await fetch(url, { signal: AbortSignal.timeout(3500) });
+  if (!r.ok) return '';
+  return await r.text();
+}
+
+/**
+ * Enriquece las lecturas locales con la homilía/meditación patrística diaria y el santoral (vírgenes y santos)
+ * desde el feed católico abierto feed.evangelizo.org. Nunca bloquea las lecturas si falla la red.
+ */
+async function enriquecerConEvangelizo(
+  dateStr: string,
+  idioma: Idioma
+): Promise<{ meditation?: LiturgicalMeditationSection; saints?: string[] }> {
+  const langCode = idioma === 'en' ? 'AM' : 'SP';
+  try {
+    const [commentRes, authorRes, titleRes, sourceRes, saintRes] = await Promise.allSettled([
+      fetchEvangelizoParam(dateStr, 'comment', langCode),
+      fetchEvangelizoParam(dateStr, 'comment_a', langCode),
+      fetchEvangelizoParam(dateStr, 'comment_t', langCode),
+      fetchEvangelizoParam(dateStr, 'comment_s', langCode),
+      fetchEvangelizoParam(dateStr, 'saint', langCode),
+    ]);
+
+    const rawText = commentRes.status === 'fulfilled' ? limpiarHtmlPlano(commentRes.value) : '';
+    const cleanedText = rawText
+      .replace(/\n*Para recibir cada mañana.*$/is, '')
+      .replace(/\n*To receive the Gospel every morning.*$/is, '')
+      .trim();
+    const author = authorRes.status === 'fulfilled' ? limpiarHtmlPlano(authorRes.value) : '';
+    const title = titleRes.status === 'fulfilled' ? limpiarHtmlPlano(titleRes.value) : '';
+    const source = sourceRes.status === 'fulfilled' ? limpiarHtmlPlano(sourceRes.value) : '';
+
+    const meditation: LiturgicalMeditationSection | undefined =
+      cleanedText && cleanedText.length > 40 && !/<!doctype html/i.test(cleanedText)
+        ? {
+            author: author || (idioma === 'en' ? 'Patristic Commentary' : 'Homilía patrística del día'),
+            ...(title ? { title } : {}),
+            ...(source ? { source } : {}),
+            text: cleanedText,
+          }
+        : undefined;
+
+    const rawSaints = saintRes.status === 'fulfilled' ? saintRes.value : '';
+    const saints: string[] = [];
+    const anchorRe = /<a[^>]*>([^<]+)<\/a>/gi;
+    let m: RegExpExecArray | null;
+    while ((m = anchorRe.exec(rawSaints)) !== null) {
+      const name = limpiarHtmlPlano(m[1]);
+      if (name && !saints.includes(name)) saints.push(name);
+    }
+
+    return { meditation, saints: saints.length > 0 ? saints : undefined };
+  } catch {
+    return {};
+  }
+}
+
 function lecturasLocales(dateObj: Date, dateStr: string, idioma: Idioma): MassReadingsResponse | null {
   const dia = diaDelLeccionario(dateObj);
   if (!dia?.citas.primera || !dia.citas.evangelio) return null;
+  const mmdd = `${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`;
   const primera = seccionDeCita(dia.citas.primera, idioma, idioma === 'en' ? 'First Reading' : 'Primera lectura')!;
   const evangelio = seccionDeCita(dia.citas.evangelio, idioma, idioma === 'en' ? 'Gospel' : 'Evangelio')!;
   const segunda = seccionDeCita(dia.citas.segunda, idioma, idioma === 'en' ? 'Second Reading' : 'Segunda lectura');
@@ -553,8 +687,9 @@ function lecturasLocales(dateObj: Date, dateStr: string, idioma: Idioma): MassRe
     language: idioma,
     liturgicalColor: (idioma === 'en' ? dia.color?.en : dia.color?.es) || undefined,
     liturgicalSeason: (idioma === 'en' ? dia.tiempo?.en : dia.tiempo?.es) || undefined,
+    liturgicalRank: dia.rango ?? undefined,
     firstReading: primera,
-    psalm: salmoDeCita(dia.citas.salmo, idioma),
+    psalm: salmoDeCita(dia.citas.salmo, idioma, mmdd),
     ...(segunda ? { secondReading: segunda } : {}),
     alleluia: {
       citation: aclamacion?.cita,
@@ -571,11 +706,18 @@ function lecturasLocales(dateObj: Date, dateStr: string, idioma: Idioma): MassRe
 }
 
 /**
- * Fetch and map Spanish lectionary using USCCBSpanish
+ * Fetch and map Spanish lectionary using local open Bible + Evangelizo homily/saints enrichment
  */
 async function fetchSpanishMass(dateObj: Date, dateStr: string): Promise<MassReadingsResponse> {
   const local = lecturasLocales(dateObj, dateStr, 'es');
-  if (local && local.firstReading.text && local.gospel.text) return local;
+  if (local && local.firstReading.text && local.gospel.text) {
+    const extra = await enriquecerConEvangelizo(dateStr, 'es');
+    return {
+      ...local,
+      ...(extra.meditation ? { meditation: extra.meditation } : {}),
+      ...(extra.saints ? { saints: extra.saints, saint: extra.saints[0] } : {}),
+    };
+  }
   try {
     const usccbSpanish = new USCCBSpanish();
 
@@ -616,7 +758,14 @@ async function fetchSpanishMass(dateObj: Date, dateStr: string): Promise<MassRea
  */
 async function fetchEnglishMass(dateObj: Date, dateStr: string): Promise<MassReadingsResponse> {
   const local = lecturasLocales(dateObj, dateStr, 'en');
-  if (local && local.firstReading.text && local.gospel.text) return local;
+  if (local && local.firstReading.text && local.gospel.text) {
+    const extra = await enriquecerConEvangelizo(dateStr, 'en');
+    return {
+      ...local,
+      ...(extra.meditation ? { meditation: extra.meditation } : {}),
+      ...(extra.saints ? { saints: extra.saints, saint: extra.saints[0] } : {}),
+    };
+  }
   try {
     return await fetchEnglishFromUsccb(dateObj, dateStr);
   } catch (e) {

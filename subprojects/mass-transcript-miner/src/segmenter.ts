@@ -4,7 +4,15 @@
  * Liturgical Segmenter: Partitions speech cues and turns into 10 canonical Roman Rite steps.
  */
 
-import type { SeguirMisaStep, LiturgicalTurn, BilingualText, CleanTranscriptCue } from './types.ts';
+import type {
+  SeguirMisaStep,
+  LiturgicalTurn,
+  BilingualText,
+  CleanTranscriptCue,
+  LiturgicalDayKind,
+  LiturgicalDayProfile,
+  LiturgicalSeasonCode,
+} from './types.ts';
 
 export interface StepDefinition {
   id: string;
@@ -264,4 +272,205 @@ export function validateStepIntegrity(steps: SeguirMisaStep[]): boolean {
   if (steps.length !== 10) return false;
   const expectedIds = CANONICAL_STEP_DEFINITIONS.map((s) => s.id);
   return steps.every((s, i) => s.id === expectedIds[i] && Array.isArray(s.turns));
+}
+
+/**
+ * Resolves Roman Missal structural complexity for a given Mass day kind and liturgical season.
+ * Accounts for:
+ * - Second Reading (Sundays & Solemnities; multiple OT readings at Easter Vigil)
+ * - Gloria (Sundays outside Advent/Lent, Feasts, Solemnities, Easter Vigil)
+ * - Creed (Sundays & Solemnities)
+ * - Alleluia vs Lenten Gospel Acclamation (omitted during Lent)
+ */
+export function resolveLiturgicalProfile(
+  kind: LiturgicalDayKind,
+  season: LiturgicalSeasonCode = 'ORDINARY_TIME',
+  options: { hasSequence?: boolean; hasEucharisticAdoration?: boolean } = {}
+): LiturgicalDayProfile {
+  const isLent = season === 'LENT';
+  const isAdvent = season === 'ADVENT';
+
+  switch (kind) {
+    case 'vigilia_pascual':
+      return {
+        kind,
+        season: 'EASTER_TRIDUUM',
+        readingsCount: 8,
+        hasSecondReading: true,
+        hasGloria: true,
+        hasCreed: true,
+        hasAlleluia: true,
+        hasSequence: false,
+        hasEucharisticAdoration: false,
+      };
+    case 'triduo':
+      return {
+        kind,
+        season: 'EASTER_TRIDUUM',
+        readingsCount: 2,
+        hasSecondReading: true,
+        hasGloria: false,
+        hasCreed: false,
+        hasAlleluia: false,
+        hasSequence: false,
+        hasEucharisticAdoration: true,
+      };
+    case 'solemnidad':
+      return {
+        kind,
+        season,
+        readingsCount: 2,
+        hasSecondReading: true,
+        hasGloria: true,
+        hasCreed: true,
+        hasAlleluia: !isLent,
+        hasSequence: Boolean(options.hasSequence),
+        hasEucharisticAdoration: options.hasEucharisticAdoration,
+      };
+    case 'domingo':
+      return {
+        kind,
+        season,
+        readingsCount: 2,
+        hasSecondReading: true,
+        hasGloria: !isLent && !isAdvent,
+        hasCreed: true,
+        hasAlleluia: !isLent,
+        hasSequence: Boolean(options.hasSequence),
+        hasEucharisticAdoration: options.hasEucharisticAdoration,
+      };
+    case 'fiesta':
+      return {
+        kind,
+        season,
+        readingsCount: 1,
+        hasSecondReading: false,
+        hasGloria: true,
+        hasCreed: false,
+        hasAlleluia: !isLent,
+        hasSequence: false,
+        hasEucharisticAdoration: options.hasEucharisticAdoration,
+      };
+    case 'memoria':
+    case 'feria':
+    default:
+      return {
+        kind,
+        season,
+        readingsCount: 1,
+        hasSecondReading: false,
+        hasGloria: false,
+        hasCreed: false,
+        hasAlleluia: !isLent,
+        hasSequence: false,
+        hasEucharisticAdoration: options.hasEucharisticAdoration,
+      };
+  }
+}
+
+/**
+ * Adapts the 10 canonical step definitions to the liturgical complexity of the specific Mass day.
+ */
+export function getStepDefinitionsForProfile(profile: LiturgicalDayProfile): StepDefinition[] {
+  return CANONICAL_STEP_DEFINITIONS.map((def) => {
+    if (def.id === 'sec-3-gloria') {
+      return {
+        ...def,
+        title: profile.hasGloria
+          ? { es: '3. Gloria (Himno de Alabanza)', en: '3. Gloria (Hymn of Praise)' }
+          : { es: '3. Gloria (Omitido por rúbrica)', en: '3. Gloria (Omitted per rubrics)' },
+        description: profile.hasGloria
+          ? {
+              es: 'Himno de alabanza cantado o rezado en domingos fuera de Adviento/Cuaresma, fiestas y solemnidades.',
+              en: 'Hymn of praise sung or recited on Sundays outside Advent/Lent, feasts, and solemnities.',
+            }
+          : def.description,
+      };
+    }
+    if (def.id === 'sec-5-liturgia-palabra') {
+      const lecturasEs =
+        profile.kind === 'vigilia_pascual'
+          ? 'Lecturas del Antiguo Testamento con salmos, Epístola, Aleluya pascual y Santo Evangelio.'
+          : profile.hasSecondReading
+            ? `Primera lectura, Salmo responsorial, Segunda lectura, ${profile.hasAlleluia ? 'Aleluya' : 'Aclamación cuaresmal'} y Santo Evangelio.`
+            : `Primera lectura, Salmo responsorial, ${profile.hasAlleluia ? 'Aleluya' : 'Aclamación cuaresmal'} y Santo Evangelio.`;
+      const lecturasEn =
+        profile.kind === 'vigilia_pascual'
+          ? 'Old Testament readings with psalms, Epistle, Easter Alleluia, and Holy Gospel.'
+          : profile.hasSecondReading
+            ? `First Reading, Responsorial Psalm, Second Reading, ${profile.hasAlleluia ? 'Alleluia' : 'Lenten Acclamation'}, and Holy Gospel.`
+            : `First Reading, Responsorial Psalm, ${profile.hasAlleluia ? 'Alleluia' : 'Lenten Acclamation'}, and Holy Gospel.`;
+      return {
+        ...def,
+        description: { es: lecturasEs, en: lecturasEn },
+      };
+    }
+    if (def.id === 'sec-7-oracion-universal' && profile.hasCreed) {
+      return {
+        ...def,
+        title: {
+          es: '7. Profesión de Fe (Credo) y Oración Universal',
+          en: '7. Profession of Faith (Creed) and Universal Prayer',
+        },
+        description: {
+          es: 'Proclamación del Credo (domingos y solemnidades) seguida de las peticiones por la Iglesia y el mundo.',
+          en: 'Profession of the Creed (Sundays and solemnities) followed by the Prayer of the Faithful.',
+        },
+      };
+    }
+    if (def.id === 'sec-10-rito-conclusion' && !profile.hasEucharisticAdoration) {
+      return {
+        ...def,
+        title: { es: '10. Rito de Conclusión y Bendición Final', en: '10. Concluding Rite and Final Blessing' },
+        description: {
+          es: 'Oración después de la comunión, avisos parroquiales, bendición final y envío misionero.',
+          en: 'Post-communion prayer, parish announcements, final blessing, and dismissal.',
+        },
+      };
+    }
+    return def;
+  });
+}
+
+const MARKER_PATTERNS: Array<{ stepId: string; regex: RegExp }> = [
+  { stepId: 'sec-2-acto-penitencial', regex: /\b(reconozcamos nuestros pecados|yo confieso|señor,?\s+ten piedad|kyrie)\b/i },
+  { stepId: 'sec-3-gloria', regex: /\b(gloria a dios en el cielo)\b/i },
+  { stepId: 'sec-4-oracion-colecta', regex: /\b(oremos\.?\s|oración colecta)\b/i },
+  { stepId: 'sec-5-liturgia-palabra', regex: /\b(primera lectura|lectura del libro|lectura de la carta|salmo responsorial|segunda lectura|del santo evangelio|palabra de dios|palabra del señor)\b/i },
+  { stepId: 'sec-6-homilia', regex: /\b(pueden sentarse|hermanos,?\s+hoy la palabra|homilía)\b/i },
+  { stepId: 'sec-7-oracion-universal', regex: /\b(creo en un solo dios|creo en dios padre|elevemos nuestras súplicas|te rogamos,?\s+óyenos|escúchanos,?\s+señor)\b/i },
+  { stepId: 'sec-8-liturgia-eucaristica', regex: /\b(bendito seas,?\s+señor|oren,?\s+hermanos|levantemos el corazón|santo,?\s+santo,?\s+santo|tomen y coman|tomen y beban|este es el sacramento de nuestra fe)\b/i },
+  { stepId: 'sec-9-rito-comunion', regex: /\b(padre nuestro que estás|dense fraternalmente la paz|cordero de dios|este es el cordero de dios|señor,?\s+no soy digno)\b/i },
+  { stepId: 'sec-10-rito-conclusion', regex: /\b(la bendición de dios todopoderoso|pueden ir en paz|demos gracias a dios)\b/i },
+];
+
+/**
+ * Segments any YouTube or Facebook Live Mass transcript dynamically using liturgical text markers
+ * and the Mass day's complexity profile (monotonically advancing through the Roman Rite order).
+ */
+export function segmentTranscriptByLiturgicalMarkers(
+  cues: CleanTranscriptCue[],
+  profile: LiturgicalDayProfile
+): Map<string, CleanTranscriptCue[]> {
+  const defs = getStepDefinitionsForProfile(profile);
+  const orderMap = new Map(defs.map((d, idx) => [d.id, idx]));
+  const stepMap = new Map<string, CleanTranscriptCue[]>(defs.map((d) => [d.id, []]));
+
+  let currentIdx = 0;
+  for (const cue of cues) {
+    for (const marker of MARKER_PATTERNS) {
+      if (marker.stepId === 'sec-3-gloria' && !profile.hasGloria) continue;
+      if (marker.regex.test(cue.text)) {
+        const targetIdx = orderMap.get(marker.stepId);
+        if (targetIdx !== undefined && targetIdx >= currentIdx) {
+          currentIdx = targetIdx;
+        }
+        break;
+      }
+    }
+    const currentId = defs[currentIdx].id;
+    stepMap.get(currentId)?.push(cue);
+  }
+
+  return stepMap;
 }

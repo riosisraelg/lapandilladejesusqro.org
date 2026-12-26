@@ -1,5 +1,5 @@
-/* Widgets rápidos junto a "Próximo encuentro": lecturas del día, tiempo litúrgico y misterios del rosario.
-   Se pueden iniciar y detener (la portada en Next los monta al cargar). */
+/* Widgets rápidos junto a "Próximo encuentro": tiempo y color litúrgico real, lecturas del día,
+   misterios del rosario y día de vírgenes y santos. */
 (function () {
   "use strict";
 
@@ -21,18 +21,71 @@
     luminosos: ["El Bautismo en el Jordán", "Las bodas de Caná", "El anuncio del Reino", "La Transfiguración", "La institución de la Eucaristía"],
   };
 
-  // Tiempo litúrgico a partir del nombre del día (lo da la API de lecturas)
-  function tiempoLiturgico(nombre) {
-    const n = (nombre || "").toLowerCase();
-    if (n.includes("adviento")) return { tiempo: "Adviento", color: "Morado", tono: "morado", idea: "Preparamos el camino al Señor que viene." };
-    if (n.includes("navidad") || n.includes("epifan") || n.includes("sagrada familia")) return { tiempo: "Navidad", color: "Blanco", tono: "blanco", idea: "Dios se hace uno de nosotros." };
-    if (n.includes("cuaresma") || n.includes("ceniza")) return { tiempo: "Cuaresma", color: "Morado", tono: "morado", idea: "Tiempo de conversión, oración y caridad." };
-    if (n.includes("ramos") || n.includes("santo") && n.includes("semana") || n.includes("viernes santo")) return { tiempo: "Semana Santa", color: "Rojo", tono: "rojo", idea: "Acompañamos a Jesús en su pasión." };
-    if (n.includes("pascua") || n.includes("ascensi")) return { tiempo: "Pascua", color: "Blanco", tono: "blanco", idea: "¡Cristo ha resucitado!" };
-    if (n.includes("pentecost")) return { tiempo: "Pentecostés", color: "Rojo", tono: "rojo", idea: "Ven, Espíritu Santo." };
-    if (n.includes("mártir") || n.includes("martir")) return { tiempo: "Fiesta de mártires", color: "Rojo", tono: "rojo", idea: "Testigos del amor hasta el final." };
-    if (n.includes("virgen") || n.includes("maría") || n.includes("guadalupe") || n.includes("inmaculada")) return { tiempo: "Fiesta de la Virgen", color: "Blanco", tono: "blanco", idea: "Con María, a Jesús." };
-    return { tiempo: "Tiempo Ordinario", color: "Verde", tono: "verde", idea: "Caminamos con Jesús en lo de todos los días." };
+  // Significado de cada color litúrgico (Misal Romano, IGMR §346)
+  const SIGNIFICADO_COLOR = {
+    blanco: "Ornamentos blancos: gozo y pureza (Navidad, Pascua, fiestas de Cristo, la Virgen y santos no mártires).",
+    rojo: "Ornamentos rojos: sangre de los mártires, Pasión del Señor y fuego del Espíritu Santo.",
+    verde: "Ornamentos verdes: esperanza y crecimiento en el caminar diario del Tiempo Ordinario.",
+    morado: "Ornamentos morados: preparación, oración y conversión en Adviento y Cuaresma.",
+    rosa: "Ornamentos rosas: alegría en el ecuador de Adviento (Gaudete) o Cuaresma (Laetare).",
+  };
+
+  const IDEA_TIEMPO = {
+    Adviento: "Preparamos el camino al Señor que viene.",
+    Navidad: "Dios se hace uno de nosotros.",
+    Cuaresma: "Tiempo de conversión, oración y caridad.",
+    "Triduo Pascual": "Acompañamos a Jesús en su pasión, muerte y resurrección.",
+    Pascua: "¡Cristo ha resucitado!",
+    "Tiempo Ordinario": "Caminamos con Jesús en lo de todos los días.",
+  };
+
+  function normalizarColor(raw) {
+    const c = (raw || "").toLowerCase().trim();
+    if (c === "red" || c === "rojo") return "rojo";
+    if (c === "white" || c === "blanco") return "blanco";
+    if (c === "purple" || c === "violet" || c === "morado") return "morado";
+    if (c === "rose" || c === "pink" || c === "rosa") return "rosa";
+    if (c === "green" || c === "verde") return "verde";
+    return null;
+  }
+
+  // Usa los datos reales de la API litúrgica (color y tiempo) y solo cae a heurística si faltan
+  function tiempoLiturgico(d) {
+    const dia = (d && d.liturgicalDay) || "";
+    const n = dia.toLowerCase();
+    const temporadaApi = (d && d.liturgicalSeason) || "";
+    const colorApi = normalizarColor(d && d.liturgicalColor);
+
+    const esMartir = n.includes("mártir") || n.includes("martir");
+    const esVirgen = n.includes("virgen") || n.includes("maría") || n.includes("guadalupe") || n.includes("inmaculada") || n.includes("nuestra señora");
+    const esSanto = /\b(san|santa|santos|santas|beato|beata|apóstol|apostol)\b/.test(n);
+
+    let tono = colorApi;
+    if (!tono) {
+      if (n.includes("adviento") || n.includes("cuaresma") || n.includes("ceniza")) tono = "morado";
+      else if (esMartir || n.includes("ramos") || n.includes("viernes santo") || n.includes("pentecost")) tono = "rojo";
+      else if (esVirgen || n.includes("navidad") || n.includes("epifan") || n.includes("pascua") || n.includes("sagrada familia")) tono = "blanco";
+      else tono = "verde";
+    }
+
+    let etiquetaTiempo = temporadaApi || "Tiempo Ordinario";
+    if (esMartir) etiquetaTiempo = temporadaApi ? `${temporadaApi} · Fiesta de mártires` : "Fiesta de mártires";
+    else if (esVirgen) etiquetaTiempo = temporadaApi ? `${temporadaApi} · Fiesta de la Virgen` : "Fiesta de la Virgen";
+    else if (esSanto) etiquetaTiempo = temporadaApi ? `${temporadaApi} · Vírgenes y santos` : "Vírgenes y santos";
+
+    let idea = IDEA_TIEMPO[temporadaApi] || "Caminamos con Jesús en lo de todos los días.";
+    if (esMartir) idea = "Testigos del amor de Cristo hasta el final.";
+    else if (esVirgen) idea = "Con María, nuestra Madre, caminamos hacia Jesús.";
+    else if (esSanto) idea = "Amigos de Dios que nos muestran el camino de la santidad.";
+
+    return {
+      tiempo: etiquetaTiempo,
+      color: tono.charAt(0).toUpperCase() + tono.slice(1),
+      tono,
+      idea,
+      significado: SIGNIFICADO_COLOR[tono] || SIGNIFICADO_COLOR.verde,
+      esCelebracionSanto: esMartir || esVirgen || esSanto,
+    };
   }
 
   async function lecturasDeHoy() {
@@ -68,23 +121,29 @@
       ros.querySelector("a").setAttribute("href", `${location.protocol === "file:" ? SITIO : ""}/?modal=oraciones&deck=rosario&misterio=${tipo}`);
     }
 
-    // Lecturas y tiempo litúrgico (de la API)
+    // Lecturas, tiempo litúrgico y santoral (de la API)
     lecturasDeHoy().then((d) => {
       if (!vivo) return;
       const lec = raiz.querySelector("[data-widget-lecturas]");
       const tem = raiz.querySelector("[data-widget-tema]");
+      const san = raiz.querySelector("[data-widget-santos]");
       if (!d) {
         lec && lec.classList.add("sin-datos");
         tem && tem.classList.add("sin-datos");
+        if (san) {
+          san.querySelector("[data-santos-titulo]").textContent = "Vírgenes y santos de nuestra comunidad";
+          san.querySelector("[data-santos-lista]").innerHTML = "<li>Virgen del Carmen</li><li>San Carlo Acutis</li>";
+        }
         return;
       }
       if (lec) {
-        // Siempre las tres partes; la cita solo cuando la API trae libro y capítulo
         const cita = (sec, generico) => (sec && esCita(sec.citation) ? limpiar(sec.citation) : generico);
         const respuesta = d.psalm && limpiar(d.psalm.response);
+        const citaSalmo = cita(d.psalm, "Salmo del día");
+        const textoSalmo = respuesta ? `R. ${respuesta} (${citaSalmo})` : citaSalmo;
         const filas = [
           ["Primera lectura", cita(d.firstReading, "Del Antiguo Testamento")],
-          ["Salmo responsorial", respuesta ? `R. ${respuesta}` : cita(d.psalm, "Respondemos cantando")],
+          ["Salmo responsorial", textoSalmo],
           d.secondReading ? ["Segunda lectura", cita(d.secondReading, "De las cartas apostólicas")] : null,
           ["Evangelio", cita(d.gospel, "Palabra de Jesús para hoy")],
         ].filter(Boolean);
@@ -92,15 +151,41 @@
           filas.map(([k, v]) => `<li><span>${k}</span><b>${escapar(v)}</b></li>`).join("");
         lec.classList.add("listo");
       }
+      const dia = limpiar(d.liturgicalDay);
+      const t = tiempoLiturgico(d);
       if (tem) {
-        const dia = limpiar(d.liturgicalDay);
-        const t = tiempoLiturgico(dia);
         tem.querySelector("[data-tema-dia]").textContent = dia || t.tiempo;
         tem.querySelector("[data-tema-tiempo]").textContent = t.tiempo;
         tem.querySelector("[data-tema-color]").textContent = `Color ${t.color.toLowerCase()}`;
         tem.querySelector("[data-tema-idea]").textContent = t.idea;
+        const sig = tem.querySelector("[data-tema-significado]");
+        if (sig) sig.textContent = t.significado;
         tem.dataset.tono = t.tono;
         tem.classList.add("listo");
+      }
+      if (san) {
+        const lista = [];
+        if (t.esCelebracionSanto && dia) lista.push(dia);
+        if (Array.isArray(d.saints)) {
+          for (const nombre of d.saints) {
+            const limpio = limpiar(nombre);
+            if (limpio && !lista.some((x) => x.toLowerCase() === limpio.toLowerCase())) {
+              lista.push(limpio);
+            }
+          }
+        } else if (d.saint && limpiar(d.saint) && limpiar(d.saint) !== "Santos del Día") {
+          lista.push(limpiar(d.saint));
+        }
+        const tituloEl = san.querySelector("[data-santos-titulo]");
+        const listaEl = san.querySelector("[data-santos-lista]");
+        if (lista.length > 0) {
+          tituloEl.textContent = lista[0];
+          listaEl.innerHTML = lista.slice(0, 6).map((s) => `<li>${escapar(s)}</li>`).join("");
+        } else {
+          tituloEl.textContent = "Estampitas de vírgenes y santos";
+          listaEl.innerHTML = "<li>Virgen del Carmen</li><li>San Carlo Acutis</li>";
+        }
+        san.classList.add("listo");
       }
     });
 

@@ -1133,12 +1133,15 @@ export default function Landing() {
     } else if (modal === 'guia_misa_interactiva') {
       setShowAppleMusicGuia(true);
       if (seccion) {
-        setInitialSection(seccion);
+        const normalizada = seccion === 'rito-de-entrada' ? 'ritos-iniciales' : seccion;
+        setInitialSection(normalizada);
         const idx = massResponses.findIndex(r => 
-          r.title.es.toLowerCase().replace(/\s+/g, '-') === seccion ||
-          r.title.en.toLowerCase().replace(/\s+/g, '-') === seccion
+          r.title.es.toLowerCase().replace(/\s+/g, '-') === normalizada ||
+          r.title.en.toLowerCase().replace(/\s+/g, '-') === normalizada
         );
         if (idx !== -1) setActiveMisaSectionIdx(idx);
+      } else {
+        setActiveMisaSectionIdx(1);
       }
     } else if (modal === 'biblia') {
       setShowBiblia(true);
@@ -1980,17 +1983,19 @@ export default function Landing() {
                       {guiaLang === 'en' ? 'Bible text: ' : 'Texto bíblico: '}
                       <a href={dailyReadings.bible.url} target="_blank" rel="noopener noreferrer">{dailyReadings.bible.name}</a>
                       {guiaLang === 'en' ? ' (public domain).' : ' (dominio público).'}
-                      {guiaLang === 'en' ? ' The psalm response and the gospel acclamation are proper to each lectionary; see your missal.' : ' La antífona del salmo es propia de cada leccionario: consúltala en tu misal.'}
                     </p>
                   )}
 
                   {dailyReadings?.meditation && (
                     <Tarjeta
                       tono="triplay"
-                      antetitulo={guiaLang === 'en' ? 'Meditation' : 'Meditación y reflexión'}
-                      titulo={dailyReadings.meditation.author}
+                      antetitulo={guiaLang === 'en' ? 'Homily & reflection' : 'Homilía y reflexión'}
+                      titulo={dailyReadings.meditation.title || dailyReadings.meditation.author}
+                      pie={<><strong>{dailyReadings.meditation.author}</strong>{dailyReadings.meditation.source ? ` · ${dailyReadings.meditation.source}` : ''}</>}
                     >
-                      <p className="rc-lectura rc-cursiva">«{dailyReadings.meditation.text}»</p>
+                      {dailyReadings.meditation.text.split(/\n\s*\n+/).map((p, idx) => (
+                        <p key={idx} className="rc-lectura">{p.trim()}</p>
+                      ))}
                     </Tarjeta>
                   )}
                 </PorPartes>
