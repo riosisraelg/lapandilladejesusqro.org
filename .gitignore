@@ -50,3 +50,9 @@ dist-ssr/
 
 # Código archivado fuera de compilación y del repositorio
 /_archived/
+
+# OpenTofu local state y caché de proveedores (no subir al repo público)
+infra/.terraform/
+infra/*.tfstate
+infra/*.tfstate.*
+infra/*.tfplan
