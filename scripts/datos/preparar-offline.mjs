@@ -41,7 +41,7 @@ const oferta = {
   // Versión de los datos: cambia cuando cambia el commit (Vercel) o en cada build local
   version: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 12) || String(Date.now()),
   // Páginas del sitio (el HTML de cada una trae la lista de sus scripts y estilos)
-  paginas: ['/', '/calendario', '/donaciones'],
+  paginas: ['/', '/calendario'],
   // Archivos pequeños que se guardan al instalar
   shell: [
     ...archivosDe('barca', (f) => f.endsWith('.js')),

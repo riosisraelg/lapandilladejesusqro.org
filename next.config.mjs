@@ -1,6 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  eslint: {
+    dirs: ['src'],
+  },
   // Versión del deploy: el service worker se registra como /sw.js?v=<versión> para renovarse
   env: {
     NEXT_PUBLIC_VERSION: (process.env.VERCEL_GIT_COMMIT_SHA || String(Date.now())).slice(0, 12),

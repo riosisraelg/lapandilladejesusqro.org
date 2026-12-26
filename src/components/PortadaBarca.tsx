@@ -8,7 +8,7 @@ import '../app/barca.css';
 /**
  * Páginas "La barca": el diseño del rework (rework/) montado en el sitio.
  *   - Portada (por defecto): hero del día en Querétaro, barcas, "Para hoy", recursos…
- *   - Calendario y Donar: <PortadaBarca html={CALENDARIO_HTML} /> (src/components/paginasHtml.ts)
+ *   - Calendario: <PortadaBarca html={CALENDARIO_HTML} /> (src/components/paginasHtml.ts)
  *
  * El HTML y los estilos se generan desde el prototipo con `python3 rework/d/publicar.py --next`
  * (portadaHtml.ts, paginasHtml.ts, barca.css y public/barca/*.js): el prototipo es la única fuente.

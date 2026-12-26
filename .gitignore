@@ -47,3 +47,6 @@ dist-ssr/
 # Generados en el build (scripts/datos/preparar-offline.mjs)
 /public/biblia/
 /public/offline.json
+
+# Código archivado fuera de compilación y del repositorio
+/_archived/

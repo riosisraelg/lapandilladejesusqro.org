@@ -648,19 +648,6 @@
 .sitio-barca .invitacion p { color: var(--triplay); margin-top: 14px; max-width: 32em; }
 .sitio-barca .invitacion-acciones { display: grid; gap: 12px; }
 .sitio-barca .invitacion-acciones .boton { width: 100%; }
-.sitio-barca .donar {
-  margin-top: 20px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 20px;
-  justify-content: space-between;
-  align-items: center;
-  padding: 20px 24px;
-  border-radius: var(--radio);
-  border: 1px dashed var(--triplay-borde);
-}
-.sitio-barca .donar p { color: var(--tinta-suave); }
-.sitio-barca .donar a { font-family: var(--display); font-weight: 700; color: var(--madera); }
 @media (max-width: 860px) {
 .sitio-barca .invitacion { grid-template-columns: 1fr; }
 }
@@ -818,27 +805,6 @@
 .sitio-barca .cal-mes { padding: 12px; }
 .sitio-barca .cal-dia { font-size: 0.92rem; }
 }
-.sitio-barca .donaciones-rejilla {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  gap: clamp(32px, 5vw, 64px);
-  align-items: start;
-}
-.sitio-barca .destinos { list-style: none; padding: 0; border-top: 2px solid var(--tinta); margin-top: 28px; }
-.sitio-barca .destinos li { padding: 20px 0; border-bottom: 1px solid var(--triplay-borde); }
-.sitio-barca .destinos h3 { font-size: 1.25rem; }
-.sitio-barca .destinos p { color: var(--tinta-suave); margin-top: 4px; }
-.sitio-barca .aviso {
-  background: var(--triplay);
-  border-radius: var(--radio-grande);
-  padding: 28px;
-}
-.sitio-barca .aviso h2 { font-size: 1.6rem; }
-.sitio-barca .aviso p { margin-top: 10px; color: var(--tinta-suave); }
-.sitio-barca .aviso .boton { width: 100%; margin-top: 20px; }
-@media (max-width: 860px) {
-.sitio-barca .donaciones-rejilla { grid-template-columns: 1fr; }
-}
 .sitio-barca .sr-only {
   position: absolute;
   width: 1px;
@@ -851,8 +817,6 @@
   border: 0;
 }
 .sitio-barca .pie-texto { margin-top: 8px; max-width: 30em; }
-.sitio-barca .aviso .boton-linea-casco { color: var(--casco); margin-top: 10px; }
-.sitio-barca .aviso .boton-linea-casco:hover { background: rgba(114, 70, 41, 0.08); }
 .sitio-barca .cierre { padding-bottom: clamp(56px, 8vw, 104px); }
 .sitio-barca .invitacion h2 { font-size: clamp(1.9rem, 4vw, 2.8rem); max-width: 16ch; }
 .sitio-barca .hero-dia {
